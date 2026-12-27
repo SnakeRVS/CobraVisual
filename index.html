@@ -1,24 +1,785 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CobraVisual · Играй красиво</title><link rel="icon" href="logo.png">
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CobraVisual - Играй красиво</title>
+<link rel="icon" href="logo.png">
+
 <style>
-*{box-sizing:border-box}body{margin:auto;padding:0 5%;max-width:1380px;color:#effbf7;background:#080e10;font:16px/1.5 system-ui,sans-serif}
-nav,footer,.hero,.hero-btns,nav b,.edition{display:flex;align-items:center;gap:20px}nav,footer{justify-content:space-between;padding:24px 0;border-bottom:1px solid #ffffff14}nav b{gap:10px;font-size:20px}a{color:inherit;text-decoration:none;font-weight:650}a:hover,h1 span,article small{color:#74f6af}
-.hero{position:relative;min-height:clamp(490px,44vw,620px);isolation:isolate;overflow:hidden}.intro{width:55%;padding-left:2%}.edition{gap:10px;color:#acbdba;font-size:14px}.edition b{color:#82efb0;background:#173028;padding:3px 10px;border-radius:20px}.edition i{width:7px;height:7px;border-radius:50%;background:#74f6af}
-h1{font-size:clamp(42px,7vw,98px);letter-spacing:-.07em;margin:20px 0;line-height:1.04}p,small,footer{color:#afbfbb}p{max-width:490px;font-size:clamp(16px,1.4vw,20px)}.hero-btns{margin:30px 0 12px;flex-wrap:wrap}.btn-main{display:flex;gap:10px;align-items:center;padding:15px 23px;background:#74f6af;color:#071913;border-radius:14px}.btn-main:hover{background:#a2ffcb;color:#091613}
-.art{position:absolute;right:0;bottom:0;width:48%;height:100%;z-index:-1;background:radial-gradient(ellipse,#19533d,transparent 70%);mask-image:linear-gradient(black 80%,transparent)}.art img{width:100%;height:100%;object-fit:contain;object-position:bottom}.art i{display:none}
-section{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:15px}article{padding:28px;border:1px solid #ffffff14;border-radius:22px;background:#101b1b;display:flex;flex-direction:column;justify-content:end;min-height:250px}article:first-child{background:linear-gradient(#05090844,#07100ff5),url(chamber.png) center/cover}article p{font-size:16px;margin:0}h2{margin:10px 0}footer{font-size:14px}
-@media(max-width:800px){section{grid-template-columns:1fr}article{min-height:170px}.intro{width:100%;padding:40px 0 0}.art{height:320px;width:100%;position:relative}.hero{display:block}.hero-btns{gap:12px;font-size:14px}.btn-main{padding:13px}h1{font-size:14vw}nav b{font-size:17px}}
-</style></head><body><nav><b><img src="logo.png" width="38" height="38" alt="">CobraVisual</b><a href="https://discord.gg/rFe99v8Prx">Discord</a></nav>
+
+:root{--bg:#050505;--text:#fff;--muted:#9ca3af;--primary:#00ff66;--primary-hover:#33ff85;--primary-bg:rgba(0,255,102,.15);--card:rgba(20,20,20,.6);--border:rgba(255,255,255,.08);--error:#ef4444;--success:#10b981;--blue:#3b82f6;--rarity-common:#9ca3af;--rarity-rare:#3b82f6;--rarity-mythic:#a855f7;--rarity-legendary:#f59e0b;}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',sans-serif;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);overflow-x:hidden;background-image:radial-gradient(circle at 50% 0%,rgba(0,255,102,.08) 0%,transparent 50%),radial-gradient(circle at 10% 60%,rgba(139,92,246,.05) 0%,transparent 40%);background-attachment:fixed;position:relative;min-height:100vh}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.friend-request-banner{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-150%);width:90%;max-width:700px;background:rgba(15,20,18,.95);border:1px solid var(--primary);border-radius:20px;padding:15px 25px;display:flex;justify-content:space-between;align-items:center;z-index:10000;box-shadow:0 10px 40px rgba(0,255,102,.15);backdrop-filter:blur(20px);transition:transform .4s cubic-bezier(.68,-.55,.27,1.55)}
+.friend-request-banner.show{transform:translateX(-50%) translateY(0)}
+.friend-req-content{display:flex;align-items:center;gap:15px}
+.friend-req-icon{width:45px;height:45px;border-radius:50%;background:rgba(0,255,102,.1);display:flex;justify-content:center;align-items:center;color:var(--primary)}
+.friend-req-icon svg{width:24px;height:24px}
+.friend-req-text{display:flex;flex-direction:column;gap:3px}
+.friend-req-title{font-size:12px;font-weight:700;color:var(--primary)}
+.friend-req-desc{font-size:14px;color:#fff}
+.friend-req-desc strong{color:var(--primary)}
+.friend-req-actions{display:flex;gap:10px}
+.friend-req-btn{padding:8px 16px;border-radius:100px;border:none;font-weight:600;font-size:13px;cursor:pointer;transition:.2s}
+.friend-req-btn.accept{background:#059669;color:#fff}
+.friend-req-btn.accept:hover{background:#047857}
+.friend-req-btn.decline{background:#dc2626;color:#fff}
+.friend-req-btn.decline:hover{background:#b91c1c}
+
+header{position:fixed;top:20px;left:50%;transform:translateX(-50%);width:95%;max-width:1300px;display:flex;justify-content:space-between;align-items:center;padding:8px 12px 8px 24px;background:rgba(15,15,20,.85);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.05);border-radius:100px;z-index:1000;box-shadow:0 10px 30px rgba(0,0,0,.5);transition:margin-top .4s}
+body.has-banner header{margin-top:80px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:#fff}
+.logo img{height:28px;width:auto;border-radius:6px}
+nav{display:flex;gap:4px;align-items:center}
+.nav-link{display:flex;align-items:center;gap:8px;color:#9ca3af;text-decoration:none;font-size:13px;font-weight:500;padding:8px 16px;border-radius:100px;transition:all .2s;cursor:pointer}
+.nav-link svg{width:16px;height:16px;stroke-width:2}
+.nav-link:hover{color:#fff;background:rgba(255,255,255,.05)}
+.nav-link.active{background:var(--primary-bg);color:var(--primary)}
+.header-right{display:flex;align-items:center;gap:12px;position:relative}
+.notification-btn{display:flex;justify-content:center;align-items:center;width:36px;height:36px;border-radius:50%;background:transparent;color:var(--muted);transition:.2s;cursor:pointer;position:relative}
+.notification-btn:hover{color:#fff;background:rgba(255,255,255,.05)}
+.notification-btn svg{width:18px;height:18px}
+.notif-dot{position:absolute;top:6px;right:8px;width:8px;height:8px;background:var(--primary);border-radius:50%;display:none;box-shadow:0 0 10px var(--primary)}
+.notif-dot.show{display:block}
+.user-profile-header{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.03);padding:4px 16px 4px 4px;border-radius:100px;border:1px solid rgba(255,255,255,.05);cursor:pointer;transition:.2s}
+.user-profile-header:hover{border-color:rgba(255,255,255,.15)}
+.user-profile-header img{width:28px;height:28px;border-radius:50%;object-fit:cover;background:#000}
+.header-nick{font-weight:600;font-size:13px;color:#fff}
+.header-balance{font-size:12px;color:var(--primary);margin-left:4px;font-weight:700}
+
+.notif-panel{position:absolute;top:50px;right:0;width:350px;background:rgba(15,15,20,.95);border:1px solid var(--border);border-radius:20px;box-shadow:0 20px 50px rgba(0,0,0,.8);backdrop-filter:blur(20px);z-index:1001;opacity:0;pointer-events:none;transform:translateY(-10px);transition:.2s;display:flex;flex-direction:column;overflow:hidden}
+.notif-panel.show{opacity:1;pointer-events:auto;transform:translateY(0)}
+.notif-header{padding:15px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,.2)}
+.notif-header h3{font-size:16px;font-weight:700;color:#fff}
+.notif-clear{font-size:12px;color:var(--primary);cursor:pointer}
+.notif-list{max-height:400px;overflow-y:auto;display:flex;flex-direction:column}
+.notif-item{display:flex;gap:15px;padding:15px 20px;border-bottom:1px solid rgba(255,255,255,.03);cursor:pointer}
+.notif-item:hover{background:rgba(255,255,255,.02)}
+.notif-icon{width:32px;height:32px;border-radius:50%;display:flex;justify-content:center;align-items:center;background:rgba(255,255,255,.05);color:var(--muted);flex-shrink:0}
+.notif-icon.warning{color:var(--error);background:rgba(239,68,68,.1)}
+.notif-icon.success{color:var(--primary);background:rgba(0,255,102,.1)}
+.notif-content{display:flex;flex-direction:column;gap:4px}
+.notif-title{font-size:14px;font-weight:600;color:#fff}
+.notif-desc{font-size:12px;color:var(--muted);line-height:1.4}
+.notif-date{font-size:12px;color:var(--muted);margin-top:4px}
+
+.modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.85);backdrop-filter:blur(10px);display:flex;justify-content:center;align-items:center;z-index:9999;opacity:1;transition:opacity .3s;overflow-y:auto;padding:40px 0}
+.modal-overlay.hidden{opacity:0;pointer-events:none}
+.modal-box{background:var(--card);border:1px solid var(--border);padding:40px;border-radius:24px;width:90%;max-width:400px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5);margin:auto;position:relative}
+.modal-box h2{margin-bottom:10px;font-size:24px}
+.modal-box p{color:var(--muted);font-size:14px;margin-bottom:25px}
+.input-group{margin-bottom:15px;text-align:left}
+.input-group label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;margin-left:5px}
+.input-wrapper{position:relative;display:flex;align-items:center}
+.modal-box input:is([type="text"],[type="password"]){width:100%;padding:12px 40px 12px 16px;background:rgba(0,0,0,.5);border:1px solid var(--border);border-radius:12px;color:var(--text);font-size:14px;outline:none;transition:.2s}
+.modal-box input:is([type="text"],[type="password"]):focus{border-color:var(--primary)}
+.spinner{position:absolute;right:12px;width:18px;height:18px;border:2px solid var(--border);border-top:2px solid var(--primary);border-radius:50%;animation:spin .8s linear infinite;display:none}
+.status-msg{font-size:12px;text-align:left;margin-top:5px;margin-left:5px;font-weight:500;display:none}
+.status-msg.error{color:var(--error)}
+.status-msg.success{color:var(--success)}
+.btn-auth{width:100%;background:var(--primary);color:#000;padding:14px;border:none;border-radius:100px;font-weight:700;font-size:16px;cursor:pointer;margin-top:15px;transition:.3s}
+.btn-auth:hover{background:var(--primary-hover);box-shadow:0 0 20px rgba(0,255,102,.4)}
+.captcha-box{background:var(--card);border:1px solid var(--border);padding:30px;border-radius:24px;width:90%;max-width:400px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5);position:relative}
+.captcha-title{font-size:20px;font-weight:700;margin-bottom:10px}
+.captcha-desc{color:var(--muted);font-size:14px;margin-bottom:25px}
+.captcha-checkbox-wrapper{display:flex;align-items:center;justify-content:center;gap:10px;background:rgba(0,0,0,.3);padding:15px;border-radius:12px;cursor:pointer;border:1px solid var(--border);transition:.3s}
+.captcha-checkbox-wrapper:hover{border-color:var(--primary)}
+.captcha-checkbox-wrapper input[type="checkbox"]{width:20px;height:20px;cursor:pointer;accent-color:var(--primary)}
+.captcha-spinner{display:none;width:40px;height:40px;border:4px solid var(--border);border-top:4px solid var(--primary);border-radius:50%;animation:spin .8s linear infinite;margin:20px auto}
+.captcha-fail-text{color:var(--error);font-size:16px;font-weight:700;margin-top:15px;display:none}
+.captcha-fail-text.show{display:block}
+
+.overlay-window{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.85);backdrop-filter:blur(15px);display:flex;justify-content:center;align-items:center;z-index:10000;opacity:1;transition:opacity .3s}
+.overlay-window.hidden{opacity:0;pointer-events:none}
+.window-container{position:relative;width:90%;max-width:800px;height:80vh;background:var(--card);border:1px solid var(--border);border-radius:24px;display:flex;flex-direction:column;overflow:visible;box-shadow:0 20px 50px rgba(0,0,0,.6);position:relative}
+.window-header{padding:20px 30px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,.3);border-radius:24px 24px 0 0}
+.window-header h2{font-size:20px;font-weight:700;display:flex;align-items:center;gap:10px}
+.window-close-btn{background:transparent;border:none;color:var(--muted);font-size:28px;cursor:pointer;transition:.2s;line-height:1}
+.window-close-btn:hover{color:var(--error)}
+.chat-messages{flex:1;padding:20px 30px;overflow-y:auto;display:flex;flex-direction:column;gap:15px;border-radius:0 0 24px 24px}
+.chat-messages::-webkit-scrollbar{width:6px}
+.chat-messages::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:10px}
+.chat-msg{display:flex;gap:15px;align-items:flex-start;padding:10px 15px;border-radius:16px;transition:all .4s ease;cursor:pointer;position:relative}
+.chat-msg:hover{background:rgba(255,255,255,.03)}
+.chat-msg.deleting{opacity:0;transform:scale(.8) translateX(-30px);pointer-events:none}
+.chat-msg-system{text-align:center;color:var(--muted);font-size:13px;font-style:italic;padding:10px;background:rgba(0,0,0,.3);border-radius:10px;margin:5px 0;cursor:default}
+.chat-msg-avatar{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid var(--border);transition:.2s;flex-shrink:0}
+.chat-msg:hover .chat-msg-avatar{border-color:var(--primary)}
+.chat-msg-body{display:flex;flex-direction:column}
+.chat-msg-nick{font-weight:700;color:var(--primary);font-size:14px;margin-bottom:4px}
+.chat-msg-text{font-size:15px;color:var(--text);line-height:1.5;word-break:break-word}
+.chat-input-area{padding:20px 30px;border-top:1px solid var(--border);display:flex;gap:15px;background:rgba(0,0,0,.2);border-radius:0 0 24px 24px}
+.chat-input-area input{flex:1;padding:15px 20px;background:rgba(0,0,0,.5);border:1px solid var(--border);border-radius:100px;color:#fff;font-size:15px;outline:none;transition:.2s}
+.chat-input-area input:focus{border-color:var(--primary)}
+.chat-input-area button{background:var(--primary);color:#000;border:none;padding:0 30px;border-radius:100px;font-weight:700;font-size:15px;cursor:pointer;transition:.2s}
+.chat-input-area button:hover{background:var(--primary-hover);transform:translateY(-2px)}
+.friends-toolbar{padding:15px 30px;border-bottom:1px solid var(--border);display:flex;gap:15px;background:rgba(0,0,0,.2)}
+.btn-tool{background:rgba(255,255,255,.05);border:1px solid var(--border);color:#fff;padding:10px 20px;border-radius:100px;font-weight:600;font-size:14px;cursor:pointer;transition:.2s;display:flex;align-items:center;gap:8px}
+.btn-tool:hover{background:rgba(255,255,255,.1);border-color:var(--primary)}
+.btn-tool.active-delete{background:rgba(239,68,68,.2);border-color:var(--error);color:var(--error)}
+.friends-list{flex:1;overflow-y:auto;padding:20px 30px;display:flex;flex-direction:column;gap:10px}
+.friend-item{display:flex;align-items:center;justify-content:space-between;padding:15px;background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:16px;transition:.2s;cursor:pointer}
+.friend-item:hover{background:rgba(255,255,255,.05);border-color:rgba(0,255,102,.3)}
+.friend-info{display:flex;align-items:center;gap:15px}
+.friend-avatar{width:50px;height:50px;border-radius:50%;object-fit:cover;border:2px solid var(--border);transition:.2s}
+.friend-name{font-weight:700;font-size:16px}
+.friend-status{font-size:13px;color:var(--muted)}
+.friend-actions{display:flex;align-items:center}
+.btn-trash{background:transparent;border:none;font-size:20px;cursor:pointer;color:var(--muted);transition:.2s;display:none}
+.btn-trash:hover{color:var(--error)}
+.delete-mode .btn-trash{display:block}
+.undo-banner{position:absolute;bottom:-100px;left:50%;transform:translateX(-50%);background:rgba(20,20,20,.95);border:1px solid var(--blue);padding:15px 25px;border-radius:100px;display:flex;align-items:center;gap:15px;box-shadow:0 10px 30px rgba(0,0,0,.5);transition:bottom .4s ease;width:max-content;max-width:90%;z-index:10}
+.undo-banner.show{bottom:20px}
+.undo-text{font-size:14px;color:var(--text)}
+.btn-undo{background:var(--blue);color:#fff;border:none;padding:8px 16px;border-radius:100px;font-weight:700;font-size:13px;cursor:pointer;transition:.2s}
+.btn-undo:hover{background:#2563eb}
+
+.toast{position:fixed;top:30px;right:30px;background:rgba(20,20,20,.95);border:1px solid var(--error);color:#fff;padding:15px 25px;border-radius:12px;font-weight:600;font-size:15px;z-index:20000;transform:translateX(150%);transition:transform .3s cubic-bezier(.68,-.55,.27,1.55);box-shadow:0 10px 30px rgba(0,0,0,.5);display:flex;align-items:center;gap:10px}
+.toast.show{transform:translateX(0)}
+.toast.success{border-color:var(--success)}
+
+.chat-profile-avatar{width:100px;height:100px;border-radius:50%;object-fit:cover;border:3px solid var(--primary);margin-bottom:15px;box-shadow:0 0 20px rgba(0,255,102,.3)}
+
+.btn-main{background:var(--primary);color:#000;padding:14px 32px;border-radius:100px;text-decoration:none;font-weight:700;font-size:16px;box-shadow:0 0 20px rgba(0,255,102,.2);transition:.3s;position:relative}
+.btn-main:hover{background:var(--primary-hover);transform:translateY(-2px)}
+.btn-sub{background:transparent;color:var(--text);padding:14px 32px;border-radius:100px;text-decoration:none;font-weight:600;font-size:16px;border:1px solid var(--border);transition:.2s}
+.btn-sub:hover{background:rgba(255,255,255,.05)}
+.note{font-size:13px;color:var(--muted);margin-bottom:50px}
+.section{padding:80px 20px;max-width:1100px;margin:0 auto}
+.section-title{font-size:36px;font-weight:800;text-align:center;margin-bottom:40px}
+.profile-section{display:flex;justify-content:center}
+.profile-card{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:40px;width:100%;max-width:600px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5);position:relative}
+.profile-card img{width:120px;height:120px;border-radius:50%;object-fit:cover;border:4px solid var(--primary);margin-bottom:20px;box-shadow:0 0 20px rgba(0,255,102,.2)}
+.profile-card h3{font-size:28px;margin-bottom:5px}
+.profile-card .email{color:var(--muted);font-size:14px;margin-bottom:30px}
+.profile-stats{display:flex;flex-direction:column;gap:15px;text-align:left;background:rgba(0,0,0,.3);padding:20px;border-radius:16px}
+.stat-item{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:10px}
+.stat-item:last-child{border-bottom:none;padding-bottom:0}
+.stat-label{color:var(--muted);font-size:14px}
+.stat-value{font-weight:700;font-size:15px}
+.stat-value.green{color:var(--primary)}
+.stat-value.muted{color:var(--muted)}
+.info-section{text-align:center;display:flex;flex-direction:column;align-items:center;gap:30px}
+.download-counter{background:var(--card);border:1px solid var(--border);padding:20px 40px;border-radius:20px;font-size:18px;font-weight:500;display:inline-block;transition:.2s}
+.download-counter span{color:var(--primary);font-weight:800;font-size:24px}
+.download-counter.pulse{border-color:var(--primary);box-shadow:0 0 20px rgba(0,255,102,.4)}
+.discord-link{display:inline-flex;align-items:center;gap:12px;padding:14px 22px;background:linear-gradient(125deg,#616df6,#4851ca);color:white;border:1px solid #ffffff30;box-shadow:0 6px 24px #5865f22e;border-radius:16px;text-decoration:none;font-size:16px;font-weight:700;transition:transform .2s,box-shadow .2s}
+.discord-link:is(:hover,:focus-visible){transform:translateY(-2px);box-shadow:0 8px 28px #5865f255}
+.discord-link:focus-visible{outline:2px solid var(--primary);outline-offset:4px}
+#info{gap:20px}#info h2{margin:0}
+footer{text-align:center;padding:40px;border-top:1px solid var(--border);color:var(--muted);font-size:14px;margin-top:40px}
+footer a{color:var(--primary);text-decoration:none}
+
+.bonus-modal-box{background:var(--bg);border:1px solid var(--border);padding:0;border-radius:24px;width:95%;max-width:950px;text-align:left;box-shadow:0 20px 50px rgba(0,0,0,.8);margin:auto;position:relative;display:flex;overflow:visible;flex-direction:row}
+.bonus-sidebar{width:260px;background:rgba(10,10,10,.8);padding:30px;border-right:1px solid var(--border);display:flex;flex-direction:column;gap:20px;flex-shrink:0;border-radius:24px 0 0 24px}
+.bonus-sidebar h2{font-size:22px;font-weight:800;display:flex;align-items:center;gap:10px}
+.bonus-sidebar p{color:var(--muted);font-size:13px;line-height:1.5}
+.bonus-nav-btn{background:transparent;border:none;text-align:left;color:var(--muted);font-size:14px;font-weight:600;padding:12px 15px;border-radius:12px;cursor:pointer;transition:.2s;display:flex;align-items:center;gap:10px}
+.bonus-nav-btn:hover{color:var(--text);background:rgba(255,255,255,.03)}
+.bonus-nav-btn.active{color:var(--primary);background:var(--primary-bg)}
+.bonus-content{flex:1;padding:30px;display:flex;flex-direction:column;overflow-y:auto;max-height:85vh}
+.bonus-top{display:flex;gap:20px;align-items:center;margin-bottom:25px;background:linear-gradient(135deg,rgba(0,255,102,.05) 0%,rgba(0,0,0,0) 100%);border-radius:20px;padding:20px;border:1px solid rgba(0,255,102,.1)}
+.bonus-info{flex:1}
+.bonus-info h3{font-size:22px;font-weight:800;margin-bottom:10px}
+.bonus-info p{color:var(--muted);font-size:14px;line-height:1.5;margin-bottom:15px}
+.bonus-stats{display:flex;gap:15px}
+.stat-box{background:rgba(0,0,0,.4);padding:10px 15px;border-radius:12px;border:1px solid var(--border);flex:1}
+.stat-box .label{font-size:11px;color:var(--muted);margin-bottom:5px}
+.stat-box .value{font-size:16px;font-weight:700;color:var(--text)}
+.stat-box .value.green{color:var(--primary)}
+.bonus-image-placeholder{width:180px;height:140px;background:radial-gradient(circle,rgba(0,255,102,.15) 0%,transparent 70%);border-radius:20px;display:flex;justify-content:center;align-items:center;flex-shrink:0}
+.bonus-image-placeholder svg{width:70px;height:70px;color:var(--primary);filter:drop-shadow(0 0 15px var(--primary))}
+.bonus-cards-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.bonus-cards-header h3{font-size:16px;font-weight:700;color:var(--muted)}
+.bonus-cards-header span{font-size:13px;color:var(--muted)}
+.bonus-cards-header span strong{color:#fff}
+.bonus-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:30px}
+.bonus-card{background:rgba(20,20,20,.8);border:1px solid var(--border);border-radius:16px;height:180px;display:flex;flex-direction:column;justify-content:center;align-items:center;cursor:pointer;transition:.3s;position:relative;overflow:hidden}
+.bonus-card:hover:not(.disabled){border-color:var(--primary);box-shadow:0 0 20px rgba(0,255,102,.15);transform:translateY(-3px)}
+.bonus-card.disabled{opacity:.5;cursor:not-allowed}
+.card-icon{width:60px;height:60px;margin-bottom:10px;transition:.3s}
+.card-text{font-size:14px;font-weight:700;text-align:center;padding:0 10px}
+.card-subtext{font-size:12px;color:var(--muted);margin-top:5px;text-align:center}
+.rarity-legend{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:30px}
+.rarity-card{background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:12px;padding:12px;text-align:center;position:relative;transition:.3s;cursor:help}
+.rarity-card:hover{background:rgba(255,255,255,.05)}
+.rarity-card.common:hover{border-color:var(--rarity-common)}
+.rarity-card.rare:hover{border-color:var(--rarity-rare)}
+.rarity-card.mythic:hover{border-color:var(--rarity-mythic)}
+.rarity-card.legendary:hover{border-color:var(--rarity-legendary)}
+.rarity-title{font-size:13px;font-weight:700;margin-bottom:3px}
+.rarity-chance{font-size:18px;font-weight:800}
+.rarity-card.common .rarity-title{color:var(--rarity-common)}
+.rarity-card.rare .rarity-title{color:var(--rarity-rare)}
+.rarity-card.mythic .rarity-title{color:var(--rarity-mythic)}
+.rarity-card.legendary .rarity-title{color:var(--rarity-legendary)}
+.rarity-tooltip{position:absolute;bottom:100%;left:50%;transform:translateX(-50%) translateY(5px);background:rgba(10,10,10,.95);border:1px solid var(--border);padding:8px 12px;border-radius:8px;font-size:11px;color:var(--text);width:160px;text-align:center;opacity:0;pointer-events:none;transition:.2s;z-index:10}
+.rarity-card:hover .rarity-tooltip{opacity:1;transform:translateX(-50%) translateY(-5px)}
+.history-section{border-top:1px solid var(--border);padding-top:20px}
+.history-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;color:var(--muted);font-size:14px;font-weight:600}
+.history-list{display:flex;flex-direction:column;gap:12px}
+.history-item{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.03)}
+.history-item:last-child{border-bottom:none}
+.history-left{display:flex;align-items:center;gap:15px}
+.history-icon{width:40px;height:40px;border-radius:10px;background:rgba(255,255,255,.05);display:flex;justify-content:center;align-items:center;color:var(--muted);flex-shrink:0}
+.history-icon svg{width:20px;height:20px}
+.history-info{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.history-title{font-weight:600;font-size:14px;color:var(--text)}
+.rarity-badge{font-size:11px;padding:2px 8px;border-radius:100px;font-weight:600}
+.rarity-badge.common{color:var(--rarity-common);background:rgba(156,163,175,.1)}
+.rarity-badge.rare{color:var(--rarity-rare);background:rgba(59,130,246,.1)}
+.rarity-badge.mythic{color:var(--rarity-mythic);background:rgba(168,85,247,.1)}
+.rarity-badge.legendary{color:var(--rarity-legendary);background:rgba(245,158,11,.1)}
+.promo-code{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);padding:4px 8px;border-radius:6px;font-family:monospace;font-size:12px;color:var(--text);cursor:pointer;transition:.2s}
+.promo-code:hover{border-color:var(--primary);color:var(--primary)}
+.history-right{text-align:right}
+.history-status{font-size:12px;color:var(--primary);font-weight:500;margin-bottom:3px}
+.history-date{font-size:11px;color:var(--muted)}
+.rules-modal-box{background:var(--bg);border:1px solid var(--border);padding:40px;border-radius:24px;width:95%;max-width:500px;text-align:left;box-shadow:0 20px 50px rgba(0,0,0,.8);margin:auto;position:relative;display:flex;flex-direction:column}
+.rules-header{text-align:center;margin-bottom:25px}
+.rules-icon{width:80px;height:80px;margin:0 auto 15px;display:flex;justify-content:center;align-items:center;background:rgba(0,255,102,.1);border-radius:20px}
+.rules-icon svg{width:50px;height:50px;color:var(--primary);filter:drop-shadow(0 0 15px var(--primary))}
+.rules-header h2{font-size:24px;font-weight:800;margin-bottom:10px}
+.rules-header p{color:var(--muted);font-size:14px}
+.rules-content h4{font-size:16px;font-weight:700;margin-bottom:10px;color:var(--text)}
+.rules-content ol{padding-left:20px;margin-bottom:25px}
+.rules-content li{color:var(--muted);font-size:13px;line-height:1.6;margin-bottom:8px}
+.rules-content li::marker{color:var(--primary);font-weight:bold}
+.rules-footer{text-align:center}
+.flash-effect{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:99999;opacity:0}
+.flash-effect.active{animation:flash 1s ease-out}
+@keyframes flash{0%{opacity:1;background:var(--primary)}100%{opacity:0;background:transparent}}
+
+@media (max-width:1000px){
+nav{display:none}
+header{width:95%;padding:10px 16px}
+.logo img{height:24px}
+.logo{font-size:16px}
+.modal-box,.captcha-box,.rules-modal-box{padding:20px}
+.bonus-modal-box{flex-direction:column;max-height:90vh;overflow-y:auto}
+.bonus-sidebar{width:100%;border-right:none;border-bottom:1px solid var(--border);padding:20px;border-radius:24px 24px 0 0}
+.bonus-top{flex-direction:column;text-align:center;padding:15px}
+.bonus-cards{grid-template-columns:1fr;gap:10px}
+.rarity-legend{grid-template-columns:1fr 1fr}
+.window-container{height:90vh}
+.chat-messages,.chat-input-area,.window-header,.friends-toolbar,.friends-list{padding:15px}
+.friend-request-banner{flex-direction:column;text-align:center;gap:15px;padding:20px;width:95%}
+.friend-req-content{flex-direction:column}
+body.has-banner header{margin-top:140px}
+
+
+
+}
+
+
+
+
+
+
+.ny-play-card{position:relative;margin-top:22px;text-align:left;background:linear-gradient(145deg,rgba(0,255,102,.08),rgba(0,0,0,.45));border:1px solid rgba(0,255,102,.22);border-radius:20px;padding:24px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 0 25px rgba(0,255,102,.08)}
+.ny-play-title{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px;color:#eafff1;margin-bottom:8px}
+.ny-live-dot{width:9px;height:9px;border-radius:50%;background:#ef4444;margin-left:auto}
+.ny-live-dot.on{background:var(--primary);animation:nyPulse 1.6s infinite}
+@keyframes nyPulse{0%{box-shadow:0 0 0 0 rgba(0,255,102,.55)}70%{box-shadow:0 0 0 9px rgba(0,255,102,0)}100%{box-shadow:0 0 0 0 rgba(0,255,102,0)}}
+.ny-play-total{font-size:38px;font-weight:800;color:var(--primary);letter-spacing:1px;line-height:1.15;text-shadow:0 0 18px rgba(0,255,102,.35)}
+.ny-play-total small{display:block;font-size:13px;font-weight:500;color:var(--muted);letter-spacing:0;margin-top:2px}
+.ny-play-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13px;color:var(--muted);margin:16px 0 10px}
+.ny-play-meta span,.ny-server-chip{background:#ffffff08;border:1px solid #ffffff0f;border-radius:12px;padding:10px 14px}
+.ny-play-meta b{display:block;color:white;font-size:19px;margin-top:4px}
+#nyPlayCard{background:linear-gradient(130deg,#12282b,#101620 70%);font-variant-numeric:tabular-nums;padding:clamp(12px,4vw,24px)}
+#nyPlayCard .ny-play-total{color:#92f9d1;text-shadow:none;font-size:clamp(23px,6vw,36px)}
+#nyStatsNick,#nyCurServer{font-size:13px;overflow-wrap:anywhere;color:#a6c4ce}
+.ny-play-servers-title{font-size:14px;font-weight:700;margin:18px 0 10px}
+.ny-play-servers{display:grid;gap:7px;max-height:210px;overflow:auto}
+.ny-server-chip{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:9px;font-size:13px;background:linear-gradient(90deg,#6aeaca,#78adff) left bottom/var(--played) 2px no-repeat,#ffffff07}
+.ny-srv-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.ny-srv-time{color:#92f9d1;font-weight:700}
+#nyPlayCard .ny-bind-row{flex-wrap:wrap}
+#nyPlayCard input{min-width:80px;flex:1}
+.ny-muted{color:var(--muted);font-size:13px}
+.ny-bind-row{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:12px;color:var(--muted)}
+.ny-bind-row input{background:rgba(0,0,0,.45);border:1px solid var(--border);border-radius:8px;color:#fff;padding:6px 10px;width:150px;font-size:12px}
+.ny-bind-row .btn{padding:6px 12px;font-size:12px}
+#nyStatsNick{font-weight:600;color:var(--primary);font-size:12px;margin-left:4px}
+.ny-conn-badge{font-size:12px;font-weight:700;margin-right:auto;padding:4px 10px;border-radius:100px;background:rgba(0,0,0,.35);border:1px solid var(--border)}
+
+:root{--bg:#090e11;--primary:#61ebaf;--primary-hover:#88ffca;--primary-bg:#58efaa17;--muted:#a0b1b5;--card:#111b20;--border:#ffffff14}
+body{background:radial-gradient(ellipse 52% 650px at 78% 230px,#103e35a6,transparent),var(--bg);color:#f3f8f6}
+html{scroll-padding-top:104px}
+header{width:min(94%,1180px);padding:12px 18px;top:16px;background:#0e171beb;border-radius:20px;box-shadow:0 12px 44px #0003;border-color:var(--border)}
+.logo{letter-spacing:-.7px}.logo img{height:34px;border-radius:10px}
+.nav-link{padding:10px 14px;cursor:pointer;border-radius:11px;font-weight:600}
+#headerProfileGuest,#headerProfile{border-radius:12px;padding:6px 12px;gap:6px}
+#headerProfileGuest>div{background:transparent!important;width:20px!important}
+.header-right{gap:7px}.notif-panel{width:min(350px,89vw)}
+.hero,.showcase,.section{width:min(90%,1110px);margin:auto}
+.hero{position:relative;display:grid;grid-template-columns:55% 45%;align-items:center;text-align:left;padding:112px 0 0;isolation:isolate}
+.intro{padding:50px 0 68px;z-index:2}
+.edition{display:inline-flex;align-items:center;gap:10px;background:#132522;border:1px solid #61ebaf33;border-radius:30px;font-size:13px;font-weight:600;color:#cdf8e8;padding:8px 14px}
+.edition i{background:var(--primary);width:7px;height:7px;border-radius:50%;box-shadow:0 0 12px #61ebaf}
+.edition b{color:var(--primary);border-left:1px solid #ffffff24;padding-left:10px}
+.hero h1{font-size:clamp(54px,7.85vw,98px);letter-spacing:-.071em;margin:24px 0 18px;line-height:1.04}
+.hero h1 span{background:linear-gradient(130deg,#a1ffd2,#3ed69c);background-clip:text;color:transparent;text-shadow:none}
+.hero p{max-width:455px;width:92%;font-size:17px;margin-bottom:32px}
+.hero-btns{display:flex;flex-direction:row;gap:12px;max-width:none;margin-bottom:16px}
+.hero-btns a{display:inline-flex;justify-content:center;align-items:center;gap:10px;padding:0 21px;height:52px;font-weight:700;font-size:15px;box-shadow:none;border-radius:14px;white-space:nowrap;transition:.2s}
+.btn-main{background:var(--primary);color:#07261d}.btn-sub{background:#ffffff06;border:1px solid #ffffff21}.btn-sub span{color:var(--primary);font-size:19px}
+.intro small{color:#819794;font-size:13px}
+.art{position:relative;aspect-ratio:1;align-self:end;background:radial-gradient(ellipse,#32cb8959,transparent 71%)}
+.art:before{content:'';position:absolute;inset:-8% -7%;background:linear-gradient(#82ffd512 1px,transparent 1px),linear-gradient(90deg,#82ffd512 1px,transparent 1px);background-size:46px 46px;mask-image:radial-gradient(ellipse,black 35%,transparent 73%)}
+.orbit,.orbit:before,.orbit:after{position:absolute;border-radius:50%;border:1px solid #7dffbf46;inset:6%;transform:rotate(-25deg)}
+.orbit:before,.orbit:after{content:'';inset:5%;border-style:dashed;opacity:.65}.orbit:after{inset:32% -14%;transform:rotate(-9deg);border-style:solid}
+.art img{position:absolute;height:100%;right:3%;bottom:0;mask-image:linear-gradient(black 68%,transparent 100%);filter:drop-shadow(0 10px 24px #05101170)}
+.art i{position:absolute;top:19%;left:18%;font:36px serif;color:#a6ffd7;text-shadow:0 0 20px #4cd38e}.art i:nth-last-child(2){left:94%;top:58%;font-size:26px}.art i:last-child{left:10%;top:73%;font-size:18px}
+.showcase{display:grid;grid-template-columns:1.45fr 1fr;gap:18px;position:relative}
+.battle,.quick>*{border:1px solid var(--border);border-radius:22px;overflow:hidden}
+.battle{position:relative;min-height:250px;display:flex;align-items:end;background:#111b20}
+.battle img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 34%}
+.battle div{position:relative;width:100%;padding:76px 26px 24px;background:linear-gradient(transparent,#060c10ed)}
+.battle small{color:#afffda;letter-spacing:2px;font-weight:700;font-size:11px}.battle h2{margin:7px 0;font-size:26px}
+.showcase p{font-size:14px;color:#b5c5c6;line-height:1.45}
+.quick{display:grid;gap:14px}.quick>*{background:linear-gradient(120deg,#142325,#10181e);color:white;display:flex;align-items:center;gap:16px;text-decoration:none;padding:22px;text-align:left;cursor:pointer;transition:.2s}
+.quick>*:hover{border-color:#61ebaf77;transform:translateY(-2px)}
+.quick svg{width:48px;height:48px;flex-shrink:0;stroke:var(--primary);stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;fill:none;padding:11px;border-radius:15px;background:var(--primary-bg)}
+.quick b{margin-left:auto;color:var(--primary)}.quick h3{margin-bottom:6px;font-size:18px}
+.section{padding:60px 0 0}.profile-card,.window-container,.modal-box,.captcha-box,.bonus-modal-box{box-shadow:0 12px 45px #0004;background:#101a1f;border-color:#ffffff17}
+.profile-card{max-width:none;display:grid;grid-template-columns:38% 1fr;gap:0 36px;align-items:center;padding:32px}
+.profile-card>*{min-width:0;overflow-wrap:anywhere}
+.profile-card #nyPlayCard{grid-column:2;grid-row:1/6;margin:0;align-self:stretch}
+.profile-card img{height:82px;width:82px;margin-bottom:10px;border-width:2px;box-shadow:none}
+.profile-card .email{margin-bottom:16px}.profile-stats{margin:0;gap:12px}
+#authModal .modal-box:before{content:'';display:block;margin:0 auto 15px;width:82px;height:82px;border-radius:50%;background:#173f34 url('portrait-green.png') 75% 4%/145% auto no-repeat;border:2px solid #61ebaf77}
+#authModal .modal-box{max-height:92vh;overflow:auto}
+.info-section{padding:50px 0}.section-title{font-size:26px;margin-bottom:20px}
+@media(max-width:1060px){header{flex-wrap:wrap;gap:8px;top:8px;padding:8px 14px}nav{display:flex;order:3;overflow:auto;width:100%;justify-content:safe center}.nav-link{white-space:nowrap;flex-shrink:0;padding:8px 11px}.hero{padding-top:132px}.hero-btns a{padding:0 12px;font-size:14px}.quick>*{padding:12px;gap:10px}.profile-card{padding:20px;gap:0 18px}html{scroll-padding-top:126px}}
+@media(max-width:800px){.hero,.showcase{grid-template-columns:1fr}.intro{text-align:center;padding:22px 0 0}.hero h1{font-size:clamp(43px,13vw,78px);margin:18px 0 12px}.hero p{margin:0 auto 20px;font-size:15px}.hero-btns{justify-content:center;flex-wrap:wrap;gap:8px}.hero-btns a{height:46px;font-size:13px;gap:5px}.art{width:min(85%,355px);margin:18px auto -16px}.profile-card{display:block;padding:18px}.profile-card #nyPlayCard{margin-top:20px}.battle div{padding:75px 18px 18px}.battle h2{font-size:23px}.quick>*{padding:18px}.header-balance,.header-nick:not(#headerProfileGuest .header-nick){display:none}.header-right{gap:3px}.logo{font-size:15px;gap:5px}.logo img{height:26px}#headerProfile{padding:2px}#siteLogout{padding:7px!important;font-size:12px}.section{padding-top:32px}.notif-panel{right:0}.nav-link{font-size:12px}.header-right{max-width:100%}}
+@media(max-width:400px){.hero-btns a{width:100%}.logo{font-size:14px}header{padding:8px}.hero{padding-top:114px}.stat-item{font-size:13px}.profile-stats{padding:12px}}
+
+
+
+
+
+
+
+
+
+
+
+
+
+.hero{overflow:clip;overflow-clip-margin:12px}
+#profile[hidden]{display:none}
+.modal-overlay.hidden{visibility:hidden}
+#authModal .modal-box{position:relative}
+.auth-dismiss{position:absolute;top:14px;right:16px;background:none;border:0;color:#a6c8c0;font-size:26px;cursor:pointer}
+@media(max-width:620px){nav{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}.nav-link{justify-content:center;padding:6px 2px}.hero{padding-top:140px}html{scroll-padding-top:146px}}
+#shopOpen{color:var(--primary);border:1px solid #61ebaf42;background:#61ebaf0c}
+#store{position:fixed;inset:0;margin:auto;width:min(1080px,94vw);max-height:92dvh;background:radial-gradient(ellipse at 85% 0%,#15372f,transparent 48%),#0c1418;color:#f4fffa;border:1px solid #ffffff21;border-radius:26px;padding:clamp(18px,3vw,36px);box-shadow:0 36px 100px #0009;overscroll-behavior:contain}
+#store::backdrop{background:#03080bcc;backdrop-filter:blur(10px)}
+body:has(#store[open]){overflow:hidden}
+#store [hidden]{display:none}
+#store button,#store select{font:inherit;cursor:pointer;color:inherit;background:#ffffff09;border:1px solid var(--border);border-radius:11px;padding:10px 15px}
+#store button:hover{border-color:var(--primary)}
+#store h2{font-size:clamp(24px,3vw,34px);letter-spacing:-.04em}
+.store-line,.store-tabs,.pay-title{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.store-line{margin-bottom:20px;flex-wrap:wrap}
+#store .store-tabs button{font-weight:600;font-size:14px}
+#store button[aria-pressed=true]{color:var(--primary);background:var(--primary-bg);border-color:#61ebaf42}
+#store select{font-size:14px;background:#17262a}
+#store .close-shop{font-size:23px;padding:3px 11px}
+#plans{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+#store article,#payment,#configs{display:flex;flex-direction:column;gap:14px;padding:20px;background:#ffffff04;border:1px solid #ffffff15;border-radius:18px}
+#store article:nth-child(3){background:linear-gradient(155deg,#1d4238,#111e20);border-color:#61ebaf66}
+#store article small{color:#8eebc5;font-weight:700;letter-spacing:1.6px;font-size:11px}
+#store article h3{font-size:23px}
+#store p,#store label{font-size:14px;line-height:1.5;color:#adbec2}
+#store .price{margin-top:auto;font-size:26px;color:white;font-weight:750}
+#store .buy,#store .redeem{background:var(--primary);color:#08241b;text-decoration:none;text-align:center;padding:12px;border-radius:12px;font-weight:700}
+#store .buy:hover,#store .redeem:hover{background:#94ffce}
+#store .use-code{font-size:13px;border:0;background:none;color:#bce6d6;padding:0}
+#store .use-code:hover{text-decoration:underline}
+#store .rate-note{margin-top:16px;font-size:12px}
+#store:has(#payment:not([hidden])){max-width:530px}
+#payment input{background:#091114;border:1px solid #ffffff2a;color:white;padding:14px;border-radius:11px;font-size:16px;width:100%}
+#payment input:focus{outline:2px solid #61ebaf}
+#waiting{display:flex;align-items:center;gap:12px;color:#99d9ff}
+#waiting:before{content:'';border:2px solid #93d4ff33;border-top-color:#93d4ff;border-radius:50%;width:17px;height:17px;animation:rotateShop 1s linear infinite}
+@keyframes rotateShop{to{transform:rotate(360deg)}}
+#shopFeedback{color:#ff9797;line-height:1.5}
+#shopFeedback.done,#subValue{color:var(--primary)}
+#shopFeedback:empty{display:none}
+#store .back-shop{background:none;border:none;padding:0;color:#b5cbc7;align-self:start;font-size:14px}
+@media(max-width:1160px){header .nav-link{padding:9px 8px}}
+@media(max-width:960px){#plans{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){header nav{grid-template-columns:repeat(4,1fr)}header .nav-link{padding:6px 1px;font-size:11px}.store-tabs{gap:4px}#store .store-tabs button{padding:10px}#plans{grid-template-columns:1fr}#store article{gap:10px}#store article h3{font-size:21px}}
+.lang-box{display:flex;align-items:center;gap:4px;padding:0 6px;height:34px;background:#132621;color:var(--primary);border-radius:11px;border:1px solid #61ebaf36;position:relative}
+.lang-box svg{width:16px;flex-shrink:0}
+.lang-box select{cursor:pointer;background:transparent;color:inherit;border:0;outline:none;width:42px;font-size:12px;font-weight:700;text-transform:uppercase}
+.lang-box option{color:#eefaf6;background:#10201f;text-transform:none;font-size:14px}
+.lang-box:focus-within{outline:2px solid var(--primary)}
+header nav .nav-link{padding-inline:8px;white-space:nowrap}
+.hero-btns{flex-wrap:wrap}
+#store article{min-width:0;overflow-wrap:anywhere}
+@media(max-width:1250px){header{flex-wrap:wrap;gap:6px;top:8px;padding:8px 12px}nav{display:flex;order:3;overflow:auto;width:100%;justify-content:safe center}.hero{padding-top:132px}}
+@media(max-width:620px){header nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}header nav .nav-link{font-size:clamp(9px,2.55vw,12px);padding:6px 0;white-space:normal;text-align:center;overflow-wrap:anywhere}.hero{padding-top:145px}.lang-box svg,#headerProfileGuest>div{display:none!important}.lang-box{padding:0 3px}#headerProfileGuest{padding:6px}.logo{font-size:0;gap:0}.header-right{margin-left:auto}}
+@media(max-width:380px){header{padding-inline:6px}.header-right{gap:1px}.header-right button,.header-right .notification-btn{max-width:65px}.hero-btns a{white-space:normal}}.lang-box select{position:absolute;inset:0;width:100%;height:100%;opacity:0}.lang-box strong{font-size:12px;min-width:31px;text-align:center}.lang-box strong:after{content:'⌄';margin-left:3px}.subscription-summary{background:linear-gradient(110deg,#13342d,#102528);padding:16px 18px;border:1px solid #61ebaf30;border-radius:16px;text-align:left;margin-bottom:12px}
+.subscription-summary .stat-item{align-items:center;padding:0;border:0;gap:8px}
+#subRemaining{display:block;color:#9bffcf;font-size:18px;margin-top:8px}
+#subRemaining[hidden]{display:none}
+#subValue{color:#bbd1ce;font-size:13px;margin-top:6px}
+#subValue:empty{display:none}#siteAuth input{height:48px;color-scheme:dark;background:#091215;border-color:#263539;padding-right:48px;caret-color:#61ebaf}
+#siteAuth input:focus{border-color:var(--primary);box-shadow:0 0 0 3px #61ebaf15}
+#siteAuth input::placeholder{color:#819295}
+#siteAuth input:-webkit-autofill{-webkit-box-shadow:0 0 0 60px #091215 inset;-webkit-text-fill-color:white}
+#togglePassword{display:grid;place-items:center;position:absolute;right:5px;width:38px;height:38px;cursor:pointer;background:transparent;color:#9eb4b6;border:0;border-radius:10px}
+#togglePassword:is(:hover,:focus-visible,[aria-pressed=true]){color:var(--primary);background:#61ebaf12}
+#togglePassword svg{width:20px}#togglePassword[aria-pressed=false] .slash{display:none}
+</style>
+</head>
+<body><header><div class="logo"><img src="logo.png" alt="CobraVisual"> CobraVisual</div><nav><a href="#home" class="nav-link active">Главная</a><a data-action="openChat-28" class="nav-link">Сообщество</a><a data-action="openFriends-29" class="nav-link">Друзья</a><a href="http://127.0.0.1:18421/site#profile" class="nav-link">Аккаунт</a><a href="#info" class="nav-link">Контакты</a><a data-action="openBonusModal-30" class="nav-link">Бонус</a><button id="shopOpen" class="nav-link">Магазин</button></nav><div class="header-right"><label class="lang-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg><strong aria-hidden="true" id="langShort">RU</strong><select id="siteLanguage" aria-label="Язык"><option value="ru">Русский</option><option value="en">English</option><option value="uk">Українська</option><option value="be">Беларуская</option><option value="kk">Қазақша</option></select></label><div class="notification-btn" data-action="toggleNotifications-31"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/></svg></div><div class="user-profile-header" id="headerProfileGuest" data-action="action33-33"><div style="width:28px;height:28px;border-radius:50%;background:#333;display:flex;justify-content:center;align-items:center;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><span class="header-nick">Войти</span></div><button id="siteLogout" hidden data-action="logoutSite-34" style="cursor:pointer;background:#20283a;border:0;border-radius:8px;color:white;padding:8px 12px">Выйти</button></div></header>
+
 <main class="hero" id="home">
 <div class="intro">
 <div class="edition"><i></i>Minecraft Java Edition <b>1.21.11</b></div>
 <h1>Cobra<span>Visual</span></h1>
 <p>Настрой Minecraft под себя. Меняй интерфейс, выбирай косметику и добавляй эффекты для каждого боя.</p>
-<div class="hero-btns"><a class="btn-main" href="https://github.com/SnakeRVS/CobraVisual-Releases/releases/latest/download/CobraVisual-Installer.exe"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Скачать лаунчер</a><a href="#features">Возможности</a></div>
+<div class="hero-btns"><a class="btn-main" href="https://github.com/SnakeRVS/CobraVisual-Releases/releases/latest/download/CobraVisual-Installer.exe" data-action="trackDownload-35"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Скачать лаунчер</a><a href="http://127.0.0.1:18421/" class="btn-sub">Открыть лаунчер <span>↗</span></a></div>
 <small>Windows 10 / 11 &nbsp; · &nbsp; 64 бит</small>
 </div>
 <div class="art" aria-hidden="true"><div class="orbit"></div><img src="portrait-green.png" alt="" fetchpriority="high"><i>✦</i><i>✧</i><i>✦</i></div>
 </main>
-<section id="features"><article><small>01 / В БОЮ</small><h2>Боевые эффекты</h2><p>Следи за серией попаданий у прицела и выбирай анимацию победы.</p></article>
-<article><small>02 / ИНТЕРФЕЙС</small><h2>Свой HUD</h2><p>Расположи виджеты по сетке, настрой размер и прозрачность каждого.</p></article>
-<article><small>03 / СТИЛЬ</small><h2>Косметика</h2><p>Примерь образы на 3D-модели и подбери оформление оружия.</p></article></section>
-<footer>© CobraVisual <a href="https://github.com/SnakeRVS/CobraVisual-Releases/releases">История версий</a></footer></body></html>
+<section class="showcase" aria-label="Возможности CobraVisual">
+<div class="battle"><img src="chamber.png" alt="Игрок с булавой атакует в медном подземелье"><div><small>01 &nbsp; / &nbsp; В БОЮ</small><h2>Боевые эффекты</h2><p>Следи за комбо и выбирай анимацию победы.</p></div></div>
+<div class="quick"><a href="http://127.0.0.1:18421/site#profile"><svg viewBox="0 0 24 24"><path d="M4 20v-6m7 6V5m7 15V9"/></svg><div><h3>Моя статистика</h3><p>Время в игре и любимые серверы</p></div><b>↗</b></a>
+<button data-action="openChat-36"><svg viewBox="0 0 24 24"><path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H9l-6 4V7a3 3 0 0 1 3-3ZM8 10h8m-8 4h4"/></svg><div><h3>Общий чат</h3><p>Найди компанию для игры</p></div><b>↗</b></button></div>
+</section>
+<section id="info" class="section info-section"><h2 class="section-title">Сообщество CobraVisual</h2><a href="https://discord.gg/rFe99v8Prx" target="_blank" rel="noopener noreferrer" class="discord-link">
+<svg aria-hidden="true" width="30" height="24" viewBox="0 0 32 25" fill="currentColor"><path fill-rule="evenodd" d="M6 3.6Q9 1.8 12.4 1.4l1 2a23 23 0 0 1 5.2 0l1-2Q23 1.8 26 3.6c3.1 4.7 4.7 10.1 4.4 15.7a25 25 0 0 1-8 4.1l-1.7-2.9q1.9-.6 3.4-1.8l-.9-.7a16 16 0 0 1-14.4 0l-.9.7q1.5 1.2 3.4 1.8l-1.7 2.9a25 25 0 0 1-8-4.1C1.3 13.7 2.9 8.3 6 3.6ZM13.9 13c0-4-5.2-4-5.2 0s5.2 4 5.2 0Zm9.4 0c0-4-5.2-4-5.2 0s5.2 4 5.2 0Z"/></svg>Вступить в Discord
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3M4 3h9v9"/></svg></a></section>
+
+<footer><p>&copy; 2026 CobraVisual. Все права защищены.</p></footer>
+<style>
+#bridge{margin:auto;padding:28px;width:min(92vw,440px);border:1px solid #28483d;border-radius:22px;background:#101b1c;color:white;text-align:left}
+#bridge::backdrop{background:#02090bcc;backdrop-filter:blur(8px)}
+#bridge p{color:#bbccc8;line-height:1.55;margin:16px 0}
+#bridge button{float:right;color:white;background:transparent;font-size:23px;border:0;cursor:pointer}
+#bridge a{color:#82efb0;font-weight:600;display:block;margin-top:12px}
+#bridge h2{color:white;font-size:24px}
+#bridge [hidden]{display:none}
+#bridge ul{list-style:none;padding:0}
+#bridge li{padding:9px 0;border-bottom:1px solid #ffffff15}
+#bridge strong{float:right;color:#82efb0}
+</style>
+<dialog id="bridge"><button aria-label="Закрыть">×</button><h2></h2>
+<ul hidden><li>Пробная · 24 часа<strong>1 ₽</strong></li><li>7 дней<strong>7 ₽</strong></li><li>45 дней<strong>50 ₽</strong></li><li>Бессрочно<strong>180 ₽</strong></li></ul>
+<p>Запусти CobraVisual на этом компьютере, затем открой раздел в лаунчере. Аккаунт и подписка хранятся на этом устройстве.</p>
+<a id="goLocal" href="http://127.0.0.1:18421/site">Открыть в лаунчере</a><a href="https://discord.gg/rFe99v8Prx">Discord</a></dialog>
+<script>
+const modal=document.querySelector('#bridge')
+modal.querySelector('button').onclick=()=>modal.close()
+const pages={'openChat-28':'chat','openChat-36':'chat','openFriends-29':'friends','openBonusModal-30':'bonus','toggleNotifications-31':'notifications','action33-33':'account','shopOpen':'subscribe'}
+for(const b of document.querySelectorAll('[data-action],#shopOpen')){
+ const id=pages[b.dataset.action||b.id]
+ if(!id)continue
+ b.tabIndex=0;b.setAttribute('role','button')
+ if(id==='notifications')b.setAttribute('aria-label','Уведомления')
+ b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();b.click()}}
+ b.onclick=()=>{
+ modal.querySelector('h2').textContent=b.querySelector('h3')?.textContent||b.textContent.trim()||'Уведомления'
+ modal.querySelector('ul').hidden=id!=='subscribe'
+ document.querySelector('#goLocal').hash=id
+ modal.showModal()
+ }
+}
+</script><script>(()=>{
+ const languages=['ru','en','uk','be','kk']
+ const picker=document.getElementById('siteLanguage')
+ const words={"Показать пароль":["Show password","Показати пароль","Паказаць пароль","Құпиясөзді көрсету"],
+"Пароль":["Password","Пароль","Пароль","Құпиясөз"],
+"Задать пароль":["Set password","Задати пароль","Задаць пароль","Құпиясөз орнату"],
+"Сохранить пароль":["Save password","Зберегти пароль","Захаваць пароль","Құпиясөзді сақтау"],
+"Введи ник и пароль от CobraVisual.":["Enter your CobraVisual nickname and password.","Введи нік і пароль CobraVisual.","Увядзі нік і пароль CobraVisual.","CobraVisual лақап атың мен құпиясөзіңді енгіз."],
+"Минимум 6 символов. Латинские буквы, цифры и знаки без пробелов. Пароль не должен совпадать с ником.":["Use at least 6 characters. Use Latin letters, digits or symbols without spaces. Do not use your nickname.","Щонайменше 6 символів. Латинські літери, цифри та знаки без пробілів. Пароль має відрізнятися від ніка.","Не менш за 6 сімвалаў. Лацінскія літары, лічбы і знакі без прабелаў. Пароль мусіць адрознівацца ад ніка.","Кемінде 6 таңба. Латын әріптері, сандар және белгілер, бос орынсыз. Құпиясөз лақап атпен бірдей болмауы керек."],
+"Главная":["Home","Головна","Галоўная","Басты бет"],
+"Сообщество":["Community","Спільнота","Супольнасць","Қауымдастық"],
+"Друзья":["Friends","Друзі","Сябры","Достар"],
+"Аккаунт":["Account","Акаунт","Акаўнт","Аккаунт"],
+"Контакты":["Contact","Контакти","Кантакты","Байланыс"],
+"Бонус":["Bonus","Бонус","Бонус","Бонус"],
+"Магазин":["Shop","Магазин","Крама","Дүкен"],
+"Войти":["Sign in","Увійти","Увайсці","Кіру"],
+"Выйти":["Sign out","Вийти","Выйсці","Шығу"],
+"Уведомления":["Notifications","Сповіщення","Апавяшчэнні","Хабарландырулар"],
+"Очистить":["Clear","Очистити","Ачысціць","Тазарту"],
+"Нет уведомлений":["No notifications","Немає сповіщень","Няма апавяшчэнняў","Хабарландырулар жоқ"],
+"Пользователи онлайн":["Online users","Користувачі онлайн","Карыстальнікі анлайн","Желідегі пайдаланушылар"],
+"Настрой Minecraft под себя. Меняй интерфейс, выбирай косметику и добавляй эффекты для каждого боя.":["Make Minecraft yours. Customize the interface, choose cosmetics and add effects to every battle.","Налаштуй Minecraft під себе. Змінюй інтерфейс, обирай косметику й додавай ефекти для кожного бою.","Наладзь Minecraft пад сябе. Змяняй інтэрфейс, выбірай касметыку і дадавай эфекты для кожнага бою.","Minecraft ойынын өз қалауыңа сай бапта. Интерфейсті өзгерт, әшекейлерді таңда және әр шайқасқа әсерлер қос."],
+"Скачать лаунчер":["Download launcher","Завантажити лаунчер","Спампаваць лаўнчар","Лаунчерді жүктеу"],
+"Открыть лаунчер":["Open launcher","Відкрити лаунчер","Адкрыць лаўнчар","Лаунчерді ашу"],
+"Windows 10 / 11 · 64 бит":["Windows 10 / 11 · 64-bit","Windows 10 / 11 · 64 біти","Windows 10 / 11 · 64 біты","Windows 10 / 11 · 64 бит"],
+"01 / В БОЮ":["01 / IN COMBAT","01 / У БОЮ","01 / У БАІ","01 / ШАЙҚАСТА"],
+"Боевые эффекты":["Combat effects","Бойові ефекти","Баявыя эфекты","Шайқас әсерлері"],
+"Следи за комбо и выбирай анимацию победы.":["Track your combos and choose a victory animation.","Стеж за комбо й обирай анімацію перемоги.","Сачы за комба і выбірай анімацыю перамогі.","Комбо санын бақылап, жеңіс анимациясын таңда."],
+"Моя статистика":["My stats","Моя статистика","Мая статыстыка","Менің статистикам"],
+"Время в игре и любимые серверы":["Playtime and favorite servers","Час у грі та улюблені сервери","Час у гульні і любімыя серверы","Ойын уақыты және сүйікті серверлер"],
+"Общий чат":["Public chat","Загальний чат","Агульны чат","Ортақ чат"],
+"Найди компанию для игры":["Find teammates","Знайди компанію для гри","Знайдзі кампанію для гульні","Бірге ойнайтын достар тап"],
+"Сообщество CobraVisual":["CobraVisual community","Спільнота CobraVisual","Супольнасць CobraVisual","CobraVisual қауымдастығы"],
+"Скачиваний:":["Downloads:","Завантажень:","Спампаванняў:","Жүктеу саны:"],
+"Вступить в Discord":["Join Discord","Приєднатися до Discord","Далучыцца да Discord","Discord-қа қосылу"],
+"© 2026 CobraVisual. Все права защищены.":["© 2026 CobraVisual. All rights reserved.","© 2026 CobraVisual. Усі права захищені.","© 2026 CobraVisual. Усе правы абаронены.","© 2026 CobraVisual. Барлық құқықтар қорғалған."],
+"Вход":["Sign in","Вхід","Уваход","Кіру"],
+"Регистрация":["Sign up","Реєстрація","Рэгістрацыя","Тіркелу"],
+"Твой ник":["Your nickname","Твій нік","Твой нік","Лақап атың"],
+"Создать аккаунт":["Create account","Створити акаунт","Стварыць акаўнт","Аккаунт ашу"],
+"Уже есть аккаунт? Войти":["Already registered? Sign in","Уже є акаунт? Увійти","Ужо ёсць акаўнт? Увайсці","Аккаунтың бар ма? Кіру"],
+"Например: Cloudstrik":["Example: Cloudstrik","Наприклад: Cloudstrik","Напрыклад: Cloudstrik","Мысалы: Cloudstrik"],
+"Закрыть":["Close","Закрити","Закрыць","Жабу"],
+"Проверка на бота":["Bot check","Перевірка на бота","Праверка на бота","Ботты тексеру"],
+"Подтвердите, что вы не робот.":["Confirm you are human.","Підтвердьте, що ви не робот.","Пацвердзіце, што вы не робат.","Робот емес екеніңізді растаңыз."],
+"Я не робот":["I'm not a robot","Я не робот","Я не робат","Мен робот емеспін"],
+"Подтвердить":["Confirm","Підтвердити","Пацвердзіць","Растау"],
+"Проверка провалена. Попробуйте позже.":["Check failed. Try again later.","Перевірка не вдалася. Спробуйте пізніше.","Праверка не ўдалася. Паспрабуйце пазней.","Тексеру сәтсіз аяқталды. Кейін қайталаңыз."],
+"Ник":["Nickname","Нік","Нік","Лақап ат"],
+"Никнейм":["Nickname","Нікнейм","Нікнэйм","Лақап ат"],
+"Подписка":["Subscription","Підписка","Падпіска","Жазылым"],
+"Дата регистрации:":["Joined:","Дата реєстрації:","Дата рэгістрацыі:","Тіркелген күн:"],
+"Статус:":["Status:","Статус:","Статус:","Күйі:"],
+"Гость":["Guest","Гість","Госць","Қонақ"],
+"Юзер":["User","Користувач","Карыстальнік","Пайдаланушы"],
+"Роль:":["Role:","Роль:","Роля:","Рөл:"],
+"Игрок":["Player","Гравець","Гулец","Ойыншы"],
+"Игровая статистика":["Game stats","Ігрова статистика","Гульнявая статыстыка","Ойын статистикасы"],
+"всего наиграно в CobraVisual":["total time in CobraVisual","усього часу в CobraVisual","усяго часу ў CobraVisual","CobraVisual ойынындағы жалпы уақыт"],
+"Сессия":["Session","Сесія","Сесія","Сеанс"],
+"Заходы":["Sessions","Входи","Уваходы","Кіру саны"],
+"Подключение…":["Connecting…","Підключення…","Падключэнне…","Қосылуда…"],
+"Любимые серверы":["Favorite servers","Улюблені сервери","Любімыя серверы","Сүйікті серверлер"],
+"Сохранить":["Save","Зберегти","Захаваць","Сақтау"],
+"Ник профиля":["Profile nickname","Нік профілю","Нік профілю","Профиль атауы"],
+"Нет связи с клиентом":["Client disconnected","Немає зв’язку з клієнтом","Няма сувязі з кліентам","Клиентпен байланыс жоқ"],
+"В игре":["In game","У грі","У гульні","Ойында"],
+"Не в игре":["Not in game","Не в грі","Не ў гульні","Ойында емес"],
+"Пока нет игр на серверах":["No server sessions yet","Ще немає ігор на серверах","Гульняў на серверах яшчэ няма","Серверлерде әлі ойнамадыңыз"],
+"Запусти игру или укажи свой ник Minecraft":["Launch the game or enter your Minecraft nickname","Запусти гру або вкажи свій нік Minecraft","Запусці гульню ці ўвядзі нік Minecraft","Ойынды іске қос немесе Minecraft лақап атыңды енгіз"],
+"Подписки":["Subscriptions","Підписки","Падпіскі","Жазылымдар"],
+"Конфиги":["Configs","Конфіги","Канфігі","Баптаулар"],
+"Закрыть магазин":["Close shop","Закрити магазин","Закрыць краму","Дүкенді жабу"],
+"Валюта":["Currency","Валюта","Валюта","Валюта"],
+"₽ · Рубли":["₽ · Rubles","₽ · Рублі","₽ · Рублі","₽ · Рубль"],
+"$ · Доллары США":["$ · US dollars","$ · Долари США","$ · Долары ЗША","$ · АҚШ доллары"],
+"¢ · Центы США":["¢ · US cents","¢ · Центи США","¢ · Цэнты ЗША","¢ · АҚШ центі"],
+"Br · Белорусские рубли":["Br · Belarusian rubles","Br · Білоруські рублі","Br · Беларускія рублі","Br · Беларусь рублі"],
+"₸ · Тенге":["₸ · Tenge","₸ · Тенге","₸ · Тэнге","₸ · Теңге"],
+"₴ · Гривны":["₴ · Hryvnias","₴ · Гривні","₴ · Грыўні","₴ · Гривна"],
+"ПРОБНАЯ":["TRIAL","ПРОБНА","ПРОБНАЯ","СЫНАҚ"],
+"24 часа":["24 hours","24 години","24 гадзіны","24 сағат"],
+"Познакомься с CobraVisual за один день.":["Explore CobraVisual for a day.","Познайомся з CobraVisual за один день.","Пазнаёмся з CobraVisual за адзін дзень.","CobraVisual мүмкіндіктерімен бір күнде таныс."],
+"НА НЕДЕЛЮ":["WEEKLY","НА ТИЖДЕНЬ","НА ТЫДЗЕНЬ","АПТАЛЫҚ"],
+"7 дней":["7 days","7 днів","7 дзён","7 күн"],
+"Неделя, чтобы попробовать все возможности клиента.":["A week to try every feature.","Тиждень, щоб випробувати всі можливості клієнта.","Тыдзень, каб паспрабаваць усе магчымасці кліента.","Барлық мүмкіндікті сынауға бір апта."],
+"РАСШИРЕННАЯ":["EXTENDED","РОЗШИРЕНА","ПАШЫРАНАЯ","КЕҢЕЙТІЛГЕН"],
+"45 дней":["45 days","45 днів","45 дзён","45 күн"],
+"Больше месяца для любимых серверов и новых эффектов.":["Over a month of new effects on your favorite servers.","Понад місяць на улюблених серверах із новими ефектами.","Больш за месяц на любімых серверах з новымі эфектамі.","Сүйікті серверлерде жаңа әсерлермен бір айдан артық ойна."],
+"БЕССРОЧНАЯ":["LIFETIME","БЕЗСТРОКОВА","БЕСТЭРМІНОВАЯ","МЕРЗІМСІЗ"],
+"Навсегда":["Lifetime","Назавжди","Назаўсёды","Мәңгілік"],
+"Играй без ограничений по времени и без продлений.":["Play without time limits or renewals.","Грай без обмежень у часі та продовжень.","Гуляй без абмежаванняў часу і падаўжэнняў.","Уақыт шектеуінсіз және жазылымды ұзартпай ойна."],
+"Купить ↗":["Buy ↗","Купити ↗","Купіць ↗","Сатып алу ↗"],
+"У меня есть ключ":["I have a key","У мене є ключ","У мяне ёсць ключ","Менде кілт бар"],
+"Оплата через FunPay. Один ключ активирует одну подписку.":["Pay via FunPay. Each key activates one subscription.","Оплата через FunPay. Один ключ активує одну підписку.","Аплата праз FunPay. Адзін ключ актывуе адну падпіску.","FunPay арқылы төлеу. Бір кілт бір жазылымды іске қосады."],
+"Справочный пересчёт по фиксированному курсу. Итоговую сумму уточняйте на FunPay.":["Fixed-rate estimate. Check the final price on FunPay.","Орієнтовна ціна за фіксованим курсом. Точна сума на FunPay.","Прыкладны кошт па фіксаваным курсе. Дакладная сума на FunPay.","Баға бекітілген бағаммен есептелген. Нақты соманы FunPay сайтынан қараңыз."],
+"Здесь появятся готовые настройки CobraVisual.":["CobraVisual presets are coming soon.","Тут з’являться готові налаштування CobraVisual.","Тут з’явяцца гатовыя налады CobraVisual.","Мұнда CobraVisual дайын баптаулары шығады."],
+"← Все подписки":["← All plans","← Усі підписки","← Усе падпіскі","← Барлық жазылымдар"],
+"Ожидание оплаты…":["Awaiting payment…","Очікування оплати…","Чакаем аплаты…","Төлем күтілуде…"],
+"Введите ключ, который вам выдали после оплаты":["Enter the key you received after payment","Введіть ключ, отриманий після оплати","Увядзіце ключ, атрыманы пасля аплаты","Төлемнен кейін алған кілтті енгізіңіз"],
+"Ключ из заказа FunPay":["FunPay order key","Ключ із замовлення FunPay","Ключ з замовы FunPay","FunPay тапсырысындағы кілт"],
+"Для активации войдите в свой профиль CobraVisual.":["Sign in to CobraVisual to activate.","Для активації увійдіть у профіль CobraVisual.","Для актывацыі ўвайдзіце ў профіль CobraVisual.","Іске қосу үшін CobraVisual профиліне кіріңіз."],
+"Подписка будет активирована для {0}. Ключ можно использовать один раз.":["Activate for {0}. Each key can only be used once.","Підписка для {0}. Ключ можна використати лише раз.","Падпіска для {0}. Ключ можна выкарыстаць толькі раз.","Жазылым {0} үшін қосылады. Кілт бір рет қолданылады."],
+"Активировать ключ":["Activate key","Активувати ключ","Актываваць ключ","Кілтті іске қосу"],
+"Войти для активации":["Sign in to activate","Увійти для активації","Увайсці для актывацыі","Іске қосу үшін кіру"],
+"Проверяем ключ…":["Checking key…","Перевіряємо ключ…","Правяраем ключ…","Кілт тексерілуде…"],
+"Успешно! Спасибо за покупку. Подписка активирована.":["Subscription activated. Thanks for your purchase!","Підписку активовано. Дякуємо за покупку!","Падпіска актываваная. Дзякуй за пакупку!","Жазылым қосылды. Сатып алғаныңызға рақмет!"],
+"Ключ не найден. Проверьте код из заказа FunPay.":["Key not found. Check your FunPay order.","Ключ не знайдено. Перевірте замовлення FunPay.","Ключ не знойдзены. Праверце замову FunPay.","Кілт табылмады. FunPay тапсырысын тексеріңіз."],
+"Этот ключ уже активирован.":["This key has already been used.","Цей ключ уже активовано.","Гэты ключ ужо актываваны.","Бұл кілт бұрын қолданылған."],
+"Выберите тариф, для которого выдан ключ.":["Select the plan this key was issued for.","Оберіть тариф, для якого видано ключ.","Выберыце тарыф, для якога выдадзены ключ.","Кілтке сәйкес тарифті таңдаңыз."],
+"Нет активной":["No active plan","Немає активної","Няма актыўнай","Белсенді емес"],
+"Нет связи":["Disconnected","Немає зв’язку","Няма сувязі","Байланыс жоқ"],
+"До {0}":["Until {0}","До {0}","Да {0}","{0} дейін"],
+"Нет связи с сервером активации. Проверьте подписку в профиле.":["Activation server unavailable. Check your profile.","Сервер активації недоступний. Перевірте профіль.","Сервер актывацыі недаступны. Праверце профіль.","Сервермен байланыс жоқ. Профильді тексеріңіз."],
+"ЗАЯВКА В ДРУЗЬЯ":["FRIEND REQUEST","ЗАПИТ У ДРУЗІ","ЗАЯЎКА Ў СЯБРЫ","ДОСТЫҚ СҰРАНЫСЫ"],
+"Пользователь":["User","Користувач","Карыстальнік","Пайдаланушы"],
+"приглашает вас присоединиться в друзья":["sent you a friend request","запрошує вас у друзі","запрашае вас у сябры","дос болуды ұсынады"],
+"Принять":["Accept","Прийняти","Прыняць","Қабылдау"],
+"Отклонить":["Decline","Відхилити","Адхіліць","Қабылдамау"],
+"Глобальный чат":["Global chat","Глобальний чат","Глабальны чат","Жалпы чат"],
+"Отправить":["Send","Надіслати","Даслаць","Жіберу"],
+"Написать сообщение...":["Write a message…","Написати повідомлення…","Напісаць паведамленне…","Хабарлама жазу…"],
+"Мои друзья":["My friends","Мої друзі","Мае сябры","Достарым"],
+"Добавить друга":["Add friend","Додати друга","Дадаць сябра","Дос қосу"],
+"Удалить друга":["Remove friend","Видалити друга","Выдаліць сябра","Достардан өшіру"],
+"Вы удалили друга...":["Friend removed","Друга видалено","Сябар выдалены","Дос өшірілді"],
+"Вернуть":["Undo","Повернути","Вярнуць","Қайтару"],
+"Чат с Другом":["Private chat","Чат із другом","Чат з сябрам","Жеке чат"],
+"← Назад":["← Back","← Назад","← Назад","← Артқа"],
+"Друг?:":["Friend?","Друг?","Сябар?","Дос па?"],
+"Нет":["No","Ні","Не","Жоқ"],
+"Да":["Yes","Так","Так","Иә"],
+"Удалить друга?":["Remove friend?","Видалити друга?","Выдаліць сябра?","Достардан өшіру керек пе?"],
+"Точно?":["Are you sure?","Точно?","Дакладна?","Сенімдісіз бе?"],
+"Отмена":["Cancel","Скасувати","Скасаваць","Бас тарту"],
+"Введите точный ник":["Enter the exact nickname","Введіть точний нік","Увядзіце дакладны нік","Лақап атты дәл енгізіңіз"],
+"Сообщение":["Message","Повідомлення","Паведамленне","Хабарлама"],
+"Личное сообщение":["Private message","Приватне повідомлення","Асабістае паведамленне","Жеке хабарлама"],
+"Нет друзей :(":["No friends yet","Поки немає друзів","Пакуль няма сяброў","Әзірше достар жоқ"],
+"В сети":["Online","У мережі","У сетцы","Желіде"],
+"Не в сети":["Offline","Не в мережі","Па-за сеткай","Желіде емес"],
+"Онлайн":["Online","Онлайн","Анлайн","Желіде"],
+"● в сети":["● online","● у мережі","● у сетцы","● желіде"],
+"○ нет связи":["○ offline","○ немає зв’язку","○ няма сувязі","○ байланыс жоқ"],
+"○ подключение...":["○ connecting…","○ підключення…","○ падключэнне…","○ қосылуда…"],
+"Добро пожаловать!":["Welcome!","Вітаємо!","Вітаем!","Қош келдіңіз!"],
+"Открывайте карточки каждый день.":["Open cards every day.","Відкривайте картки щодня.","Адкрывайце карткі штодня.","Күн сайын карталарды ашыңыз."],
+"Хранилище наград":["Reward vault","Сховище нагород","Сховішча ўзнагарод","Сыйлықтар қоймасы"],
+"Правила получения":["Reward rules","Правила отримання","Правілы атрымання","Алу ережелері"],
+"Склад наград":["Rewards","Нагороди","Узнагароды","Сыйлықтар"],
+"Открывайте по одной карточке в день.":["Open one card a day.","Відкривайте одну картку на день.","Адкрывайце адну картку на дзень.","Күніне бір карта ашыңыз."],
+"Доступно":["Available","Доступно","Даступна","Қолжетімді"],
+"Открыто":["Opened","Відкрито","Адкрыта","Ашылды"],
+"Таймер":["Timer","Таймер","Таймер","Таймер"],
+"Готово!":["Ready!","Готово!","Гатова!","Дайын!"],
+"Готово":["Ready","Готово","Гатова","Дайын"],
+"Открытие карточек":["Open cards","Відкриття карток","Адкрыццё картак","Карта ашу"],
+"Редкость наград":["Reward rarity","Рідкісність нагород","Рэдкасць узнагарод","Сыйлық сиректігі"],
+"Обычная":["Common","Звичайна","Звычайная","Қарапайым"],
+"Редкая":["Rare","Рідкісна","Рэдкая","Сирек"],
+"Мифическая":["Mythic","Міфічна","Міфічная","Мифтік"],
+"ЛЕГЕНДАРНАЯ!":["LEGENDARY!","ЛЕГЕНДАРНА!","ЛЕГЕНДАРНАЯ!","АҢЫЗҒА АЙНАЛҒАН!"],
+"Легендарная":["Legendary","Легендарна","Легендарная","Аңызға айналған"],
+"История бонусов":["Bonus history","Історія бонусів","Гісторыя бонусаў","Бонус тарихы"],
+"Правила получения наград":["Reward rules","Правила отримання нагород","Правілы атрымання ўзнагарод","Сыйлық алу ережелері"],
+"Ознакомьтесь перед открытием карточек.":["Read before opening cards.","Прочитайте перед відкриттям карток.","Прачытайце перад адкрыццём картак.","Карта ашпас бұрын оқыңыз."],
+"Основные правила":["Basic rules","Основні правила","Асноўныя правілы","Негізгі ережелер"],
+"Одна бесплатная карточка раз в 24 часа":["One free card every 24 hours","Одна безкоштовна картка кожні 24 години","Адна бясплатная картка кожныя 24 гадзіны","Әр 24 сағатта бір тегін карта"],
+"Только для статуса «Юзер»":["User status required","Лише для статусу «Користувач»","Толькі для статусу «Карыстальнік»","Тек «Пайдаланушы» мәртебесіне"],
+"Обычная 70%, редкая 20%, мифическая 8%, легендарная 2%":["Common 70%, rare 20%, mythic 8%, legendary 2%","Звичайна 70%, рідкісна 20%, міфічна 8%, легендарна 2%","Звычайная 70%, рэдкая 20%, міфічная 8%, легендарная 2%","Қарапайым 70%, сирек 20%, мифтік 8%, аңызға айналған 2%"],
+"Награды начисляются автоматически":["Rewards are added automatically","Нагороди нараховуються автоматично","Узнагароды налічваюцца аўтаматычна","Сыйлықтар автоматты түрде беріледі"],
+"Аккаунт создан!":["Account created!","Акаунт створено!","Акаўнт створаны!","Аккаунт ашылды!"],
+"Зарегистрируйтесь!":["Please sign up!","Зареєструйтеся!","Зарэгіструйцеся!","Тіркеліңіз!"],
+"Ник сохранён":["Nickname saved","Нік збережено","Нік захаваны","Лақап ат сақталды"],
+"Скопировано!":["Copied!","Скопійовано!","Скапіявана!","Көшірілді!"],
+"Пользователь не найден!":["User not found!","Користувача не знайдено!","Карыстальнік не знойдзены!","Пайдаланушы табылмады!"],
+"Уже в друзьях!":["Already friends!","Уже в друзях!","Ужо ў сябрах!","Достар тізімінде бар!"],
+"Заявка уже отправлена!":["Request already sent!","Запит уже надіслано!","Заяўка ўжо адпраўлена!","Сұраныс жіберілген!"],
+"Новый друг":["New friend","Новий друг","Новы сябар","Жаңа дос"],
+"Профиль уже есть. Нажми «Войти».":["Profile exists. Choose Sign in.","Профіль уже є. Натисни «Увійти».","Профіль ужо ёсць. Націсні «Увайсці».","Профиль бар. «Кіру» түймесін бас."],
+"Без матов!":["No profanity!","Без лайки!","Без лаянкі!","Балағат сөздерге тыйым салынады!"],
+"Только англ буквы, цифры, _":["Only Latin letters, digits and _","Лише латиниця, цифри та _","Толькі лацінка, лічбы і _","Тек латын әріптері, сандар және _"],
+"Только строчные!":["Lowercase only!","Лише малі літери!","Толькі малыя літары!","Тек кіші әріптер!"],
+"Только для Юзеров!":["User status required","Лише для користувачів!","Толькі для карыстальнікаў!","Тек пайдаланушылар үшін!"],
+"Открой CobraVisual.exe":["Open CobraVisual.exe","Відкрий CobraVisual.exe","Адкрый CobraVisual.exe","CobraVisual.exe файлын аш"],
+"Модерация":["Moderation","Модерація","Мадэрацыя","Модерация"],
+"Возможности CobraVisual":["CobraVisual features","Можливості CobraVisual","Магчымасці CobraVisual","CobraVisual мүмкіндіктері"],
+"Ник...":["Nickname…","Нік…","Нік…","Лақап ат…"],
+"Язык":["Language","Мова","Мова","Тіл"],
+"Играй красиво":["Play in style","Грай красиво","Гуляй прыгожа","Әдемі ойна"],
+"Пользователи":["Users","Користувачі","Карыстальнікі","Пайдаланушылар"]}
+ const originals=new WeakMap()
+ let index=0
+ function tr(key){
+  return index && Object.hasOwn(words,key)?words[key][index-1]:key
+ }
+ function translate(value){
+  const key=value.trim().replace(/\s+/g,' ')
+  let result=tr(key)
+  if(result===key){
+   const icon=key.match(/^(🎁 |➕ |🗑️ |↩️ )(.+)$/u)
+   const active=key.match(/^Подписка будет активирована для (.+)\. Ключ можно использовать один раз\.$/)
+   if(icon)result=icon[1]+tr(icon[2])
+   else if(active)result=tr('Подписка будет активирована для {0}. Ключ можно использовать один раз.').replace('{0}',()=>active[1])
+   else if(/^До \d/.test(key))result=tr('До {0}').replace('{0}',key.slice(3))
+   else if(/^● в сети: \d+/.test(key))result=tr('● в сети')+key.slice(8)
+  }
+  return result===key?value:value.replace(value.trim(),()=>result)
+ }
+ function localize(node){
+  if(node.nodeType!==3&&node.nodeType!==1)return
+  const el=node.nodeType===3?node.parentElement:node
+  if(!el||el.closest('script,style,textarea,#siteLanguage,.chat-msg,.notif-desc,.friend-item,#profileNick,#headerNick,#viewProfileNick,#privateChatTitle,#nyStatsNick,.ny-srv-name,#profileEmail,#usersList,[contenteditable=true]'))return
+  if(node.nodeType===3){
+   if(!node.data.trim())return
+   let orig=originals.get(node)
+   if(!orig||orig.translated!==node.data)orig={source:node.data}
+   orig.translated=translate(orig.source)
+   originals.set(node,orig)
+   if(node.data!==orig.translated)node.data=orig.translated
+  }else{
+   for(const name of ['placeholder','aria-label','title']){
+    const attr=node.getAttributeNode(name)
+    if(!attr)continue
+    let orig=originals.get(attr)
+    if(!orig||orig.translated!==attr.value)orig={source:attr.value}
+    orig.translated=translate(orig.source)
+    originals.set(attr,orig)
+    if(attr.value!==orig.translated)attr.value=orig.translated
+   }
+   for(const child of node.childNodes)localize(child)
+  }
+ }
+ function apply(lang){
+  index=Math.max(0,languages.indexOf(lang))
+  picker.value=document.documentElement.lang=languages[index]
+  picker.setAttribute('aria-label',tr('Язык'))
+  picker.title=tr('Язык');document.getElementById('langShort').textContent=picker.value.toUpperCase()
+  document.title='CobraVisual · '+tr('Играй красиво')
+  localize(document.body);window.dispatchEvent(new Event("cv-lang"))
+ }
+ picker.onchange=()=>{localStorage.setItem('cobraSiteLanguage',picker.value);apply(picker.value)}
+ apply(localStorage.getItem('cobraSiteLanguage'))
+ new MutationObserver(list=>{
+  for(const record of list){
+   if(record.type==='characterData')localize(record.target)
+   else for(const n of record.addedNodes)localize(n)
+  }
+ }).observe(document.body,{childList:true,subtree:true,characterData:true})
+})()</script></body></html>
