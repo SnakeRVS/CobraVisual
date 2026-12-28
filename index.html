@@ -7,7 +7,7 @@
 <link rel="icon" href="logo.png">
 
 <style>
-
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 :root{--bg:#050505;--text:#fff;--muted:#9ca3af;--primary:#00ff66;--primary-hover:#33ff85;--primary-bg:rgba(0,255,102,.15);--card:rgba(20,20,20,.6);--border:rgba(255,255,255,.08);--error:#ef4444;--success:#10b981;--blue:#3b82f6;--rarity-common:#9ca3af;--rarity-rare:#3b82f6;--rarity-mythic:#a855f7;--rarity-legendary:#f59e0b;}
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',sans-serif;scroll-behavior:smooth}
 body{background:var(--bg);color:var(--text);overflow-x:hidden;background-image:radial-gradient(circle at 50% 0%,rgba(0,255,102,.08) 0%,transparent 50%),radial-gradient(circle at 10% 60%,rgba(139,92,246,.05) 0%,transparent 40%);background-attachment:fixed;position:relative;min-height:100vh}
@@ -477,7 +477,38 @@ header nav .nav-link{padding-inline:8px;white-space:nowrap}
 #togglePassword svg{width:20px}#togglePassword[aria-pressed=false] .slash{display:none}
 </style>
 </head>
-<body><header><div class="logo"><img src="logo.png" alt="CobraVisual"> CobraVisual</div><nav><a href="#home" class="nav-link active">Главная</a><a data-action="openChat-28" class="nav-link">Сообщество</a><a data-action="openFriends-29" class="nav-link">Друзья</a><a href="#profile" class="nav-link">Аккаунт</a><a href="#info" class="nav-link">Контакты</a><a data-action="openBonusModal-30" class="nav-link">Бонус</a><button id="shopOpen" class="nav-link">Магазин</button></nav><div class="header-right"><label class="lang-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg><strong aria-hidden="true" id="langShort">RU</strong><select id="siteLanguage" aria-label="Язык"><option value="ru">Русский</option><option value="en">English</option><option value="uk">Українська</option><option value="be">Беларуская</option><option value="kk">Қазақша</option></select></label><div class="notification-btn" data-action="toggleNotifications-31"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/></svg></div><div class="user-profile-header" id="headerProfileGuest" data-action="action33-33"><div style="width:28px;height:28px;border-radius:50%;background:#333;display:flex;justify-content:center;align-items:center;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><span class="header-nick">Войти</span></div><button id="siteLogout" hidden data-action="logoutSite-34" style="cursor:pointer;background:#20283a;border:0;border-radius:8px;color:white;padding:8px 12px">Выйти</button></div></header>
+<body>
+<div class="flash-effect" id="flashEffect"></div>
+
+
+
+
+
+<div class="friend-request-banner" id="friendRequestBanner"><div class="friend-req-content"><div class="friend-req-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div class="friend-req-text"><div class="friend-req-title">ЗАЯВКА В ДРУЗЬЯ</div><div class="friend-req-desc">Пользователь <strong id="reqSenderNick">...</strong> приглашает вас присоединиться в друзья</div></div></div><div class="friend-req-actions"><button class="friend-req-btn accept" data-action="acceptFriendRequest-0">Принять</button><button class="friend-req-btn decline" data-action="declineFriendRequest-1">Отклонить</button></div></div>
+
+<div class="modal-overlay hidden" id="authModal"><div class="modal-box"><h2 id="authTitle">Вход</h2><button class="auth-dismiss" aria-label="Закрыть" data-action="action2-2">×</button><p id="authHelp">Введи ник и пароль от CobraVisual.</p><form id="siteAuth" data-action="submitSiteAuth-3"><div class="input-group"><label for="nickInput">Твой ник</label><div class="input-wrapper"><input type="text" id="nickInput" placeholder="Например: Cloudstrik" required autocomplete="username" maxlength="16"></div><div class="status-msg" id="nickStatus"></div></div><div class="input-group"><label for="passwordInput">Пароль</label><div class="input-wrapper"><input type="password" id="passwordInput" required maxlength="128" autocomplete="current-password" placeholder="••••••••"><button type="button" id="togglePassword" aria-label="Показать пароль" aria-pressed="false" aria-controls="passwordInput"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4L20 20"/></svg></button></div></div><div id="authError" role="alert" style="color:#ff9797;margin:8px 0"></div><button class="btn-auth" id="authSubmit" type="submit">Войти</button></form><button type="button" id="authToggle" data-action="setSiteMode-4" style="background:none;color:var(--primary);border:none;margin-top:16px;cursor:pointer;font:inherit">Создать аккаунт</button></div></div>
+
+<div class="modal-overlay hidden" id="captchaModal"><div class="captcha-box"><h2 class="captcha-title">Проверка на бота</h2><p class="captcha-desc">Подтвердите, что вы не робот.</p><div class="captcha-checkbox-wrapper" data-action="action5-5"><input type="checkbox" id="captchaCheckbox" data-action="startCaptchaCheck-6"><label>Я не робот</label></div><div class="captcha-spinner" id="captchaSpinner"></div><button class="btn-auth" id="captchaConfirmBtn" style="display:none;margin-top:20px;" data-action="confirmCaptcha-7">Подтвердить</button><p class="captcha-fail-text" id="captchaFailText">Проверка провалена. Попробуйте позже.</p></div></div>
+
+<div class="modal-overlay hidden" id="bonusModal" style="z-index:9998;"><div class="bonus-modal-box"><button class="window-close-btn" style="position:absolute;top:15px;right:15px;z-index:10;" data-action="action8-8">&times;</button><div class="bonus-sidebar"><h2>🎁 Бонус</h2><p>Открывайте карточки каждый день.</p><button class="bonus-nav-btn active">Хранилище наград</button><button class="bonus-nav-btn" data-action="openRulesModal-9">Правила получения</button></div><div class="bonus-content"><div class="bonus-top"><div class="bonus-info"><h3>Склад наград</h3><p>Открывайте по одной карточке в день.</p><div class="bonus-stats"><div class="stat-box"><div class="label">Доступно</div><div class="value green" id="availableOpens">0</div></div><div class="stat-box"><div class="label">Открыто</div><div class="value" id="openedCount">0 / 3</div></div><div class="stat-box"><div class="label">Таймер</div><div class="value" id="nextCardTimer">Готово!</div></div></div></div><div class="bonus-image-placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/></svg></div></div><div class="bonus-cards-header"><h3>Открытие карточек</h3><span id="topTimerTextSpan"><strong>Готово</strong></span></div><div class="bonus-cards" id="bonusCardsContainer"></div><h3 style="font-size:16px;color:var(--muted);margin-bottom:15px;">Редкость наград</h3><div class="rarity-legend"><div class="rarity-card common"><div class="rarity-title">Обычная</div><div class="rarity-chance">70%</div></div><div class="rarity-card rare"><div class="rarity-title">Редкая</div><div class="rarity-chance">20%</div></div><div class="rarity-card mythic"><div class="rarity-title">Мифическая</div><div class="rarity-chance">8%</div></div><div class="rarity-card legendary"><div class="rarity-title">ЛЕГЕНДАРНАЯ!</div><div class="rarity-chance">2%</div></div></div><div class="history-section"><div class="history-header"><span>История бонусов</span></div><div class="history-list" id="bonusHistoryList"></div></div></div></div></div>
+
+<div class="modal-overlay hidden" id="rulesModal" style="z-index:9999;"><div class="rules-modal-box"><button class="window-close-btn" style="position:absolute;top:15px;right:15px;" data-action="closeRulesModal-10">&times;</button><div class="rules-header"><div class="rules-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div><h2>Правила получения наград</h2><p>Ознакомьтесь перед открытием карточек.</p></div><div class="rules-content"><h4>Основные правила</h4><ol><li>Одна бесплатная карточка раз в 24 часа</li><li>Только для статуса «Юзер»</li><li>Обычная 70%, редкая 20%, мифическая 8%, легендарная 2%</li><li>Награды начисляются автоматически</li></ol></div><div class="rules-footer"><button class="btn-auth" data-action="closeRulesModal-11">Закрыть</button></div></div></div>
+
+<div class="overlay-window hidden" id="chatModal"><div class="window-container"><div class="window-header"><span class="ny-conn-badge" id="chatConnBadge">○ подключение...</span><h2>Глобальный чат</h2><button class="window-close-btn" data-action="closeChat-12">&times;</button></div><div class="chat-messages" id="chatMessages"></div><div id="siteMute" hidden role="status" style="padding:8px 16px;color:#ffcb98"></div><div class="chat-input-area"><input type="text" id="chatInput" placeholder="Написать сообщение..." data-action="handleChatEnter-13"><button data-action="sendChatMessage-14">Отправить</button></div></div></div>
+
+<div class="overlay-window hidden" id="friendsModal"><div class="window-container" id="friendsContainer"><div class="window-header"><h2>Мои друзья</h2><button class="window-close-btn" data-action="closeFriends-15">&times;</button></div><div class="friends-toolbar"><button class="btn-tool" data-action="openAddFriendModal-16">➕ Добавить друга</button><button class="btn-tool" id="btnDeleteToggle" data-action="toggleDeleteMode-17">🗑️ Удалить друга</button></div><div class="friends-list" id="friendsList"></div><div class="undo-banner" id="undoBanner"><span class="undo-text" id="undoText">Вы удалили друга...</span><button class="btn-undo" data-action="undoDeleteFriend-18">↩️ Вернуть</button></div></div></div>
+
+<div class="overlay-window hidden" id="privateChatModal"><div class="window-container" style="max-width:600px;"><div class="window-header"><h2 id="privateChatTitle">Чат с Другом</h2><div style="display:flex;gap:10px;"><button class="window-close-btn" style="font-size:16px;margin-right:15px;color:var(--muted);" data-action="backToFriends-19">← Назад</button><button class="window-close-btn" data-action="closePrivateChat-20">&times;</button></div></div><div class="chat-messages" id="privateChatMessages"></div><div class="chat-input-area"><input type="text" id="privateChatInput" placeholder="Написать сообщение..." data-action="handlePrivateEnter-21"><button data-action="sendPrivateMessage-22">Отправить</button></div></div></div>
+
+<div class="modal-overlay hidden" id="chatProfileModal"><div class="modal-box" style="max-width:450px;"><span class="avatar-wrap lg"><img src="avatar.png" alt="Аватар" id="viewProfileAvatar" class="chat-profile-avatar"></span><h2 id="viewProfileNick">Никнейм</h2><div class="profile-stats"><div class="stat-item"><span class="stat-label">Дата регистрации:</span><span class="stat-value muted" id="viewProfileRegDate">-</span></div><div class="stat-item"><span class="stat-label">Статус:</span><span class="stat-value green" id="viewProfileStatus">Гость</span></div><div class="stat-item"><span class="stat-label">Друг?:</span><span class="stat-value muted" id="viewProfileFriend">Нет</span></div></div><button class="btn-auth" style="margin-top:25px;" data-action="action23-23">Закрыть</button></div></div>
+
+<div class="modal-overlay hidden" id="deleteConfirmModal"><div class="modal-box"><h2>Удалить друга?</h2><p id="deleteConfirmText">Точно?</p><div style="display:flex;gap:15px;justify-content:center;"><button class="btn-auth" style="background:var(--error);margin-top:0;" data-action="confirmDeleteFriend-24">Да</button><button class="btn-auth" style="background:transparent;border:1px solid var(--border);color:var(--text);margin-top:0;" data-action="cancelDeleteFriend-25">Отмена</button></div></div></div>
+
+<div class="modal-overlay hidden" id="addFriendModal"><div class="modal-box"><h2>Добавить друга</h2><p>Введите точный ник</p><div class="input-group"><div class="input-wrapper"><input type="text" id="addFriendInput" placeholder="Ник..."></div></div><div style="display:flex;gap:15px;justify-content:center;margin-top:15px;"><button class="btn-auth" style="margin-top:0;" data-action="sendFriendRequest-26">Отправить</button><button class="btn-auth" style="background:transparent;border:1px solid var(--border);color:var(--text);margin-top:0;" data-action="action27-27">Отмена</button></div></div></div>
+
+<div id="toast" class="toast">Сообщение</div>
+
+<header><div class="logo"><img src="logo.png" alt="CobraVisual"> CobraVisual</div><nav><a href="#home" class="nav-link active">Главная</a><a data-action="openChat-28" class="nav-link">Сообщество</a><a data-action="openFriends-29" class="nav-link">Друзья</a><a href="#profile" class="nav-link">Аккаунт</a><a href="#info" class="nav-link">Контакты</a><a data-action="openBonusModal-30" class="nav-link">Бонус</a><button id="shopOpen" class="nav-link">Магазин</button></nav><div class="header-right"><label class="lang-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg><strong aria-hidden="true" id="langShort">RU</strong><select id="siteLanguage" aria-label="Язык"><option value="ru">Русский</option><option value="en">English</option><option value="uk">Українська</option><option value="be">Беларуская</option><option value="kk">Қазақша</option></select></label><div class="notification-btn" data-action="toggleNotifications-31"><div class="notif-dot" id="notifDot"></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/></svg></div><div class="notif-panel" id="notifPanel"><div class="notif-header"><h3>Уведомления</h3><span class="notif-clear" data-action="clearNotifications-32">Очистить</span></div><div class="notif-list" id="notifList"></div></div><div class="user-profile-header" id="headerProfile" style="display:none;"><span class="avatar-wrap"><img src="avatar.png" alt="Аватар" id="headerAvatar"></span><span class="header-nick" id="headerNick">Ник</span><span class="header-balance" id="headerBalance">0 ₽</span></div><div class="user-profile-header" id="headerProfileGuest" data-action="action33-33"><div style="width:28px;height:28px;border-radius:50%;background:#333;display:flex;justify-content:center;align-items:center;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><span class="header-nick">Войти</span></div><button id="siteLogout" hidden data-action="logoutSite-34" style="cursor:pointer;background:#20283a;border:0;border-radius:8px;color:white;padding:8px 12px">Выйти</button></div></header>
 
 <main class="hero" id="home">
 <div class="intro">
@@ -494,39 +525,672 @@ header nav .nav-link{padding-inline:8px;white-space:nowrap}
 <div class="quick"><a href="#profile"><svg viewBox="0 0 24 24"><path d="M4 20v-6m7 6V5m7 15V9"/></svg><div><h3>Моя статистика</h3><p>Время в игре и любимые серверы</p></div><b>↗</b></a>
 <button data-action="openChat-36"><svg viewBox="0 0 24 24"><path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H9l-6 4V7a3 3 0 0 1 3-3ZM8 10h8m-8 4h4"/></svg><div><h3>Общий чат</h3><p>Найди компанию для игры</p></div><b>↗</b></button></div>
 </section>
-<section id="info" class="section info-section"><h2 class="section-title">Сообщество CobraVisual</h2><a href="https://discord.gg/rFe99v8Prx" target="_blank" rel="noopener noreferrer" class="discord-link">
+
+
+
+<section id="profile" class="section profile-section"><div class="profile-card"><span class="avatar-wrap lg"><img src="avatar.png" alt="Аватар" id="profileAvatar"></span><h3 id="profileNick">Никнейм</h3><div><button hidden id="staffOpen">Управление игроками</button></div><div class="subscription-summary"><div class="stat-item"><span class="stat-label">Подписка</span><span class="stat-value muted" id="userStatus">—</span></div><strong id="subRemaining" hidden></strong><div id="subValue">—</div></div><div class="profile-stats"><div class="stat-item"><span class="stat-label">Дата регистрации:</span><span class="stat-value muted" id="regDate">-</span></div><div class="stat-item"><span class="stat-label">Роль:</span><span class="stat-value muted" id="userRole">Игрок</span></div></div><div class="ny-play-card" id="nyPlayCard"><div class="ny-play-title"><span>Игровая статистика</span><span class="ny-muted" id="nyStatsNick"></span><span class="ny-live-dot" id="nyLiveDot"></span></div><div class="ny-play-total"><span id="nyTotalTime">00:00:00</span><small>всего наиграно в CobraVisual</small></div><div class="ny-play-meta"><span>Сессия<b id="nySessionTime">00:00:00</b></span><span>Заходы<b id="nySessions">0</b></span></div>
+<div id="nyCurServer">Подключение…</div>
+<div class="ny-play-servers-title">Любимые серверы</div><div class="ny-play-servers" id="nyServersList"></div>
+<form class="ny-bind-row" data-action="saveMcNick-37"><label for="nyMcNick">Minecraft</label><input id="nyMcNick" placeholder="Ник профиля" maxlength="20"><button class="btn btn-small">Сохранить</button></form></div></div></section>
+
+<section id="info" class="section info-section"><h2 class="section-title">Сообщество CobraVisual</h2><div class="download-counter" id="downloadCounterBox">Скачиваний: <span id="downloadCountDisplay">0</span></div><a href="https://discord.gg/rFe99v8Prx" target="_blank" rel="noopener noreferrer" class="discord-link">
 <svg aria-hidden="true" width="30" height="24" viewBox="0 0 32 25" fill="currentColor"><path fill-rule="evenodd" d="M6 3.6Q9 1.8 12.4 1.4l1 2a23 23 0 0 1 5.2 0l1-2Q23 1.8 26 3.6c3.1 4.7 4.7 10.1 4.4 15.7a25 25 0 0 1-8 4.1l-1.7-2.9q1.9-.6 3.4-1.8l-.9-.7a16 16 0 0 1-14.4 0l-.9.7q1.5 1.2 3.4 1.8l-1.7 2.9a25 25 0 0 1-8-4.1C1.3 13.7 2.9 8.3 6 3.6ZM13.9 13c0-4-5.2-4-5.2 0s5.2 4 5.2 0Zm9.4 0c0-4-5.2-4-5.2 0s5.2 4 5.2 0Z"/></svg>Вступить в Discord
 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3M4 3h9v9"/></svg></a></section>
 
 <footer><p>&copy; 2026 CobraVisual. Все права защищены.</p></footer>
-<style>
-#bridge{margin:auto;padding:28px;width:min(92vw,440px);border:1px solid #28483d;border-radius:22px;background:#101b1c;color:white;text-align:left}
-#bridge::backdrop{background:#02090bcc;backdrop-filter:blur(8px)}
-#bridge p{color:#bbccc8;line-height:1.55;margin:16px 0}
-#bridge button{float:right;color:white;background:transparent;font-size:23px;border:0;cursor:pointer}
-#bridge a{color:#82efb0;font-weight:600;display:block;margin-top:12px}
-#bridge h2{color:white;font-size:24px}
-#bridge [hidden]{display:none}
-#bridge ul{list-style:none;padding:0}
-#bridge li{padding:9px 0;border-bottom:1px solid #ffffff15}
-#bridge strong{float:right;color:#82efb0}
-</style>
-<dialog id="bridge"><button id="xPanel" aria-label="Закрыть">×</button><h2></h2>
-<div id="cvContent"></div><form id="cvInput" hidden><input maxlength="500" required autocomplete="off"><button type="submit">Отправить</button></form><p id="cvNotice" role="status"></p></dialog>
-<style>
-#bridge{width:min(94vw,540px);max-height:86dvh;overflow:auto}
-#bridge button:not(#xPanel),#bridge input,#bridge select{float:none;border:1px solid #37534b;min-width:0;background:#172b28;padding:11px 14px;border-radius:12px;color:#a1efc9;font:inherit;margin:4px 3px}
-#bridge select,#bridge input{color:white;background:#091517}
-#bridge form,#bridge .person{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
-#bridge input,#bridge .person span{flex:1}
-#bridge .person{border-bottom:1px solid #ffffff16;padding:8px 0}
-#cvContent{overflow:auto;max-height:49dvh;margin:16px 0;overflow-wrap:anywhere}
-#cvContent p{white-space:pre-wrap;padding:10px 12px;border-radius:12px;background:#ffffff07;margin:5px 0;color:#e3efea}
-#cvContent small{display:block;color:#81dca9;margin:6px 0;font-size:13px}
-#cvNotice:empty{display:none}
-#cloud #staffOpen{background:#183c30;color:#8effb4}
-#cloud #staffOpen[hidden]{display:none}
-</style><script>(()=>{
+
+<dialog id="store" aria-labelledby="shopTitle">
+<div class="store-line"><h2 id="shopTitle">Магазин</h2><button class="close-shop" type="button" aria-label="Закрыть магазин">×</button></div>
+<div id="catalog">
+<div class="store-line"><div class="store-tabs"><button aria-pressed="true" id="subTab">Подписки</button><button aria-pressed="false" id="cfgTab">Конфиги</button></div>
+<select id="shopCurrency" aria-label="Валюта"><option value="RUB">₽ · Рубли</option><option value="USD">$ · Доллары США</option><option value="CENT">¢ · Центы США</option><option value="BYN">Br · Белорусские рубли</option><option value="KZT">₸ · Тенге</option><option value="UAH">₴ · Гривны</option></select></div>
+<div id="plans"></div><p class="rate-note" id="rateNote"></p>
+<div id="configs" hidden><h3>Конфиги</h3><p>Здесь появятся готовые настройки CobraVisual.</p></div>
+</div>
+<form id="payment" hidden>
+<button type="button" class="back-shop">← Все подписки</button>
+<div class="pay-title"><h3 id="payPlan"></h3><strong id="payPrice"></strong></div>
+<div id="waiting">Ожидание оплаты…</div>
+<p id="paymentNote">После оплаты FunPay выдаст ключ. Подписка начнётся после его активации.</p>
+<label for="activationKey">Введите ключ, который вам выдали после оплаты</label>
+<input id="activationKey" required maxlength="128" placeholder="Ключ из заказа FunPay" autocomplete="off" spellcheck="false">
+<button class="redeem">Активировать ключ</button>
+<strong id="shopFeedback" role="status"></strong><a class="buy" id="goLauncher" hidden href="http://127.0.0.1:18421/">Открыть лаунчер</a>
+</form>
+</dialog>
+<script>
+const CobraChat=(()=>{
+ const words=['хуй','пизда','ебал','долбоеб','залупа','мудак','сука','бля','говно','гандон','пидор','fuck','shit','bitch','asshole','syka','clientkal','kal','snakervs','devlix','putin','xyna','pizda','roblox','minecraft','client','owner','boss']
+ const blocked=text=>words.some(w=>text.toLowerCase().includes(w))
+ const key='cobraVisualMutes', listKey='cobraVisualNotifications', countKey='cobraVisualUnreadNotifs'
+ const read=(key,fallback)=>{try{return JSON.parse(sessionStorage.getItem(key))||fallback}catch{return fallback}}
+ const dateFormat=new Intl.DateTimeFormat('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})
+ function notificationDate(n){
+  const timestamp=Number(n.createdAt??n.id)
+  if(timestamp>0&&Number.isFinite(new Date(timestamp).getTime()))return dateFormat.format(timestamp)
+  return n.date&&n.date!=='только что'?n.date:'Дата неизвестна'
+ }
+ function notify(title,desc,type='info',stamp){
+  const list=read(listKey,[])
+  const createdAt=stamp||Date.now()
+  list.unshift({id:createdAt,createdAt,type,title,desc,date:dateFormat.format(createdAt)})
+  sessionStorage.setItem(listKey,JSON.stringify(list))
+  sessionStorage.setItem(countKey,String(Number(sessionStorage.getItem(countKey)||0)+1))
+  window.dispatchEvent(new Event('cobra-notification'))
+ }
+
+ return {blocked,notify,notificationDate,check:async()=>true,watch(getNick,input,button,label){
+  setInterval(()=>{const m=cvState?.muted||0,disabled=m===-1||m>Date.now()
+   input.disabled=button.disabled=disabled;label.hidden=!disabled
+   if(disabled)label.textContent=m===-1?'Бессрочный мут':'Мут до '+new Date(m).toLocaleString()
+  },1000)
+ }}
+})()
+function rememberAccount(a){
+ const key='cobraVisualProfile:'+a.nick.toLowerCase()
+ const prior=JSON.parse(sessionStorage.getItem(key)||'null')
+ const saved=prior?.accountCreated===a.created?prior:null
+ const u={nick:a.nick,accountCreated:a.created,role:a.role,regDate:saved?.regDate||(a.created?new Date(a.created).toLocaleDateString('ru-RU'):'—'),downloaded:saved?.downloaded||false,balance:saved?.balance||0}
+ sessionStorage.setItem(key,JSON.stringify(u))
+ sessionStorage.setItem('cobraVisualUser',JSON.stringify(u))
+ return u
+}
+const ticketKey='cvWebSession1'
+const rootCV='https://qqgimurcknaghjhzoslp.supabase.co/rest/v1/rpc/'
+let cvState=null
+async function callCV(name,body){
+ const res=await fetch(rootCV+name,{method:'POST',credentials:'omit',headers:{apikey:'sb_publishable_wCfRbhCruJqfbvjU0l-o1w_2JHUnU2i','Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)})
+ if(!res.ok)throw Error('Нет связи с CobraVisual')
+ const data=await res.json()
+ if(data.denied&&body.ticket===sessionStorage.getItem(ticketKey)){forgetCV();location.reload()}
+ if(data.error)throw Error(data.error)
+ return data
+}
+function apiCV(op,info={}){
+ const ticket=sessionStorage.getItem(ticketKey)
+ if(!ticket)throw Error('Сначала войди в аккаунт')
+ return callCV('cv_api',{ticket,op,info})
+}
+function forgetCV(){
+ for(const key of [ticketKey,'cobraVisualUser','cobraVisualPrivateMessages','cobraVisualChat','cobraVisualNotifications','cobraVisualUnreadNotifs','cobraVisualFriendRequests','cobraVisualBonusState','cvLastNotice'])sessionStorage.removeItem(key)
+}
+if(!sessionStorage.getItem(ticketKey))forgetCV()
+async function accountLogin(nick,password,mode){
+ const data=await callCV('cv_account',{op:mode,username:nick,pass:password})
+ if(!data.ticket)throw Error('Проверь данные профиля')
+ forgetCV();sessionStorage.setItem(ticketKey,data.ticket)
+ rememberAccount(await launcherAccess())
+}
+async function launcherAccess(){
+ if(!sessionStorage.getItem(ticketKey))return {}
+ const a=await apiCV('state')
+ cvState=a
+ const st=a.stats||{}
+ playStats[a.nick.toLowerCase()]={login:a.nick,totalSeconds:st.seconds||0,sessions:st.sessions||0,serverTimes:Object.fromEntries((st.servers||[]).map(x=>[x.name,x.seconds])),active:false}
+ return {...a,consoleAccess:a.admin,created:Date.parse(a.created),role:a.admin?'admin':'user'}
+}
+async function logoutSite(){
+ try{await callCV('cv_account',{op:'logout',ticket:sessionStorage.getItem(ticketKey)})}finally{forgetCV();location.hash='home';location.reload()}
+}
+let cvSeq=0,cvOld='',cvPendingDelete=null
+async function syncCV(){
+ const u=JSON.parse(sessionStorage.getItem('cobraVisualUser')||'null')
+ if(!u||!sessionStorage.getItem(ticketKey))return
+ const seq=++cvSeq
+ try{
+  const data=await apiCV('feed')
+  if(seq!==cvSeq)return
+  hubConnected=true;setConnBadge('● в сети',true)
+  const fp=JSON.stringify(data)
+  if(fp===cvOld)return
+  const contacts=data.friends||[],events=data.events||[]
+  chatMessages=events.filter(e=>e.kind==='chat').map(e=>({nick:e.login,text:e.message,status:'Игрок'}))
+  if(!chatMessages.length)chatMessages=[{isSystem:true,text:'Добро пожаловать в общий чат!'}]
+  renderChatMessages()
+  const last=Number(sessionStorage.getItem('cvLastNotice'))||0
+  privateMessages=Object.create(null)
+  for(const e of events){
+   if(e.kind==='dm'){
+    const f=contacts.find(f=>f.nick.toLowerCase()===(e.login===u.nick?e.recipient:e.login.toLowerCase()))
+    if(f)(privateMessages[f.nick]??=[]).push({sender:e.login,text:e.message,time:e.stamp})
+   }
+   if(e.id>last&&(e.kind==='notice'||e.kind==='dm'&&e.login!==u.nick)){
+    CobraChat.notify(e.kind==='dm'?e.login:'CobraVisual',e.message,'info',e.stamp)
+   }
+  }
+  sessionStorage.setItem('cvLastNotice',String(events.at(-1)?.id||last))
+  applyFriendsSync({friends:contacts.filter(f=>f.accepted&&f.nick!==cvPendingDelete).map(f=>({...f,status:'Друг'})),requests:contacts.filter(f=>!f.accepted&&f.incoming).map(f=>({from:f.nick,to:u.nick}))})
+  cvOld=fp
+ }catch(e){hubConnected=false;setConnBadge('○ нет связи',false)}
+}
+function setConnBadge(text,ok){const b=document.getElementById('chatConnBadge');if(b){b.textContent=text;b.style.color=ok?'var(--primary)':'var(--muted)'}}
+function connectHub(){syncCV()}
+setInterval(()=>{if(!document.hidden)syncCV()},6000)
+addEventListener('focus',connectHub)
+async function postChat(o){
+ const op=({friend_add:'invite',friend_accept:'accept',friend_decline:'reject',dm_send:'dm'})[o.type]||o.type
+ await apiCV(op,{nick:o.to||o.from,message:o.message})
+ await syncCV()
+}
+function hubSend(o){
+ if(o.type==='auth'||o.type==='stats_request')return true
+ postChat(o).catch(e=>{cvOld='';showToast(e.message,false);syncCV()});return true
+}
+
+</script>
+<script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// ========== ЛОГИКА ==========
+let allUsers=JSON.parse(sessionStorage.getItem('cobraVisualAllUsers'))||['Devlix','Zelya'];
+sessionStorage.setItem('cobraVisualAllUsers',JSON.stringify(allUsers));
+const hasBadWords=CobraChat.blocked;
+const eye=document.getElementById('togglePassword')
+function revealPassword(show){
+ document.getElementById('passwordInput').type=show?'text':'password'
+ eye.setAttribute('aria-pressed',String(show))
+}
+eye.onclick=()=>revealPassword(eye.getAttribute('aria-pressed')!=='true')
+new MutationObserver(()=>{if(document.getElementById('authModal').classList.contains('hidden'))revealPassword(false)}).observe(document.getElementById('authModal'),{attributes:true,attributeFilter:['class']})
+let registering=false,settingPassword=false
+const profileKey=nick=>'cobraVisualProfile:'+nick.trim().toLowerCase()
+function setSiteMode(create,setup=false){
+ revealPassword(false);registering=create;settingPassword=setup
+ const get=id=>document.getElementById(id)
+ get('authError').textContent=''
+ get('authTitle').textContent=setup?'Задать пароль':create?'Регистрация':'Вход'
+ get('authHelp').textContent=create||setup?'Минимум 6 символов. Латинские буквы, цифры и знаки без пробелов. Пароль не должен совпадать с ником.':'Введи ник и пароль от CobraVisual.'
+ get('passwordInput').autocomplete=create||setup?'new-password':'current-password'
+ get('passwordInput').value=''
+ get('authSubmit').textContent=setup?'Сохранить пароль':create?'Создать аккаунт':'Войти'
+ get('authToggle').hidden=setup
+ get('authToggle').textContent=create?'Уже есть аккаунт? Войти':'Создать аккаунт'
+ get('nickInput').readOnly=setup
+}
+async function launcherRoute(){
+ const fromLauncher=['#launcher','#subscribe','#register'].includes(location.hash)
+ try{
+  const a=await launcherAccess()
+  if(a.needsPassword){
+   document.getElementById('nickInput').value=a.nick
+   setSiteMode(false,true)
+   document.getElementById('authModal').classList.remove('hidden')
+   return
+  }
+  if(!a.nick){
+   if(sessionStorage.getItem('cobraVisualUser')){sessionStorage.removeItem('cobraVisualUser');location.reload();return}
+   if(['#chat','#friends','#bonus','#notifications','#account','#profile'].includes(location.hash)){setSiteMode(false);requireProfile();return}
+   if(fromLauncher){setSiteMode(location.hash==='#register');requireProfile()}
+   return
+  }
+  const old=JSON.parse(sessionStorage.getItem('cobraVisualUser')||'null')
+  if(old?.nick!==a.nick||old?.role!==a.role){rememberAccount(a);location.reload();return}
+  switch(location.hash){
+   case '#chat':return openChat()
+   case '#friends':return openFriends()
+   case '#bonus':return openBonusModal()
+   case '#notifications':return toggleNotifications(new Event('click'))
+   case '#account':return document.getElementById('profile').scrollIntoView()
+  }
+  if(!fromLauncher)return
+  if(a.active){location.hash='profile';return}
+  document.getElementById('shopOpen').click()
+ }catch{showToast('Не удалось проверить доступ',false)}
+}
+addEventListener('load',launcherRoute)
+async function submitSiteAuth(){
+ const nick=document.getElementById('nickInput').value.trim()
+ if(!/^[a-zA-Z0-9_]{3,16}$/.test(nick)){document.getElementById('authError').textContent='Ник должен содержать 3–16 латинских букв, цифр или _.';return}
+ if(registering){startCaptcha();return}
+ await finalizeRegistration()
+}
+async function finalizeRegistration(){
+ const nick=document.getElementById('nickInput').value.trim()
+ const input=document.getElementById('passwordInput'),button=document.getElementById('authSubmit')
+ button.disabled=true
+ try{
+  await accountLogin(nick,input.value,settingPassword?'setup':registering?'register':'login')
+  input.value=''
+  if(!allUsers.includes(nick)){allUsers.push(nick);sessionStorage.setItem('cobraVisualAllUsers',JSON.stringify(allUsers))}
+  location.reload()
+ }catch(e){
+  if(e.message.startsWith('Задайте первый пароль')&&sessionStorage.getItem('cobraDevice:'+nick.toLowerCase()))setSiteMode(false,true)
+  else document.getElementById('authError').textContent=e.message
+ }finally{button.disabled=false}
+}
+
+
+
+
+
+
+
+
+let captchaVerified=false;
+function startCaptcha(){captchaVerified=false;document.getElementById('captchaCheckbox').checked=false;document.getElementById('captchaConfirmBtn').style.display='none';document.getElementById('captchaFailText').classList.remove('show');document.getElementById('captchaSpinner').style.display='none';document.getElementById('captchaModal').classList.remove('hidden');}
+function startCaptchaCheck(){const cb=document.getElementById('captchaCheckbox');if(!cb.checked){document.getElementById('captchaSpinner').style.display='none';document.getElementById('captchaConfirmBtn').style.display='none';return;}document.getElementById('captchaSpinner').style.display='block';document.getElementById('captchaConfirmBtn').style.display='none';document.getElementById('captchaFailText').classList.remove('show');captchaVerified=false;setTimeout(()=>{document.getElementById('captchaSpinner').style.display='none';if(cb.checked){captchaVerified=true;document.getElementById('captchaConfirmBtn').style.display='block';}else{document.getElementById('captchaFailText').classList.add('show');setTimeout(()=>{cb.checked=false;document.getElementById('captchaFailText').classList.remove('show');},3000);}},2000);}
+function confirmCaptcha(){if(!captchaVerified){document.getElementById('captchaFailText').classList.add('show');return;}document.getElementById('captchaModal').classList.add('hidden');finalizeRegistration();}
+let notifications=JSON.parse(sessionStorage.getItem('cobraVisualNotifications'))||[];
+let unreadNotifs=parseInt(sessionStorage.getItem('cobraVisualUnreadNotifs'))||0;
+function updateNotifBadge(){document.getElementById('notifDot').classList.toggle('show',unreadNotifs>0);}
+function toggleNotifications(e){syncNotifications();e.stopPropagation();const p=document.getElementById('notifPanel');p.classList.toggle('show');if(p.classList.contains('show')){unreadNotifs=0;sessionStorage.setItem('cobraVisualUnreadNotifs','0');updateNotifBadge();renderNotifications();}}
+function renderNotifications(){const l=document.getElementById('notifList');l.innerHTML=notifications.length===0?'<div style="text-align:center;padding:20px;color:var(--muted);">Нет уведомлений</div>':'';notifications.forEach(n=>{l.innerHTML+=`<div class="notif-item"><div class="notif-icon ${escHtml(n.type)}">!</div><div class="notif-content"><div class="notif-title">${escHtml(n.title)}</div><div class="notif-desc">${escHtml(n.desc)}</div><div class="notif-date">${escHtml(CobraChat.notificationDate(n))}</div></div></div>`;});}
+const addNotification=CobraChat.notify;
+CobraChat.watch(()=>JSON.parse(sessionStorage.getItem('cobraVisualUser')||'null')?.nick,document.getElementById('chatInput'),document.querySelector('#chatInput + button'),document.getElementById('siteMute'));
+function syncNotifications(){
+ notifications=JSON.parse(sessionStorage.getItem('cobraVisualNotifications')||'[]');
+ unreadNotifs=Number(sessionStorage.getItem('cobraVisualUnreadNotifs'))||0;
+ updateNotifBadge();
+ if(document.getElementById('notifPanel').classList.contains('show'))renderNotifications();
+}
+window.addEventListener('cobra-notification',syncNotifications);
+window.addEventListener('focus',syncNotifications);
+window.addEventListener('cobra-mute',syncNotifications);
+window.addEventListener('storage',e=>{if(e.key==='cobraVisualNotifications'||e.key==='cobraVisualUnreadNotifs')syncNotifications()});
+function clearNotifications(){unreadNotifs=0;sessionStorage.setItem('cobraVisualUnreadNotifs','0');updateNotifBadge();notifications=[];sessionStorage.setItem('cobraVisualNotifications','[]');renderNotifications();}
+document.addEventListener('click',function(e){const p=document.getElementById('notifPanel'),b=document.querySelector('.notification-btn');if(p.classList.contains('show')&&!p.contains(e.target)&&!b.contains(e.target))p.classList.remove('show');});
+
+let downloads=parseInt(sessionStorage.getItem('cobraVisualDownloads'))||0;
+function updateDownloadCounter(){document.getElementById('downloadCountDisplay').textContent=downloads;}
+function trackDownload(){downloads++;sessionStorage.setItem('cobraVisualDownloads',downloads);updateDownloadCounter();document.getElementById('downloadCounterBox').classList.add('pulse');setTimeout(()=>document.getElementById('downloadCounterBox').classList.remove('pulse'),300);let u=JSON.parse(sessionStorage.getItem('cobraVisualUser'));if(u){u.downloaded=true;sessionStorage.setItem('cobraVisualUser',JSON.stringify(u));updateAllProfileData(u);}}
+
+function updateAllProfileData(u){window.dispatchEvent(new Event("cobra-profile-ready"));document.getElementById("profile").hidden=false;window.dispatchEvent(new Event("cobra-mute"));document.getElementById('siteLogout').hidden=false;sessionStorage.setItem(profileKey(u.nick),JSON.stringify(u));document.getElementById('headerNick').textContent=u.nick;document.getElementById('headerProfile').style.display='flex';document.getElementById('headerProfileGuest').style.display='none';document.getElementById('headerBalance').textContent=(u.balance||0)+' ₽';document.getElementById('profileNick').textContent=u.nick;document.getElementById('regDate').textContent=u.regDate||'-';const r=document.getElementById('userRole');if(u.role==='admin'){r.textContent='ADMIN';r.style.color='#ef4444';}else{r.textContent='Игрок';r.style.color='';}}
+
+let bonusState=JSON.parse(sessionStorage.getItem('cobraVisualBonusState'))||{nextOpenTime:0,cards:[{opened:false,reward:null,type:null},{opened:false,reward:null,type:null},{opened:false,reward:null,type:null}],history:[]};
+if(typeof bonusState.nextOpenTime!=='number'||isNaN(bonusState.nextOpenTime))bonusState.nextOpenTime=0;
+if(!bonusState.history)bonusState.history=[];
+let bonusTimerInterval=null;
+function openBonusModal(){if(!requireProfile())return;const u=JSON.parse(sessionStorage.getItem('cobraVisualUser'));if(!u){showToast('Зарегистрируйтесь!',false);return;}if(!u.downloaded&&u.role!=='admin'){showToast('Только для Юзеров!',false);return;}document.getElementById('bonusModal').classList.remove('hidden');renderBonusUI();renderHistory();startBonusTimer();}
+function renderBonusUI(){const u=JSON.parse(sessionStorage.getItem('cobraVisualUser'));const isAdmin=u&&u.role==='admin';const now=Date.now();let oc=bonusState.cards.filter(c=>c.opened).length;let ao=0,tls='Готово!',tts='карточка доступна',canOpen=false;if(isAdmin){canOpen=true;ao=1;tls='Безлимит';tts='безлимит';}else{canOpen=now>=(bonusState.nextOpenTime||0);if(canOpen&&bonusState.cards.every(c=>c.opened)){bonusState.cards=[{opened:false,reward:null,type:null},{opened:false,reward:null,type:null},{opened:false,reward:null,type:null}];bonusState.nextOpenTime=0;sessionStorage.setItem('cobraVisualBonusState',JSON.stringify(bonusState));oc=0;}if(canOpen&&!bonusState.cards.every(c=>c.opened))ao=1;else if(!canOpen){let rem=(bonusState.nextOpenTime||0)-now;if(isNaN(rem)||rem<0)rem=0;tls=`${Math.floor(rem/3600000).toString().padStart(2,'0')}:${Math.floor((rem%3600000)/60000).toString().padStart(2,'0')}:${Math.floor((rem%60000)/1000).toString().padStart(2,'0')}`;tts=`новая через ${tls}`;}}document.getElementById('availableOpens').textContent=isAdmin?'∞':ao;document.getElementById('openedCount').textContent=`${oc} / 3`;document.getElementById('nextCardTimer').textContent=tls;document.getElementById('topTimerTextSpan').innerHTML=`<strong>${tts}</strong>`;const c=document.getElementById('bonusCardsContainer');c.innerHTML='';bonusState.cards.forEach((card,i)=>{const dis=(!isAdmin&&(!canOpen||card.opened))||(isAdmin&&card.opened);const d=document.createElement('div');d.className=`bonus-card ${dis?'disabled':''}`;if(card.opened){d.innerHTML=`<svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="${getRarityColor(card.type)}" stroke-width="1.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><div class="card-text" style="color:${getRarityColor(card.type)};">${escHtml(card.reward)}</div><div class="card-subtext">${getRarityName(card.type)}</div>`;}else{d.innerHTML=`<svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="var(--border)" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/></svg><div class="card-text">??</div><div class="card-subtext">Нажми</div>`;if(!dis)d.onclick=()=>openCard(i);}c.appendChild(d);});}
+function getRarityColor(t){return t==='legendary'?'var(--rarity-legendary)':t==='mythic'?'var(--rarity-mythic)':t==='rare'?'var(--rarity-rare)':'var(--rarity-common)';}
+function getRarityName(t){return t==='legendary'?'Легендарная':t==='mythic'?'Мифическая':t==='rare'?'Редкая':'Обычная';}
+function openCard(i){const u=JSON.parse(sessionStorage.getItem('cobraVisualUser'));const isAdmin=u&&u.role==='admin';if(!isAdmin&&Date.now()<(bonusState.nextOpenTime||0)){showToast('Ждите обновления!',false);return;}const rng=Math.random()*100;let type,reward,promoCode=null;if(rng<=2){type='legendary';const r=['Подписка 7 дней','Ключ 7 дней','Ключ 2 дня','Конфиг SnakeRVS','Подписка 15 дней'];reward=r[Math.floor(Math.random()*r.length)];}else if(rng<=10){type='mythic';const r=['Косметика: Плащ','Косметика: Крылья','Заморозка 3 дня'];reward=r[Math.floor(Math.random()*r.length)];}else if(rng<=30){type='rare';const amt=Math.floor(Math.random()*16)+5;reward=`Баланс +${amt} ₽`;updateBalance(amt);}else{type='common';if(Math.random()>0.5){const pct=Math.floor(Math.random()*9)+5;reward=`Промокод -${pct}%`;promoCode=`DAILY-${Math.random().toString(36).substring(2,8).toUpperCase()}`;}else{const amt=Math.floor(Math.random()*10)+1;reward=`Баланс +${amt} ₽`;updateBalance(amt);}}bonusState.cards[i].opened=true;bonusState.cards[i].reward=reward;bonusState.cards[i].type=type;if(!isAdmin)bonusState.nextOpenTime=Date.now()+(24*60*60*1000);bonusState.history.unshift({id:Date.now(),type,reward,code:promoCode,timestamp:Date.now()});if(bonusState.history.length>50)bonusState.history.pop();sessionStorage.setItem('cobraVisualBonusState',JSON.stringify(bonusState));addNotification('Бонус',`Вы открыли "${getRarityName(type)}"`,'success');const fl=document.getElementById('flashEffect');fl.style.background=getRarityColor(type);fl.classList.add('active');setTimeout(()=>fl.classList.remove('active'),1000);if(isAdmin&&bonusState.cards.every(c=>c.opened)){setTimeout(()=>{bonusState.cards=[{opened:false,reward:null,type:null},{opened:false,reward:null,type:null},{opened:false,reward:null,type:null}];sessionStorage.setItem('cobraVisualBonusState',JSON.stringify(bonusState));renderBonusUI();},1500);}renderBonusUI();renderHistory();}
+function renderHistory(){const l=document.getElementById('bonusHistoryList');l.innerHTML='';if(bonusState.history.length===0){l.innerHTML='<div style="color:var(--muted);font-size:13px;text-align:center;margin-top:10px;">Нет истории.</div>';return;}bonusState.history.forEach(it=>{const d=new Date(it.timestamp);const ds=d.toLocaleDateString('ru-RU')+' '+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});const div=document.createElement('div');div.className='history-item';div.innerHTML=`<div class="history-left"><div class="history-icon">★</div><div class="history-info"><span class="history-title">${escHtml(it.reward)}</span><span class="rarity-badge ${escHtml(it.type)}">${getRarityName(it.type)}</span>${it.code?`<div class="promo-code">${escHtml(it.code)}</div>`:''}</div></div><div class="history-right"><div class="history-status">Получено</div><div class="history-date">${ds}</div></div>`;if(it.code)div.querySelector(".promo-code").onclick=()=>copyPromoCode(it.code);l.appendChild(div);});}
+function copyPromoCode(c){navigator.clipboard.writeText(c).then(()=>showToast('Скопировано!',true));}
+function startBonusTimer(){if(bonusTimerInterval)clearInterval(bonusTimerInterval);bonusTimerInterval=setInterval(()=>{if(!document.getElementById('bonusModal').classList.contains('hidden'))renderBonusUI();else clearInterval(bonusTimerInterval);},1000);}
+const __origUpdateAllProfileData=updateAllProfileData;
+updateAllProfileData=function(u){__origUpdateAllProfileData(u);playStatsNick=u.nick;if(hubConnected)hubSend({type:'auth',login:u.nick,role:u.role||'USER',avatar_url:'avatar.png'});};
+function updateBalance(a){let u=JSON.parse(sessionStorage.getItem('cobraVisualUser'));if(u){u.balance=(u.balance||0)+a;sessionStorage.setItem('cobraVisualUser',JSON.stringify(u));updateAllProfileData(u);}}
+function openRulesModal(){document.getElementById('rulesModal').classList.remove('hidden');}
+function closeRulesModal(){document.getElementById('rulesModal').classList.add('hidden');}
+
+// ========== REALTIME HUB: клиент <-> сайт ==========
+
+let hubWs=null,hubUrlIndex=0,hubRetry=null,hubConnected=false,hubOnline=0;
+let playStats=Object.create(null),playStatsNick=null;
+const CHAT_COOLDOWN_MS=20000;
+let chatMessages=JSON.parse(sessionStorage.getItem('cobraVisualChat'))||[{id:1,nick:'CobraVisual',text:'Добро пожаловать!',regDate:'01.01.2024',status:'Онлайн'}];
+sessionStorage.setItem('cobraVisualChat',JSON.stringify(chatMessages));
+function escHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function fmtDur(sec){sec=Math.max(0,Math.floor(sec||0));const h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;return [h,m,s].map(v=>String(v).padStart(2,'0')).join(':');}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function applyFriendsSync(m){
+  const u=JSON.parse(sessionStorage.getItem('cobraVisualUser')||'null');if(!u)return;
+  hubFriendOnline=m.online||{};
+  let fr=[];
+  (m.friends||[]).forEach(x=>{
+    const nick=x.nick||'';if(!nick)return;
+    if(!fr.some(f=>f.nick.toLowerCase()===nick.toLowerCase()))fr.push({nick,regDate:x.regDate||new Date().toLocaleDateString('ru-RU'),status:x.status||'Не в сети'});
+  });
+  fr.forEach(f=>{const on=hubFriendOnline[f.nick.toLowerCase()];if(typeof on==='boolean')f.status=on?'В сети':'Не в сети';});
+  saveFriends(fr);
+  if(Array.isArray(m.requests)){
+    const local=JSON.parse(sessionStorage.getItem('cobraVisualFriendRequests')||'[]').filter(r=>r.to.toLowerCase()!==u.nick.toLowerCase());
+    const seen=new Set(local.map(r=>r.from.toLowerCase()+'|'+r.to.toLowerCase()));
+    (m.requests||[]).forEach(r=>{if(!r.to||r.to.toLowerCase()!==u.nick.toLowerCase())return;const k=r.from.toLowerCase()+'|'+r.to.toLowerCase();if(!seen.has(k)){seen.add(k);local.push(r);}});
+    friendRequests=local;sessionStorage.setItem('cobraVisualFriendRequests',JSON.stringify(friendRequests));
+  }
+  renderFriendsList();checkIncomingFriendRequests();renderPrivateMessages();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function bindingKey(){
+  const nick=JSON.parse(sessionStorage.getItem('cobraVisualUser')||'null')?.nick;
+  return nick?'cobraVisualMcNick:'+nick.toLowerCase():null;
+}
+function saveMcNick(){
+  const key=bindingKey(),v=document.getElementById('nyMcNick').value.trim();
+  if(!key)return;
+  if(v)sessionStorage.setItem(key,v);else sessionStorage.removeItem(key);
+  if(hubConnected)hubSend({type:'stats_request'});
+  renderPlayStats();
+  showToast(v?'Ник сохранён':'Используется ник профиля',true);
+}
+function renderPlayStats(){
+  const el=id=>document.getElementById('ny'+id),input=el('McNick');
+  if(!input)return;
+  const key=bindingKey(),bound=key&&sessionStorage.getItem(key);
+  if(input.dataset.owner!==(key||'')){input.dataset.owner=key||'';input.value=bound||'';}
+  const nick=bound||key?.split(':')[1]||'',p=playStats[key?.split(':')[1]];
+  const age=p?Date.now()-p.tick:Infinity;
+  const live=!!(hubConnected&&p?.active&&age>=0&&age<=15000);
+  const delta=live?Math.floor(age/1000):0;
+  el('StatsNick').textContent=p?.login||nick;
+  el('LiveDot').classList.toggle('on',live);
+  el('TotalTime').textContent=fmtDur((p?.totalSeconds||0)+delta);
+  el('SessionTime').textContent=fmtDur(live?(p.sessionSeconds||0)+delta:0);
+  el('Sessions').textContent=p?.sessions||0;
+  el('CurServer').textContent=!hubConnected?'Нет связи с клиентом':live?p.server||'В игре':'Не в игре';
+  const times=new Map();
+  function add(name,sec){
+    const id=name?.trim().toLowerCase();
+    if(!id||/\s|^singleplayer$/.test(id))return;
+    times.set(id,(times.get(id)||0)+Math.max(0,Number(sec)||0));
+  }
+  Object.entries(p?.serverTimes||{}).forEach(([name,sec])=>add(name,sec));
+  if(live)add(p.server,delta);
+  const rows=[...times].sort((a,b)=>b[1]-a[1]);
+  const html=rows.map(([name,sec],i)=>`<div class="ny-server-chip" style="--played:${100*sec/Math.max(1,rows[0][1])}%"><span class="ny-muted">#${i+1}</span><span class="ny-srv-name">${escHtml(name)}</span><span class="ny-srv-time">${fmtDur(sec)}</span></div>`).join('')||
+    '<span class="ny-muted">'+(p?'Пока нет игр на серверах':'Запусти игру или укажи свой ник Minecraft')+'</span>';
+  const list=el('ServersList');
+  if(list.dataset.rows!==html){list.dataset.rows=html;list.innerHTML=html;}
+}
+setInterval(renderPlayStats,1000);
+function openChat(){if(!requireProfile())return;document.getElementById('chatModal').classList.remove('hidden');if(!hubConnected&&hubWs?.readyState!==0)connectHub();renderChatMessages();}
+function closeChat(){document.getElementById('chatModal').classList.add('hidden');}
+function renderChatMessages(){const c=document.getElementById('chatMessages');c.innerHTML='';chatMessages.forEach(m=>{if(m.isSystem)c.insertAdjacentHTML('beforeend',`<div class="chat-msg-system">${escHtml(m.text)}</div>`);else c.insertAdjacentHTML('beforeend',`<div class="chat-msg"><img src="avatar.png" class="chat-msg-avatar"><div class="chat-msg-body"><span class="chat-msg-nick">${escHtml(m.nick)}:</span><span class="chat-msg-text">${escHtml(m.text)}</span></div></div>`);if(!m.isSystem)c.lastElementChild.onclick=()=>openUserProfile(m.nick,m.regDate||'',m.status||'');});c.scrollTop=c.scrollHeight;}
+function handleChatEnter(e){if(e.key==='Enter'&&!e.shiftKey)sendChatMessage();}
+async function sendChatMessage(){
+  const input=document.getElementById('chatInput'),text=input.value.trim();if(!text)return;
+  const u=JSON.parse(sessionStorage.getItem('cobraVisualUser'));
+  if(!u){showToast('Сначала войдите!',false);return;}
+  const now=Date.now();
+  if(!await CobraChat.check(u.nick,text)){input.value='';return;}
+  const lt=parseInt(sessionStorage.getItem('cobraVisualLastMsgTime')||0);
+  if(now-lt<CHAT_COOLDOWN_MS){showToast(`Подождите ${Math.ceil((CHAT_COOLDOWN_MS-(now-lt))/1000)} сек.`,false);return;}
+  try{await postChat({type:'chat',message:text})}catch(e){showToast(e.message,false);return}
+  sessionStorage.setItem('cobraVisualLastMsgTime',now);
+  input.value='';
+}
+
+let friendRequests=JSON.parse(sessionStorage.getItem('cobraVisualFriendRequests'))||[];
+let currentIncomingRequest=null;
+let isDeleteMode=false,friendToDelete=null,deletedFriendBuffer=null,undoTimer=null;
+function getFriends(){const u=JSON.parse(sessionStorage.getItem('cobraVisualUser'));return u?(JSON.parse(sessionStorage.getItem('cobraVisualFriends_'+u.nick))||[]):[];}
+function saveFriends(f){const u=JSON.parse(sessionStorage.getItem('cobraVisualUser'));if(u)sessionStorage.setItem('cobraVisualFriends_'+u.nick,JSON.stringify(f));}
+function checkIncomingFriendRequests(){const u=JSON.parse(sessionStorage.getItem('cobraVisualUser'));if(!u)return;const req=friendRequests.find(r=>r.to.toLowerCase()===u.nick.toLowerCase());if(req){currentIncomingRequest=req;document.getElementById('reqSenderNick').textContent=req.from;document.getElementById('friendRequestBanner').classList.add('show');document.body.classList.add('has-banner');}else{document.getElementById('friendRequestBanner').classList.remove('show');document.body.classList.remove('has-banner');}}
+async function sendFriendRequest(){const ti=document.getElementById('addFriendInput').value.trim();if(!ti)return;const u=JSON.parse(sessionStorage.getItem('cobraVisualUser'));if(!u)return;if(ti.toLowerCase()===u.nick.toLowerCase()){showToast('Это вы!',false);return;}const at=ti;if(!hubConnected){showToast('Нет связи с чатом',false);return;}if(!/^[a-zA-Z0-9_]{3,16}$/.test(at)){showToast('Пользователь не найден!',false);return;}const fr=getFriends();if(fr.some(f=>f.nick.toLowerCase()===at.toLowerCase())){showToast('Уже в друзьях!',false);return;}if(friendRequests.some(r=>r.from===u.nick&&r.to===at)){showToast('Заявка уже отправлена!',false);return;}try{await postChat({type:'friend_add',to:at})}catch(e){showToast(e.message,false);return}document.getElementById('addFriendModal').classList.add('hidden');showToast(`Заявка отправлена ${at}!`,true);}
+function acceptFriendRequest(){if(!currentIncomingRequest)return;const fr=getFriends();if(!fr.some(f=>f.nick.toLowerCase()===currentIncomingRequest.from.toLowerCase())){fr.push({nick:currentIncomingRequest.from,regDate:new Date().toLocaleDateString('ru-RU'),status:'Юзер'});saveFriends(fr);}friendRequests=friendRequests.filter(r=>!(r.from===currentIncomingRequest.from&&r.to===currentIncomingRequest.to));sessionStorage.setItem('cobraVisualFriendRequests',JSON.stringify(friendRequests));hubSend({type:'friend_accept',login:JSON.parse(sessionStorage.getItem('cobraVisualUser')||'null').nick,from:currentIncomingRequest.from});document.getElementById('friendRequestBanner').classList.remove('show');document.body.classList.remove('has-banner');addNotification('Новый друг',`${currentIncomingRequest.from} теперь у вас в друзьях!`,'success');currentIncomingRequest=null;}
+function declineFriendRequest(){if(!currentIncomingRequest)return;hubSend({type:'friend_decline',login:JSON.parse(sessionStorage.getItem('cobraVisualUser')||'null').nick,from:currentIncomingRequest.from});friendRequests=friendRequests.filter(r=>!(r.from===currentIncomingRequest.from&&r.to===currentIncomingRequest.to));sessionStorage.setItem('cobraVisualFriendRequests',JSON.stringify(friendRequests));document.getElementById('friendRequestBanner').classList.remove('show');document.body.classList.remove('has-banner');currentIncomingRequest=null;}
+function openFriends(){if(!requireProfile())return;document.getElementById('friendsModal').classList.remove('hidden');isDeleteMode=false;document.getElementById('btnDeleteToggle').classList.remove('active-delete');document.getElementById('friendsContainer').classList.remove('delete-mode');renderFriendsList();}
+function closeFriends(){document.getElementById('friendsModal').classList.add('hidden');}
+function toggleDeleteMode(){isDeleteMode=!isDeleteMode;document.getElementById('btnDeleteToggle').classList.toggle('active-delete',isDeleteMode);document.getElementById('friendsContainer').classList.toggle('delete-mode',isDeleteMode);}
+function renderFriendsList(){const l=document.getElementById('friendsList');const fr=getFriends();l.innerHTML=fr.length===0?'<div style="text-align:center;color:var(--muted);margin-top:20px;">Нет друзей :(</div>':'';fr.forEach(f=>{l.insertAdjacentHTML('beforeend',`<div class="friend-item"><div class="friend-info"><img src="avatar.png" class="friend-avatar"><div><div class="friend-name">${escHtml(f.nick)}</div><div class="friend-status">${escHtml(f.status)}</div></div></div><div class="friend-actions"><button class="btn-trash">🗑️</button></div></div>`);
+ const row=l.lastElementChild;
+ row.onclick=()=>openPrivateChat(f.nick);
+ row.querySelector('.friend-avatar').onclick=e=>{e.stopPropagation();openUserProfile(f.nick,f.regDate,f.status)};
+ row.querySelector('.btn-trash').onclick=e=>{e.stopPropagation();promptDeleteFriend(f.nick)};
+});}
+function promptDeleteFriend(n){friendToDelete=n;document.getElementById('deleteConfirmText').textContent=`Удалить ${n}?`;document.getElementById('deleteConfirmModal').classList.remove('hidden');}
+function cancelDeleteFriend(){friendToDelete=null;document.getElementById('deleteConfirmModal').classList.add('hidden');}
+function confirmDeleteFriend(){if(!friendToDelete)return;let fr=getFriends();const idx=fr.findIndex(f=>f.nick===friendToDelete);if(idx!==-1){cvPendingDelete=friendToDelete;deletedFriendBuffer=fr[idx];fr.splice(idx,1);saveFriends(fr);document.getElementById('undoText').textContent=`Удалили ${friendToDelete}. Вернуть?`;document.getElementById('undoBanner').classList.add('show');clearTimeout(undoTimer);undoTimer=setTimeout(()=>{document.getElementById('undoBanner').classList.remove('show');const nick=cvPendingDelete;cvPendingDelete=null;apiCV('remove',{nick}).then(syncCV).catch(e=>{cvOld='';syncCV();showToast(e.message,false)});deletedFriendBuffer=null;},60000);}cancelDeleteFriend();renderFriendsList();}
+function undoDeleteFriend(){if(deletedFriendBuffer){let fr=getFriends();fr.push(deletedFriendBuffer);saveFriends(fr);cvPendingDelete=null;deletedFriendBuffer=null;document.getElementById('undoBanner').classList.remove('show');clearTimeout(undoTimer);renderFriendsList();showToast('Возвращен!',true);}}
+function openAddFriendModal(){document.getElementById('addFriendInput').value='';document.getElementById('addFriendModal').classList.remove('hidden');}
+
+let currentChatFriend=null;
+let privateMessages=JSON.parse(sessionStorage.getItem('cobraVisualPrivateMessages'))||{};
+function openPrivateChat(n){currentChatFriend=n;document.getElementById('privateChatTitle').textContent=`Чат с ${n}`;document.getElementById('privateChatModal').classList.remove('hidden');renderPrivateMessages();}
+function closePrivateChat(){document.getElementById('privateChatModal').classList.add('hidden');currentChatFriend=null;}
+function backToFriends(){closePrivateChat();openFriends();}
+function renderPrivateMessages(){const c=document.getElementById('privateChatMessages');c.innerHTML='';const myNick=JSON.parse(sessionStorage.getItem('cobraVisualUser')).nick;const msgs=privateMessages[currentChatFriend]||[];if(msgs.length===0)c.innerHTML='<div style="text-align:center;color:var(--muted);margin-top:20px;">Начните общение!</div>';else msgs.forEach(m=>{const isMe=m.sender===myNick;c.innerHTML+=`<div class="chat-msg" style="flex-direction:${isMe?'row-reverse':'row'};"><img src="avatar.png" class="chat-msg-avatar"><div class="chat-msg-body" style="align-items:${isMe?'flex-end':'flex-start'};"><span class="chat-msg-nick" style="color:${isMe?'var(--blue)':'var(--primary)'};">${isMe?'Вы':escHtml(m.sender)}:</span><span class="chat-msg-text" style="background:${isMe?'rgba(59,130,246,.2)':'rgba(255,255,255,.05)'};padding:8px 15px;border-radius:12px;">${escHtml(m.text)}</span></div></div>`;});c.scrollTop=c.scrollHeight;}
+function handlePrivateEnter(e){if(e.key==='Enter')sendPrivateMessage();}
+async function sendPrivateMessage(){const input=document.getElementById('privateChatInput'),text=input.value.trim();if(!text||!currentChatFriend)return;const myNick=JSON.parse(sessionStorage.getItem('cobraVisualUser')).nick;const target=currentChatFriend;try{await postChat({type:'dm_send',to:target,message:text})}catch(e){showToast(e.message,false);return}if(target!==currentChatFriend)return;input.value='';renderPrivateMessages();}
+function openUserProfile(n,rd,st){if(!document.getElementById('chatModal').classList.contains('hidden'))closeChat();if(!document.getElementById('friendsModal').classList.contains('hidden'))closeFriends();document.getElementById('viewProfileNick').textContent=n;document.getElementById('viewProfileRegDate').textContent=rd||'-';document.getElementById('viewProfileStatus').textContent=st;const isFriend=getFriends().some(f=>f.nick===n);document.getElementById('viewProfileFriend').textContent=isFriend?'Да':'Нет';document.getElementById('viewProfileFriend').className=isFriend?'stat-value green':'stat-value muted';document.getElementById('chatProfileModal').classList.remove('hidden');}
+let toastTimeout;
+function showToast(msg,ok=false){const t=document.getElementById('toast');t.textContent=msg;t.className=`toast ${ok?'success':''} show`;clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>t.classList.remove('show'),4000);}
+
+document.getElementById('headerProfile').onclick=()=>{location.hash='profile';document.getElementById('profile').scrollIntoView()};connectHub();
+window.onload=function(){updateDownloadCounter();updateNotifBadge();const us=sessionStorage.getItem('cobraVisualUser');if(us){let u=JSON.parse(us);updateAllProfileData(u);document.getElementById('authModal').classList.add('hidden');checkIncomingFriendRequests();}else{document.getElementById('profile').hidden=true;if(location.hash==='#profile')requireProfile();}};
+</script>
+<script>
+
+</script><script>
+function requireProfile(){
+ if(sessionStorage.getItem('cobraVisualUser'))return true;
+ document.getElementById('authModal').classList.remove('hidden');return false;
+}
+document.querySelectorAll('a[href="#profile"]').forEach(a=>a.addEventListener('click',e=>{if(!requireProfile())e.preventDefault()}));
+function highlightSection(){
+ const current=location.hash||'#home';
+ document.querySelectorAll('nav a[href]').forEach(a=>a.classList.toggle('active',a.hash===current));
+}
+addEventListener('hashchange',highlightSection);highlightSection();
+</script><script>
+(()=>{
+ const by=id=>document.getElementById(id), modal=by('store'),pay=by('payment'),currency=by('shopCurrency'),feedback=by('shopFeedback')
+ const plans=[
+ ['trial','Пробная','24 часа','Познакомься с CobraVisual за один день.',1,'78874445'],
+ ['week','На неделю','7 дней','Неделя, чтобы попробовать все возможности клиента.',7,'81742448'],
+ ['plus','Расширенная','45 дней','Больше месяца для любимых серверов и новых эффектов.',50,'86809256'],
+ ['forever','Бессрочная','Навсегда','Играй без ограничений по времени и без продлений.',180,'86809600']]
+ const rates={RUB:1,USD:1/81.904,CENT:100/81.904,BYN:1/27.2387,KZT:100/17.8351,UAH:10/18.2188}
+ const units={RUB:'₽',USD:'$',CENT:'¢',BYN:'Br',KZT:'₸',UAH:'₴'}
+ let selected,waiting=false,busy=false,resume=false
+ const profile=()=>JSON.parse(sessionStorage.getItem('cobraVisualUser')||'null')
+ const fmt=price=>{
+  const c=currency.value
+  return (c==='RUB'?'':'≈ ')+(price*rates[c]).toLocaleString('ru-RU',{maximumFractionDigits:2,minimumFractionDigits:c==='RUB'?0:2})+' '+units[c]
+ }
+ function render(){
+  by('plans').innerHTML=plans.map(([code,label,title,text,price,id])=>
+   '<article><small>'+label.toUpperCase()+'</small><h3>'+title+'</h3><p>'+text+'</p><div class="price">'+fmt(price)+'</div><a class="buy" target="_blank" rel="noopener noreferrer" href="https://funpay.com/lots/offer?id='+id+'">Купить ↗</a><button class="use-code">У меня есть ключ</button></article>').join('')
+  by('plans').querySelectorAll('article').forEach((card,i)=>{
+   card.querySelector('a').onclick=()=>checkout(plans[i],true)
+   card.querySelector('button').onclick=()=>checkout(plans[i],false)
+  })
+  by('rateNote').textContent=currency.value==='RUB'?'Оплата через FunPay. Один ключ активирует одну подписку.':'Справочный пересчёт по фиксированному курсу. Итоговую сумму уточняйте на FunPay.'
+ }
+ function tab(config){
+  by('subTab').setAttribute('aria-pressed',!config)
+  by('cfgTab').setAttribute('aria-pressed',config)
+  by('plans').hidden=currency.hidden=by('rateNote').hidden=config
+  by('configs').hidden=!config
+ }
+ function catalog(){
+  if(busy)return
+  pay.hidden=true;by('catalog').hidden=false;pay.reset();tab(false)
+ }
+ function checkout(plan,pending){
+  by('goLauncher').hidden=true;selected=plan;waiting=pending;by('catalog').hidden=true;pay.hidden=false
+  by('payPlan').textContent=plan[2];by('payPrice').textContent=fmt(plan[4])
+  by('waiting').hidden=!pending;feedback.textContent='';feedback.className=''
+  pay.querySelectorAll('label,input,.redeem,#paymentNote').forEach(el=>el.hidden=false)
+  const u=profile()
+  by('paymentNote').textContent=u?'Подписка будет активирована для '+u.nick+'. Ключ можно использовать один раз.':'Для активации войдите в свой профиль CobraVisual.'
+  pay.querySelector('.redeem').textContent=u?'Активировать ключ':'Войти для активации'
+  by('activationKey').disabled=!u
+  if(!pending&&u)by('activationKey').focus()
+ }
+ async function request(u,fields){
+  if(fields.key!==undefined){try{await apiCV('redeem',{plan:fields.plan,code:fields.key})}catch(e){return {error:e.message}}}
+  return launcherAccess()
+ }
+ let lastExpiry=null
+ function status(expires){
+  lastExpiry=expires
+  const lang=document.documentElement.lang,i=Math.max(0,['ru','en','uk','be','kk'].indexOf(lang))
+  const left=expires-Date.now(),active=expires===-1||left>0
+  const text=active?['Активна','Active','Активна','Актыўная','Белсенді']:expires?['Истекла','Expired','Минув строк','Скончылася','Мерзімі аяқталды']:['Нет подписки','Inactive','Без підписки','Без падпіскі','Жазылым жоқ']
+  by('userStatus').textContent=text[i]
+  by('userStatus').className=active?'stat-value green':'stat-value muted'
+  const value=by('subValue'),counter=by('subRemaining');counter.hidden=expires<=0||!active
+  if(expires===-1){value.textContent=['Бессрочная','Lifetime','Безстрокова','Бестэрміновая','Мерзімсіз'][i];return}
+  if(!expires){value.textContent='';return}
+  const date=new Date(expires).toLocaleString(lang,{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})
+  const minutes=Math.ceil(left/60000)
+  const remaining=[Math.floor(minutes/1440),Math.floor(minutes/60)%24,minutes%60].map((n,j)=>n?n+' '+[['д','ч','мин'],['d','h','min'],['д','год','хв'],['д','гадз','хв'],['күн','сағ','мин']][i][j]:'').filter(Boolean).join(' ')
+  value.textContent=(active?['До ','Until ','До ','Да ',''][i]:'')+date+(active&&i===4?' дейін':'')
+  counter.textContent=active?['Осталось','Remaining','Залишилось','Засталося','Қалды'][i]+' '+remaining:''
+ }
+ setInterval(()=>{if(lastExpiry>0)status(lastExpiry)},1000)
+ addEventListener('cv-lang',()=>{if(lastExpiry!==null)status(lastExpiry)})
+ async function refresh(){
+  const u=profile();if(!u)return
+  if(resume){resume=false;modal.showModal();checkout(selected,waiting)}
+  try{
+   const data=await request(u,{}),current=profile()
+   if(data.expires===undefined||current?.nick!==u.nick)return
+   status(data.expires)
+   if(data.blocked)by('userStatus').textContent='Заблокирована'
+   if(data.role&&current.role!==data.role){
+    current.role=data.role
+    sessionStorage.setItem('cobraVisualUser',JSON.stringify(current))
+    updateAllProfileData(current)
+   }
+  }
+  catch{lastExpiry=null;by('subRemaining').hidden=true;by('userStatus').textContent='—';by('subValue').textContent='Нет связи'}
+ }
+ pay.onsubmit=async e=>{
+  e.preventDefault();if(busy)return
+  const u=profile()
+  if(!u){resume=true;modal.close();requireProfile();return}
+  busy=true;feedback.textContent='Проверяем ключ…';pay.querySelector('.redeem').disabled=true
+  try{
+   const data=await request(u,{key:by('activationKey').value.trim(),plan:selected[0]})
+   if(data.error){feedback.textContent=data.error;return}
+   if(!Number.isSafeInteger(data.expires))throw Error()
+   status(data.expires);pay.reset()
+   pay.querySelectorAll('label,input,.redeem,#paymentNote,#waiting').forEach(el=>el.hidden=true)
+   by('goLauncher').hidden=false;feedback.className='done';feedback.textContent='Успешно! Спасибо за покупку. Подписка активирована.'
+  }catch{feedback.textContent='Нет связи с сервером активации. Проверьте подписку в профиле.'}
+  finally{busy=false;pay.querySelector('.redeem').disabled=false}
+ }
+ by('shopOpen').onclick=()=>{resume=false;catalog();modal.showModal()}
+ modal.querySelector('.close-shop').onclick=()=>modal.close()
+ modal.querySelector('.back-shop').onclick=catalog
+ by('subTab').onclick=()=>tab(false);by('cfgTab').onclick=()=>tab(true)
+ const saved=sessionStorage.getItem('cvCurrency')
+ if(Object.hasOwn(rates,saved))currency.value=saved
+ currency.onchange=()=>{sessionStorage.setItem('cvCurrency',currency.value);render()}
+ render()
+ addEventListener('cobra-profile-ready',refresh)
+ addEventListener('focus',refresh);setInterval(()=>{if(!document.hidden)refresh()},30000)
+})()
+</script><script>
+(()=>{
  const languages=['ru','en','uk','be','kk']
  const picker=document.getElementById('siteLanguage')
  const words={"Показать пароль":["Show password","Показати пароль","Паказаць пароль","Құпиясөзді көрсету"],
@@ -768,204 +1432,56 @@ header nav .nav-link{padding-inline:8px;white-space:nowrap}
   document.title='CobraVisual · '+tr('Играй красиво')
   localize(document.body);window.dispatchEvent(new Event("cv-lang"))
  }
- picker.onchange=()=>{localStorage.setItem('cobraSiteLanguage',picker.value);apply(picker.value)}
- apply(localStorage.getItem('cobraSiteLanguage'))
+ picker.onchange=()=>{sessionStorage.setItem('cobraSiteLanguage',picker.value);apply(picker.value)}
+ apply(sessionStorage.getItem('cobraSiteLanguage'))
  new MutationObserver(list=>{
   for(const record of list){
    if(record.type==='characterData')localize(record.target)
    else for(const n of record.addedNodes)localize(n)
   }
  }).observe(document.body,{childList:true,subtree:true,characterData:true})
-})()</script><style>
-#cloud{margin:auto;width:min(420px,94vw);padding:30px;background:linear-gradient(145deg,#132728,#0b1115 60%);color:white;border:1px solid #37534b;border-radius:22px;box-shadow:0 25px 100px #0009}
-#cloud::backdrop{background:#010809cc;backdrop-filter:blur(8px)}
-#cloud [hidden]{display:none!important}
-#cloud label{display:block;color:#cadad6;font-size:14px;margin:16px 0}
-#cloud input,#cloud button{border:1px solid #ffffff20;border-radius:12px;width:100%;padding:14px;background:#0a1116;color:white;font:inherit;margin-top:7px}
-#cloud input:focus{outline:2px solid #73efad}
-#cloud button{cursor:pointer;font-weight:600}
-#cloud button[type=submit]{background:#76efae;color:#10241a}
-#cloud #ccClose{float:right;width:36px;padding:6px;margin:0}
-#cloud p{margin:14px 0;color:#a6bbb8;line-height:1.55}
-#cloud #ccError{color:#ffa5a1}
-#cloud h2{color:white;font-size:24px;margin-top:12px}
-#cloud small{color:#84ecb2;letter-spacing:2px}
-</style>
-<dialog id="cloud" aria-labelledby="ccTitle">
-<button id="ccClose" aria-label="Закрыть">×</button><small>COBRAVISUAL</small>
-<h2 id="ccTitle">Вход</h2>
-<form id="ccForm">
-<label>Ник<input id="ccNick" autocomplete="username" required pattern="[A-Za-z0-9_]{3,16}" maxlength="16" placeholder="Cloudstrik"></label>
-<label>Пароль<input id="ccPass" required type="password" minlength="6" maxlength="72" autocomplete="current-password" placeholder="От 6 символов"></label>
-<label hidden id="ccClaim">Одноразовый код владельца<input id="ccCode" type="password" autocomplete="off"></label>
-<p id="ccHelp" hidden>Ник от 3 до 16 символов. Пароль от 6 до 72 символов, латиница, цифры и знаки без пробелов.</p>
-<button type="submit" id="ccSend">Войти</button>
-<button type="button" id="ccToggle">Создать аккаунт</button>
-</form>
-<div id="ccProfile" hidden><p id="ccDate"></p><p></p><p id="cvSub"></p><p id="cvStats"></p><button id="staffOpen" hidden>Управление игроками</button><button id="cvRedeem">Активировать ключ</button><button id="ccLogout">Выйти</button></div>
-<p role="alert" id="ccError"></p>
-</dialog>
-<script>
-;(()=>{
- const el=k=>document.getElementById('cc'+k),dialog=document.getElementById('cloud')
- const badge=document.querySelector('#headerProfileGuest .header-nick')
- let register=false,profile=null,pending=false
- const store='cvWebSession1'
-const get=id=>document.getElementById(id),panel=get('bridge'),box=get('cvContent'),form=get('cvInput'),input=form.querySelector('input'),note=get('cvNotice')
-let view='',friend='',sequence=0,previous='',stateBusy=false
-async function api(op,info={}){
- const ticket=sessionStorage.getItem(store)
- if(!ticket)throw Error('Сначала войди в аккаунт')
- const r=await fetch('https://qqgimurcknaghjhzoslp.supabase.co/rest/v1/rpc/cv_api',{method:'POST',credentials:'omit',headers:{apikey:'sb_publishable_wCfRbhCruJqfbvjU0l-o1w_2JHUnU2i','Content-Type':'application/json'},body:JSON.stringify({ticket,op,info}),signal:AbortSignal.timeout(12000)})
- if(!r.ok)throw Error('Нет связи с облаком')
- const data=await r.json()
- if(data.denied&&sessionStorage.getItem(store)===ticket){sessionStorage.removeItem(store);location.reload()}
- if(data.error)throw Error(data.error)
- return data
-}
-window.cvCall=api
-function duration(s){return Math.floor(s/3600)+' ч '+Math.floor(s%3600/60)+' мин'}
-async function syncState(){
- if(stateBusy||!profile)return
- stateBusy=true
- try{
-  const a=await api('state')
-  if(!profile||profile.nick!==a.nick)return
-  get('staffOpen').hidden=!a.admin
-  get('cvSub').textContent=(a.admin?'Администратор · ':'')+(a.blocked?'Подписка заблокирована':a.expires===-1?'Бессрочная подписка':a.active?'Подписка до '+new Date(a.expires).toLocaleString():'Нет активной подписки')
-  const s=a.stats||{}
-  get('cvStats').textContent='В игре · '+duration(s.seconds||0)+' · Сеансов '+(s.sessions||0)+(s.servers||[]).map(v=>'\n'+v.name+' · '+duration(v.seconds)).join('')
-  get('cvStats').style.whiteSpace='pre-line'
- }catch(e){get('cvSub').textContent=e.message}
- finally{stateBusy=false}
-}
-function add(parent,tag,text){const e=document.createElement(tag);e.textContent=text;parent.append(e);return e}
-function action(parent,label,fn){const b=add(parent,'button',label);b.type='button';b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){note.textContent=e.message}finally{b.disabled=false}}}
-async function refreshFeed(){
- const current=++sequence
- const data=await api('feed')
- if(current!==sequence||!panel.open)return
- const serialized=JSON.stringify(data)
- if(serialized===previous)return
- previous=serialized
- const bottom=box.scrollHeight-box.scrollTop-box.clientHeight<60
- box.replaceChildren()
- if(view==='friends'){
-  for(const f of data.friends||[]){
-   const row=add(box,'div','');row.className='person'
-   add(row,'span',f.nick+(f.accepted?'':f.incoming?' · заявка':' · отправлена'))
-   if(f.accepted)action(row,'Написать',()=>openPanel('dm',f.nick))
-   if(!f.accepted&&f.incoming)action(row,'Принять',async()=>{await api('accept',{nick:f.nick});await refreshFeed()})
-   action(row,f.accepted?'Удалить':'Отменить',async()=>{if(confirm('Убрать '+f.nick+' из списка?')){await api('remove',{nick:f.nick});await refreshFeed()}})
-  }
- }else{
-  const events=(data.events||[]).filter(e=>e.kind===view&&(view!=='dm'||[e.login.toLowerCase(),e.recipient].includes(friend.toLowerCase())))
-  if(view==='notice')events.reverse()
-  for(const e of events){
-   add(box,'small',(view==='notice'?'':e.login+' · ')+new Date(e.stamp).toLocaleString())
-   add(box,'p',e.message)
-  }
-  if(bottom&&view!=='notice')box.scrollTop=box.scrollHeight
- }
- if(!box.children.length)add(box,'p',view==='friends'?'Пригласи друга по нику.':'Здесь пока пусто')
-}
-function openPanel(mode,to=''){
- if(!profile){register=false;paint();dialog.showModal();return}
- ++sequence;view=mode;friend=to;previous=''
- if(dialog.open)dialog.close()
- box.replaceChildren();note.textContent='';input.value=''
- panel.querySelector('h2').textContent=({chat:'Общий чат',friends:'Друзья',dm:to,notice:'Уведомления',shop:'Подписки'})[mode]
- form.hidden=mode==='notice'
- input.placeholder=mode==='friends'?'Ник игрока':mode==='shop'?'Ключ подписки':'Сообщение'
- form.querySelector('button').textContent=mode==='shop'?'Активировать':mode==='friends'?'Добавить':'Отправить'
- if(!panel.open)panel.showModal()
- if(mode==='shop'){
-  add(box,'p','Выбери тариф, для которого выдан ключ. Он сработает один раз.')
-  const select=add(box,'select','');select.id='cvPlan';select.setAttribute('aria-label','Тариф')
-  for(const [id,title] of Object.entries({trial:'Пробная · 24 часа',week:'7 дней',plus:'45 дней',forever:'Бессрочно'}))select.add(new Option(title,id))
- }else refreshFeed().catch(e=>note.textContent=e.message)
-}
-form.onsubmit=async e=>{
- e.preventDefault()
- const text=input.value.trim(),button=form.querySelector('button')
- if(!text||button.disabled)return
- button.disabled=true;note.textContent=''
- try{
-  if(view==='shop'){await api('redeem',{plan:get('cvPlan').value,code:text});note.textContent='Подписка активирована!';await syncState()}
-  else if(view==='friends'){await api('invite',{nick:text});await refreshFeed()}
-  else{await api(view,{message:text,nick:friend});await refreshFeed()}
-  input.value=''
- }catch(e){note.textContent=e.message}finally{button.disabled=false}
-}
-get('xPanel').onclick=()=>panel.close()
-get('cvRedeem').onclick=()=>openPanel('shop')
-for(const b of document.querySelectorAll('[data-action],#shopOpen')){
- const mode=({'openChat-28':'chat','openChat-36':'chat','openFriends-29':'friends','openBonusModal-30':'shop','toggleNotifications-31':'notice',shopOpen:'shop'})[b.dataset.action||b.id]
- if(!mode)continue
- b.tabIndex=0;b.setAttribute('role','button')
- if(mode==='notice')b.setAttribute('aria-label','Уведомления')
- if(b.dataset.action==='openBonusModal-30'){b.hidden=true;b.style.display='none';continue}
- b.onclick=()=>openPanel(mode)
- b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();b.click()}}
-}
-setInterval(()=>{if(!document.hidden&&panel.open&&view!=='shop')refreshFeed().catch(e=>note.textContent=e.message)},5000)
-setInterval(()=>{if(!document.hidden&&dialog.open&&profile)syncState()},15000)
-
- async function rpc(op,extra={}){
-  const res=await fetch('https://qqgimurcknaghjhzoslp.supabase.co/rest/v1/rpc/cv_account',{method:'POST',credentials:'omit',headers:{apikey:'sb_publishable_wCfRbhCruJqfbvjU0l-o1w_2JHUnU2i','Content-Type':'application/json'},body:JSON.stringify({op,...extra}),signal:AbortSignal.timeout(15000)})
-  if(!res.ok)throw Error('Сервис входа временно недоступен')
-  return res.json()
- }
- function claim(){
-  const show=register&&el('Nick').value.toLowerCase()==='ghost1ks'
-  el('Claim').hidden=!show;el('Code').required=show
- }
- function paint(){
-  el('Error').textContent=''
-  el('Pass').value=el('Code').value=''
-  el('Title').textContent=profile?profile.nick:register?'Регистрация':'Вход'
-  el('Form').hidden=!!profile;el('Profile').hidden=!profile
-  el('Help').hidden=!register
-  el('Pass').autocomplete=register?'new-password':'current-password'
-  el('Send').textContent=register?'Создать аккаунт':'Войти'
-  el('Toggle').textContent=register?'Уже есть аккаунт? Войти':'Создать аккаунт'
-  if(profile)syncState();else document.getElementById('staffOpen').hidden=true
-  if(profile)el('Date').textContent='Дата регистрации · '+new Date(profile.created).toLocaleDateString('ru-RU')
-  badge.textContent=profile?.nick||'Войти'
-  claim()
- }
- el('Nick').oninput=claim
- el('Close').onclick=()=>dialog.close()
- dialog.onclose=()=>{el('Pass').value=el('Code').value=''}
- el('Toggle').onclick=()=>{if(!pending){register=!register;paint()}}
- for(const b of document.querySelectorAll('#headerProfileGuest,a[href$="#profile"]')){
-  b.setAttribute('href','#account')
-  b.onclick=e=>{e.preventDefault();register=false;paint();dialog.showModal()}
- }
- el('Form').onsubmit=async e=>{
-  e.preventDefault();if(pending)return
-  pending=true;el('Send').disabled=true;el('Error').textContent=''
-  try{
-   const a=await rpc(register?'register':'login',{username:el('Nick').value,pass:el('Pass').value,ticket:el('Claim').hidden?'':el('Code').value.trim()})
-   if(a.error||!a.ticket){el('Error').textContent=a.error||'Ошибка входа';return}
-   sessionStorage.setItem(store,a.ticket);profile=a;paint()
-  }catch{el('Error').textContent='Нет связи с сервисом входа. Попробуй ещё раз.'}
-  finally{pending=false;el('Send').disabled=false}
- }
- el('Logout').onclick=async()=>{
-  try{
-   const r=await rpc('logout',{ticket:sessionStorage.getItem(store)})
-   if(!r.ok)throw Error()
-   sessionStorage.removeItem(store);profile=null;register=false;paint();dialog.close()
-  }catch{el('Error').textContent='Не удалось завершить сеанс. Повтори попытку.'}
- }
- const ticket=sessionStorage.getItem(store)
- if(ticket)rpc('profile',{ticket}).then(a=>{
-  if(ticket!==sessionStorage.getItem(store))return
-  if(a.nick){profile=a;paint()}else sessionStorage.removeItem(store)
- }).catch(()=>{})
 })()
-</script><style>
+</script><script>
+document.querySelector('[data-action="acceptFriendRequest-0"]').addEventListener('click',function(event){acceptFriendRequest()})
+document.querySelector('[data-action="declineFriendRequest-1"]').addEventListener('click',function(event){declineFriendRequest()})
+document.querySelector('[data-action="action2-2"]').addEventListener('click',function(event){this.closest('.modal-overlay').classList.add('hidden')})
+document.querySelector('[data-action="submitSiteAuth-3"]').addEventListener('submit',function(event){event.preventDefault();submitSiteAuth()})
+document.querySelector('[data-action="setSiteMode-4"]').addEventListener('click',function(event){setSiteMode(!registering)})
+document.querySelector('[data-action="action5-5"]').addEventListener('click',function(event){document.getElementById('captchaCheckbox').click()})
+document.querySelector('[data-action="startCaptchaCheck-6"]').addEventListener('click',function(event){event.stopPropagation();startCaptchaCheck()})
+document.querySelector('[data-action="confirmCaptcha-7"]').addEventListener('click',function(event){confirmCaptcha()})
+document.querySelector('[data-action="action8-8"]').addEventListener('click',function(event){document.getElementById('bonusModal').classList.add('hidden')})
+document.querySelector('[data-action="openRulesModal-9"]').addEventListener('click',function(event){openRulesModal()})
+document.querySelector('[data-action="closeRulesModal-10"]').addEventListener('click',function(event){closeRulesModal()})
+document.querySelector('[data-action="closeRulesModal-11"]').addEventListener('click',function(event){closeRulesModal()})
+document.querySelector('[data-action="closeChat-12"]').addEventListener('click',function(event){closeChat()})
+document.querySelector('[data-action="handleChatEnter-13"]').addEventListener('keypress',function(event){handleChatEnter(event)})
+document.querySelector('[data-action="sendChatMessage-14"]').addEventListener('click',function(event){sendChatMessage()})
+document.querySelector('[data-action="closeFriends-15"]').addEventListener('click',function(event){closeFriends()})
+document.querySelector('[data-action="openAddFriendModal-16"]').addEventListener('click',function(event){openAddFriendModal()})
+document.querySelector('[data-action="toggleDeleteMode-17"]').addEventListener('click',function(event){toggleDeleteMode()})
+document.querySelector('[data-action="undoDeleteFriend-18"]').addEventListener('click',function(event){undoDeleteFriend()})
+document.querySelector('[data-action="backToFriends-19"]').addEventListener('click',function(event){backToFriends()})
+document.querySelector('[data-action="closePrivateChat-20"]').addEventListener('click',function(event){closePrivateChat()})
+document.querySelector('[data-action="handlePrivateEnter-21"]').addEventListener('keypress',function(event){handlePrivateEnter(event)})
+document.querySelector('[data-action="sendPrivateMessage-22"]').addEventListener('click',function(event){sendPrivateMessage()})
+document.querySelector('[data-action="action23-23"]').addEventListener('click',function(event){document.getElementById('chatProfileModal').classList.add('hidden')})
+document.querySelector('[data-action="confirmDeleteFriend-24"]').addEventListener('click',function(event){confirmDeleteFriend()})
+document.querySelector('[data-action="cancelDeleteFriend-25"]').addEventListener('click',function(event){cancelDeleteFriend()})
+document.querySelector('[data-action="sendFriendRequest-26"]').addEventListener('click',function(event){sendFriendRequest()})
+document.querySelector('[data-action="action27-27"]').addEventListener('click',function(event){document.getElementById('addFriendModal').classList.add('hidden')})
+document.querySelector('[data-action="openChat-28"]').addEventListener('click',function(event){openChat()})
+document.querySelector('[data-action="openFriends-29"]').addEventListener('click',function(event){openFriends()})
+document.querySelector('[data-action="openBonusModal-30"]').addEventListener('click',function(event){openBonusModal()})
+document.querySelector('[data-action="toggleNotifications-31"]').addEventListener('click',function(event){toggleNotifications(event)})
+document.querySelector('[data-action="clearNotifications-32"]').addEventListener('click',function(event){clearNotifications()})
+document.querySelector('[data-action="action33-33"]').addEventListener('click',function(event){document.getElementById('authModal').classList.remove('hidden')})
+document.querySelector('[data-action="logoutSite-34"]').addEventListener('click',function(event){logoutSite()})
+document.querySelector('[data-action="trackDownload-35"]').addEventListener('click',function(event){trackDownload()})
+document.querySelector('[data-action="openChat-36"]').addEventListener('click',function(event){openChat()})
+document.querySelector('[data-action="saveMcNick-37"]').addEventListener('submit',function(event){event.preventDefault();saveMcNick()})
+</script>
+<style>
 #staffOpen,#staff button,#staff input,#staff select{font:inherit;border:1px solid #ffffff20;background:#18211e;color:white;border-radius:12px;padding:11px 15px}
 #staffOpen,#staff button{color:#74f6ac;cursor:pointer}
 #staffOpen{margin:12px auto}
@@ -1026,9 +1542,9 @@ setInterval(()=>{if(!document.hidden&&dialog.open&&profile)syncState()},15000)
  const status=(v,name)=>v===-1||v>Date.now()?' · '+name+' '+until(v):''
  const feedback=t=>el('Feedback').textContent=t
  async function request(data){
-  if(data.action==='unlock'){await window.cvCall('unlock',{code:data.password});return {key:true}}
-  if(data.action==='lock')return window.cvCall('lock')
-  return window.cvCall('admin',data)
+  if(data.action==='unlock'){await apiCV('unlock',{code:data.password});return {key:true}}
+  if(data.action==='lock')return apiCV('lock')
+  return apiCV('admin',data)
  }
  let seq=0,timer,busy=false
  async function refresh(){
@@ -1093,6 +1609,7 @@ setInterval(()=>{if(!document.hidden&&dialog.open&&profile)syncState()},15000)
  }
  panel.onclose=reset
  el('Open').onclick=()=>{reset();panel.showModal();el('Password').focus()}
-
+ launcherAccess().then(a=>{if(a.consoleAccess)el('Open').hidden=false}).catch(()=>{})
 })()
-</script></body></html>
+</script></body>
+</html>
