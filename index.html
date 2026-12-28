@@ -531,7 +531,7 @@ header nav .nav-link{padding-inline:8px;white-space:nowrap}
 <section id="profile" class="section profile-section"><div class="profile-card"><span class="avatar-wrap lg"><img src="avatar.png" alt="Аватар" id="profileAvatar"></span><h3 id="profileNick">Никнейм</h3><div><button hidden id="staffOpen">Управление игроками</button></div><div class="subscription-summary"><div class="stat-item"><span class="stat-label">Подписка</span><span class="stat-value muted" id="userStatus">—</span></div><strong id="subRemaining" hidden></strong><div id="subValue">—</div></div><div class="profile-stats"><div class="stat-item"><span class="stat-label">Дата регистрации:</span><span class="stat-value muted" id="regDate">-</span></div><div class="stat-item"><span class="stat-label">Роль:</span><span class="stat-value muted" id="userRole">Игрок</span></div></div><div class="ny-play-card" id="nyPlayCard"><div class="ny-play-title"><span>Игровая статистика</span><span class="ny-muted" id="nyStatsNick"></span><span class="ny-live-dot" id="nyLiveDot"></span></div><div class="ny-play-total"><span id="nyTotalTime">00:00:00</span><small>всего наиграно в CobraVisual</small></div><div class="ny-play-meta"><span>Сессия<b id="nySessionTime">00:00:00</b></span><span>Заходы<b id="nySessions">0</b></span></div>
 <div id="nyCurServer">Подключение…</div>
 <div class="ny-play-servers-title">Любимые серверы</div><div class="ny-play-servers" id="nyServersList"></div>
-<form class="ny-bind-row" data-action="saveMcNick-37"><label for="nyMcNick">Minecraft</label><input id="nyMcNick" placeholder="Ник профиля" maxlength="20"><button class="btn btn-small">Сохранить</button></form></div></div></section>
+<form class="ny-bind-row" data-action="saveMcNick-37"><label for="nyMcNick">Minecraft</label><input id="nyMcNick" placeholder="Ник Minecraft" maxlength="16"><button class="btn btn-small">Сохранить</button></form></div></div></section>
 
 <section id="info" class="section info-section"><h2 class="section-title">Сообщество CobraVisual</h2><div class="download-counter" id="downloadCounterBox">Скачиваний: <span id="downloadCountDisplay">0</span></div><a href="https://discord.gg/rFe99v8Prx" target="_blank" rel="noopener noreferrer" class="discord-link">
 <svg aria-hidden="true" width="30" height="24" viewBox="0 0 32 25" fill="currentColor"><path fill-rule="evenodd" d="M6 3.6Q9 1.8 12.4 1.4l1 2a23 23 0 0 1 5.2 0l1-2Q23 1.8 26 3.6c3.1 4.7 4.7 10.1 4.4 15.7a25 25 0 0 1-8 4.1l-1.7-2.9q1.9-.6 3.4-1.8l-.9-.7a16 16 0 0 1-14.4 0l-.9.7q1.5 1.2 3.4 1.8l-1.7 2.9a25 25 0 0 1-8-4.1C1.3 13.7 2.9 8.3 6 3.6ZM13.9 13c0-4-5.2-4-5.2 0s5.2 4 5.2 0Zm9.4 0c0-4-5.2-4-5.2 0s5.2 4 5.2 0Z"/></svg>Вступить в Discord
@@ -645,8 +645,7 @@ async function launcherAccess(){
  if(!ticketStore.getItem(ticketKey))return {}
  const a=await apiCV('state')
  cvState=a
- const st=a.stats||{}
- playStats[a.nick.toLowerCase()]={login:a.nick,totalSeconds:st.seconds||0,sessions:st.sessions||0,serverTimes:Object.fromEntries((st.servers||[]).map(x=>[x.name,x.seconds])),active:false}
+ applyStatsCV(a.nick,a)
  return {...a,consoleAccess:a.admin,created:Date.parse(a.created),role:a.admin?'admin':'user'}
 }
 async function logoutSite(){
@@ -662,7 +661,9 @@ async function syncCV(){
   const data=await apiCV('feed')
   if(seq!==cvSeq)return
   hubConnected=true;setConnBadge('● в сети',true)
-  const fp=JSON.stringify(data)
+  applyStatsCV(u.nick,data)
+  const {stats,minecraft,now,...social}=data
+  const fp=JSON.stringify(social)
   if(fp===cvOld)return
   const contacts=data.friends||[],events=data.events||[]
   chatMessages=events.filter(e=>e.kind==='chat').map(e=>({nick:e.login,text:e.message,status:'Игрок'}))
@@ -696,6 +697,39 @@ async function postChat(o){
 function hubSend(o){
  if(o.type==='auth'||o.type==='stats_request')return true
  postChat(o).catch(e=>{cvOld='';showToast(e.message,false);syncCV()});return true
+}
+
+function applyStatsCV(owner,data){
+ const id=owner.toLowerCase(),login=data.minecraft||owner
+ const raw=data.stats||{}
+ const st=String(raw.login||owner).toLowerCase()===login.toLowerCase()?raw:{}
+ const age=Math.max(0,Number(data.now)-Number(st.updated))
+ const active=st.active===true&&age<30000
+ const servers=Array.isArray(st.servers)?st.servers:[]
+ playStats[id]={login,totalSeconds:Number(st.seconds)||0,sessions:Number(st.sessions)||0,
+  serverTimes:Object.fromEntries(servers.filter(x=>typeof x?.name==='string').map(x=>[x.name,Number(x.seconds)||0])),
+  active,server:st.server||'',sessionSeconds:Number(st.sessionSeconds)||0,tick:Date.now()-(active?age:0)}
+ const field=document.getElementById('nyMcNick')
+ if(field&&field.dataset.bound!==id+':'+login){
+  field.dataset.bound=id+':'+login
+  if(document.activeElement!==field)field.value=login
+ }
+}
+async function saveMcNick(){
+ const field=document.getElementById('nyMcNick'),nick=field.value.trim()
+ if(!/^[A-Za-z0-9_]{3,16}$/.test(nick))return showToast('Ник Minecraft — от 3 до 16 латинских букв, цифр или знаков _',false)
+ if(field.disabled)return
+ field.disabled=true
+ try{
+  const result=await apiCV('bind_mc',{nick})
+  if(!result.ok)throw Error('Не удалось сохранить ник')
+  cvSeq++
+  await launcherAccess()
+  field.value=nick
+  renderPlayStats()
+  showToast('Ник сохранён в профиле',true)
+ }catch(e){showToast(e.message,false)}
+ finally{field.disabled=false}
 }
 </script>
 <script>
@@ -991,22 +1025,12 @@ function bindingKey(){
   const nick=JSON.parse(sessionStorage.getItem('cobraVisualUser')||'null')?.nick;
   return nick?'cobraVisualMcNick:'+nick.toLowerCase():null;
 }
-function saveMcNick(){
-  const key=bindingKey(),v=document.getElementById('nyMcNick').value.trim();
-  if(!key)return;
-  if(v)sessionStorage.setItem(key,v);else sessionStorage.removeItem(key);
-  if(hubConnected)hubSend({type:'stats_request'});
-  renderPlayStats();
-  showToast(v?'Ник сохранён':'Используется ник профиля',true);
-}
 function renderPlayStats(){
   const el=id=>document.getElementById('ny'+id),input=el('McNick');
   if(!input)return;
-  const key=bindingKey(),bound=key&&sessionStorage.getItem(key);
-  if(input.dataset.owner!==(key||'')){input.dataset.owner=key||'';input.value=bound||'';}
-  const nick=bound||key?.split(':')[1]||'',p=playStats[key?.split(':')[1]];
+  const key=bindingKey(),p=playStats[key?.split(':')[1]],nick=p?.login||key?.split(':')[1]||'';
   const age=p?Date.now()-p.tick:Infinity;
-  const live=!!(hubConnected&&p?.active&&age>=0&&age<=15000);
+  const live=!!(hubConnected&&p?.active&&age>=0&&age<=30000);
   const delta=live?Math.floor(age/1000):0;
   el('StatsNick').textContent=p?.login||nick;
   el('LiveDot').classList.toggle('on',live);
