@@ -1125,7 +1125,12 @@ addEventListener('hashchange',highlightSection);highlightSection();
   if(!pending&&u)by('activationKey').focus()
  }
  async function request(u,fields){
-  if(fields.key!==undefined){try{await apiCV('redeem',{plan:fields.plan,code:fields.key})}catch(e){return {error:e.message}}}
+  if(fields.key!==undefined){
+   const current=await launcherAccess()
+   if(current.blocked)return {error:'Подписка заблокирована. Ключ не использован.'}
+   if(current.expires===-1)return {error:'У тебя уже бессрочная подписка. Ключ не использован.'}
+   try{await apiCV('redeem',{plan:fields.plan,code:fields.key})}catch(e){return {error:e.message}}
+  }
   return launcherAccess()
  }
  let lastExpiry=null
