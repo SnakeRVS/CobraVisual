@@ -596,33 +596,53 @@ function rememberAccount(a){
  return u
 }
 const ticketKey='cvWebSession1'
+const ticketStore=(()=>{
+ try{
+  const storage=window.localStorage
+  const legacy=sessionStorage.getItem(ticketKey)
+  if(legacy&&!storage.getItem(ticketKey))storage.setItem(ticketKey,legacy)
+  sessionStorage.removeItem(ticketKey)
+  return storage
+ }catch{return sessionStorage}
+})()
+addEventListener('storage',event=>{
+ if(event.storageArea===ticketStore&&(event.key===ticketKey||event.key===null)){
+  clearProfileCV()
+  location.reload()
+ }
+})
 const rootCV='https://qqgimurcknaghjhzoslp.supabase.co/rest/v1/rpc/'
 let cvState=null
 async function callCV(name,body){
  const res=await fetch(rootCV+name,{method:'POST',credentials:'omit',headers:{apikey:'sb_publishable_wCfRbhCruJqfbvjU0l-o1w_2JHUnU2i','Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)})
  if(!res.ok)throw Error('Нет связи с CobraVisual')
  const data=await res.json()
- if(data.denied&&body.ticket===sessionStorage.getItem(ticketKey)){forgetCV();location.reload()}
+ if(body.ticket&&body.ticket!==ticketStore.getItem(ticketKey))throw Error('Сессия изменена')
+ if(data.denied&&body.ticket){forgetCV();location.reload();throw Error('Войди снова')}
  if(data.error)throw Error(data.error)
  return data
 }
 function apiCV(op,info={}){
- const ticket=sessionStorage.getItem(ticketKey)
+ const ticket=ticketStore.getItem(ticketKey)
  if(!ticket)throw Error('Сначала войди в аккаунт')
  return callCV('cv_api',{ticket,op,info})
 }
 function forgetCV(){
+ ticketStore.removeItem(ticketKey)
+ clearProfileCV()
+}
+function clearProfileCV(){
  for(const key of [ticketKey,'cobraVisualUser','cobraVisualPrivateMessages','cobraVisualChat','cobraVisualNotifications','cobraVisualUnreadNotifs','cobraVisualFriendRequests','cobraVisualBonusState','cvLastNotice'])sessionStorage.removeItem(key)
 }
-if(!sessionStorage.getItem(ticketKey))forgetCV()
+if(!ticketStore.getItem(ticketKey))forgetCV()
 async function accountLogin(nick,password,mode){
  const data=await callCV('cv_account',{op:mode,username:nick,pass:password})
  if(!data.ticket)throw Error('Проверь данные профиля')
- forgetCV();sessionStorage.setItem(ticketKey,data.ticket)
+ clearProfileCV();ticketStore.setItem(ticketKey,data.ticket)
  rememberAccount(await launcherAccess())
 }
 async function launcherAccess(){
- if(!sessionStorage.getItem(ticketKey))return {}
+ if(!ticketStore.getItem(ticketKey))return {}
  const a=await apiCV('state')
  cvState=a
  const st=a.stats||{}
@@ -630,12 +650,13 @@ async function launcherAccess(){
  return {...a,consoleAccess:a.admin,created:Date.parse(a.created),role:a.admin?'admin':'user'}
 }
 async function logoutSite(){
- try{await callCV('cv_account',{op:'logout',ticket:sessionStorage.getItem(ticketKey)})}finally{forgetCV();location.hash='home';location.reload()}
+ const ticket=ticketStore.getItem(ticketKey)
+ try{await callCV('cv_account',{op:'logout',ticket})}finally{if(ticket===ticketStore.getItem(ticketKey))forgetCV();location.hash='home';location.reload()}
 }
 let cvSeq=0,cvOld='',cvPendingDelete=null
 async function syncCV(){
  const u=JSON.parse(sessionStorage.getItem('cobraVisualUser')||'null')
- if(!u||!sessionStorage.getItem(ticketKey))return
+ if(!u||!ticketStore.getItem(ticketKey))return
  const seq=++cvSeq
  try{
   const data=await apiCV('feed')
@@ -676,7 +697,6 @@ function hubSend(o){
  if(o.type==='auth'||o.type==='stats_request')return true
  postChat(o).catch(e=>{cvOld='';showToast(e.message,false);syncCV()});return true
 }
-
 </script>
 <script>
 
