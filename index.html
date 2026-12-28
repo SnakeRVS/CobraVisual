@@ -511,28 +511,22 @@ header nav .nav-link{padding-inline:8px;white-space:nowrap}
 #bridge li{padding:9px 0;border-bottom:1px solid #ffffff15}
 #bridge strong{float:right;color:#82efb0}
 </style>
-<dialog id="bridge"><button aria-label="Закрыть">×</button><h2></h2>
-<ul hidden><li>Пробная · 24 часа<strong>1 ₽</strong></li><li>7 дней<strong>7 ₽</strong></li><li>45 дней<strong>50 ₽</strong></li><li>Бессрочно<strong>180 ₽</strong></li></ul>
-<p>Запусти CobraVisual на этом компьютере, затем открой раздел в лаунчере. Аккаунт и подписка хранятся на этом устройстве.</p>
-<a id="goLocal" href="http://127.0.0.1:18421/site">Открыть в лаунчере</a><a href="https://discord.gg/rFe99v8Prx">Discord</a></dialog>
-<script>
-const modal=document.querySelector('#bridge')
-modal.querySelector('button').onclick=()=>modal.close()
-const pages={'openChat-28':'chat','openChat-36':'chat','openFriends-29':'friends','openBonusModal-30':'bonus','toggleNotifications-31':'notifications','shopOpen':'subscribe'}
-for(const b of document.querySelectorAll('[data-action],#shopOpen')){
- const id=pages[b.dataset.action||b.id]
- if(!id)continue
- b.tabIndex=0;b.setAttribute('role','button')
- if(id==='notifications')b.setAttribute('aria-label','Уведомления')
- b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();b.click()}}
- b.onclick=()=>{
- modal.querySelector('h2').textContent=b.querySelector('h3')?.textContent||b.textContent.trim()||'Уведомления'
- modal.querySelector('ul').hidden=id!=='subscribe'
- document.querySelector('#goLocal').hash=id
- modal.showModal()
- }
-}
-</script><script>(()=>{
+<dialog id="bridge"><button id="xPanel" aria-label="Закрыть">×</button><h2></h2>
+<div id="cvContent"></div><form id="cvInput" hidden><input maxlength="500" required autocomplete="off"><button type="submit">Отправить</button></form><p id="cvNotice" role="status"></p></dialog>
+<style>
+#bridge{width:min(94vw,540px);max-height:86dvh;overflow:auto}
+#bridge button:not(#xPanel),#bridge input,#bridge select{float:none;border:1px solid #37534b;min-width:0;background:#172b28;padding:11px 14px;border-radius:12px;color:#a1efc9;font:inherit;margin:4px 3px}
+#bridge select,#bridge input{color:white;background:#091517}
+#bridge form,#bridge .person{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+#bridge input,#bridge .person span{flex:1}
+#bridge .person{border-bottom:1px solid #ffffff16;padding:8px 0}
+#cvContent{overflow:auto;max-height:49dvh;margin:16px 0;overflow-wrap:anywhere}
+#cvContent p{white-space:pre-wrap;padding:10px 12px;border-radius:12px;background:#ffffff07;margin:5px 0;color:#e3efea}
+#cvContent small{display:block;color:#81dca9;margin:6px 0;font-size:13px}
+#cvNotice:empty{display:none}
+#cloud #staffOpen{background:#183c30;color:#8effb4}
+#cloud #staffOpen[hidden]{display:none}
+</style><script>(()=>{
  const languages=['ru','en','uk','be','kk']
  const picker=document.getElementById('siteLanguage')
  const words={"Показать пароль":["Show password","Показати пароль","Паказаць пароль","Құпиясөзді көрсету"],
@@ -808,7 +802,7 @@ for(const b of document.querySelectorAll('[data-action],#shopOpen')){
 <button type="submit" id="ccSend">Войти</button>
 <button type="button" id="ccToggle">Создать аккаунт</button>
 </form>
-<div id="ccProfile" hidden><p id="ccDate"></p><p>Облачный профиль сайта. Подписка и статистика пока доступны в лаунчере.</p><button id="ccLogout">Выйти</button></div>
+<div id="ccProfile" hidden><p id="ccDate"></p><p></p><p id="cvSub"></p><p id="cvStats"></p><button id="staffOpen" hidden>Управление игроками</button><button id="cvRedeem">Активировать ключ</button><button id="ccLogout">Выйти</button></div>
 <p role="alert" id="ccError"></p>
 </dialog>
 <script>
@@ -817,6 +811,106 @@ for(const b of document.querySelectorAll('[data-action],#shopOpen')){
  const badge=document.querySelector('#headerProfileGuest .header-nick')
  let register=false,profile=null,pending=false
  const store='cvWebSession1'
+const get=id=>document.getElementById(id),panel=get('bridge'),box=get('cvContent'),form=get('cvInput'),input=form.querySelector('input'),note=get('cvNotice')
+let view='',friend='',sequence=0,previous='',stateBusy=false
+async function api(op,info={}){
+ const ticket=sessionStorage.getItem(store)
+ if(!ticket)throw Error('Сначала войди в аккаунт')
+ const r=await fetch('https://qqgimurcknaghjhzoslp.supabase.co/rest/v1/rpc/cv_api',{method:'POST',credentials:'omit',headers:{apikey:'sb_publishable_wCfRbhCruJqfbvjU0l-o1w_2JHUnU2i','Content-Type':'application/json'},body:JSON.stringify({ticket,op,info}),signal:AbortSignal.timeout(12000)})
+ if(!r.ok)throw Error('Нет связи с облаком')
+ const data=await r.json()
+ if(data.denied&&sessionStorage.getItem(store)===ticket){sessionStorage.removeItem(store);location.reload()}
+ if(data.error)throw Error(data.error)
+ return data
+}
+window.cvCall=api
+function duration(s){return Math.floor(s/3600)+' ч '+Math.floor(s%3600/60)+' мин'}
+async function syncState(){
+ if(stateBusy||!profile)return
+ stateBusy=true
+ try{
+  const a=await api('state')
+  if(!profile||profile.nick!==a.nick)return
+  get('staffOpen').hidden=!a.admin
+  get('cvSub').textContent=(a.admin?'Администратор · ':'')+(a.blocked?'Подписка заблокирована':a.expires===-1?'Бессрочная подписка':a.active?'Подписка до '+new Date(a.expires).toLocaleString():'Нет активной подписки')
+  const s=a.stats||{}
+  get('cvStats').textContent='В игре · '+duration(s.seconds||0)+' · Сеансов '+(s.sessions||0)+(s.servers||[]).map(v=>'\n'+v.name+' · '+duration(v.seconds)).join('')
+  get('cvStats').style.whiteSpace='pre-line'
+ }catch(e){get('cvSub').textContent=e.message}
+ finally{stateBusy=false}
+}
+function add(parent,tag,text){const e=document.createElement(tag);e.textContent=text;parent.append(e);return e}
+function action(parent,label,fn){const b=add(parent,'button',label);b.type='button';b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){note.textContent=e.message}finally{b.disabled=false}}}
+async function refreshFeed(){
+ const current=++sequence
+ const data=await api('feed')
+ if(current!==sequence||!panel.open)return
+ const serialized=JSON.stringify(data)
+ if(serialized===previous)return
+ previous=serialized
+ const bottom=box.scrollHeight-box.scrollTop-box.clientHeight<60
+ box.replaceChildren()
+ if(view==='friends'){
+  for(const f of data.friends||[]){
+   const row=add(box,'div','');row.className='person'
+   add(row,'span',f.nick+(f.accepted?'':f.incoming?' · заявка':' · отправлена'))
+   if(f.accepted)action(row,'Написать',()=>openPanel('dm',f.nick))
+   if(!f.accepted&&f.incoming)action(row,'Принять',async()=>{await api('accept',{nick:f.nick});await refreshFeed()})
+   action(row,f.accepted?'Удалить':'Отменить',async()=>{if(confirm('Убрать '+f.nick+' из списка?')){await api('remove',{nick:f.nick});await refreshFeed()}})
+  }
+ }else{
+  const events=(data.events||[]).filter(e=>e.kind===view&&(view!=='dm'||[e.login.toLowerCase(),e.recipient].includes(friend.toLowerCase())))
+  if(view==='notice')events.reverse()
+  for(const e of events){
+   add(box,'small',(view==='notice'?'':e.login+' · ')+new Date(e.stamp).toLocaleString())
+   add(box,'p',e.message)
+  }
+  if(bottom&&view!=='notice')box.scrollTop=box.scrollHeight
+ }
+ if(!box.children.length)add(box,'p',view==='friends'?'Пригласи друга по нику.':'Здесь пока пусто')
+}
+function openPanel(mode,to=''){
+ if(!profile){register=false;paint();dialog.showModal();return}
+ ++sequence;view=mode;friend=to;previous=''
+ if(dialog.open)dialog.close()
+ box.replaceChildren();note.textContent='';input.value=''
+ panel.querySelector('h2').textContent=({chat:'Общий чат',friends:'Друзья',dm:to,notice:'Уведомления',shop:'Подписки'})[mode]
+ form.hidden=mode==='notice'
+ input.placeholder=mode==='friends'?'Ник игрока':mode==='shop'?'Ключ подписки':'Сообщение'
+ form.querySelector('button').textContent=mode==='shop'?'Активировать':mode==='friends'?'Добавить':'Отправить'
+ if(!panel.open)panel.showModal()
+ if(mode==='shop'){
+  add(box,'p','Выбери тариф, для которого выдан ключ. Он сработает один раз.')
+  const select=add(box,'select','');select.id='cvPlan';select.setAttribute('aria-label','Тариф')
+  for(const [id,title] of Object.entries({trial:'Пробная · 24 часа',week:'7 дней',plus:'45 дней',forever:'Бессрочно'}))select.add(new Option(title,id))
+ }else refreshFeed().catch(e=>note.textContent=e.message)
+}
+form.onsubmit=async e=>{
+ e.preventDefault()
+ const text=input.value.trim(),button=form.querySelector('button')
+ if(!text||button.disabled)return
+ button.disabled=true;note.textContent=''
+ try{
+  if(view==='shop'){await api('redeem',{plan:get('cvPlan').value,code:text});note.textContent='Подписка активирована!';await syncState()}
+  else if(view==='friends'){await api('invite',{nick:text});await refreshFeed()}
+  else{await api(view,{message:text,nick:friend});await refreshFeed()}
+  input.value=''
+ }catch(e){note.textContent=e.message}finally{button.disabled=false}
+}
+get('xPanel').onclick=()=>panel.close()
+get('cvRedeem').onclick=()=>openPanel('shop')
+for(const b of document.querySelectorAll('[data-action],#shopOpen')){
+ const mode=({'openChat-28':'chat','openChat-36':'chat','openFriends-29':'friends','openBonusModal-30':'shop','toggleNotifications-31':'notice',shopOpen:'shop'})[b.dataset.action||b.id]
+ if(!mode)continue
+ b.tabIndex=0;b.setAttribute('role','button')
+ if(mode==='notice')b.setAttribute('aria-label','Уведомления')
+ if(b.dataset.action==='openBonusModal-30'){b.hidden=true;b.style.display='none';continue}
+ b.onclick=()=>openPanel(mode)
+ b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();b.click()}}
+}
+setInterval(()=>{if(!document.hidden&&panel.open&&view!=='shop')refreshFeed().catch(e=>note.textContent=e.message)},5000)
+setInterval(()=>{if(!document.hidden&&dialog.open&&profile)syncState()},15000)
+
  async function rpc(op,extra={}){
   const res=await fetch('https://qqgimurcknaghjhzoslp.supabase.co/rest/v1/rpc/cv_account',{method:'POST',credentials:'omit',headers:{apikey:'sb_publishable_wCfRbhCruJqfbvjU0l-o1w_2JHUnU2i','Content-Type':'application/json'},body:JSON.stringify({op,...extra}),signal:AbortSignal.timeout(15000)})
   if(!res.ok)throw Error('Сервис входа временно недоступен')
@@ -835,6 +929,7 @@ for(const b of document.querySelectorAll('[data-action],#shopOpen')){
   el('Pass').autocomplete=register?'new-password':'current-password'
   el('Send').textContent=register?'Создать аккаунт':'Войти'
   el('Toggle').textContent=register?'Уже есть аккаунт? Войти':'Создать аккаунт'
+  if(profile)syncState();else document.getElementById('staffOpen').hidden=true
   if(profile)el('Date').textContent='Дата регистрации · '+new Date(profile.created).toLocaleDateString('ru-RU')
   badge.textContent=profile?.nick||'Войти'
   claim()
@@ -869,5 +964,135 @@ for(const b of document.querySelectorAll('[data-action],#shopOpen')){
   if(ticket!==sessionStorage.getItem(store))return
   if(a.nick){profile=a;paint()}else sessionStorage.removeItem(store)
  }).catch(()=>{})
+})()
+</script><style>
+#staffOpen,#staff button,#staff input,#staff select{font:inherit;border:1px solid #ffffff20;background:#18211e;color:white;border-radius:12px;padding:11px 15px}
+#staffOpen,#staff button{color:#74f6ac;cursor:pointer}
+#staffOpen{margin:12px auto}
+#staff{margin:auto;width:min(680px,95vw);max-height:88dvh;padding:24px;color:#effbf5;background:#0d1210;border:1px solid #395344;border-radius:24px;font:15px/1.5 system-ui;overflow:auto}
+#staff::backdrop{background:#000b;backdrop-filter:blur(7px)}
+#staff header,#staff .actions{position:static;display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:auto;height:auto;padding:0;background:none;transform:none;margin:0 0 16px}
+#staff header{justify-content:space-between}
+#staff input,#staff select{width:100%;margin-bottom:10px}
+#staff #staffUsers{height:135px}
+#staff button:hover{background:#264536}
+#staff button.danger{color:#ff998b}
+#staff p{font-size:14px;color:#acbfb3;overflow-wrap:anywhere;padding:7px 0}
+#staff #staffFeedback{color:#82efb0;min-height:36px}
+</style>
+<style>
+#staff{background:radial-gradient(ellipse at 95% 0,#123b30,transparent 45%),#0b1112;box-shadow:0 30px 90px #000b;padding:clamp(16px,4vw,30px);color-scheme:dark}
+#staff [hidden],#staffOpen[hidden]{display:none!important}
+#staff h2{font-size:22px;letter-spacing:-.6px}
+#staff h3{font-size:15px;margin-bottom:10px}
+#staff section{border:1px solid #ffffff14;background:#10191be6;padding:14px;border-radius:16px;margin:12px 0}
+#staff #staffUsers{height:108px;padding:4px}
+#staff option{padding:6px;border-radius:8px}
+#staff option:checked{background:linear-gradient(#205740,#205740);color:#e5fff2}
+#staff :focus-visible{outline:2px solid #64edaf}
+#staff .actions{margin:0}
+#staff button{font-size:14px;padding:10px 12px}
+#staffUnlock button,#staff button.primary{background:#75edb2;color:#092219;font-weight:700}
+#staffHistory{max-height:180px;overflow:auto}
+#staffHistory p{border-bottom:1px solid #ffffff12}
+#staff summary{cursor:pointer;color:#abdec5}
+#staff small{color:#7eeab1;letter-spacing:2px;font-size:12px}
+</style>
+<dialog id="staff" aria-labelledby="staffTitle">
+<small>COBRAVISUAL · GHOST1KS</small>
+<header><h2 id="staffTitle">Управление игроками</h2><button id="staffClose" aria-label="Закрыть">×</button></header>
+<form id="staffUnlock" autocomplete="off">
+<label for="staffPassword">Код облачной консоли</label>
+<input type="password" id="staffPassword" maxlength="128" required autocomplete="off" placeholder="Введи код консоли">
+<button>Открыть консоль</button>
+</form>
+<p role="status" id="staffFeedback"></p>
+<div id="staffBody" hidden>
+<input id="staffSearch" placeholder="Начни вводить ник игрока" autocomplete="off" maxlength="16" aria-label="Поиск по нику">
+<select size="4" id="staffUsers" aria-label="Подсказки игроков"></select>
+<input id="staffReason" maxlength="120" placeholder="Причина для журнала" aria-label="Причина">
+<section><h3>Подписка</h3>
+<select id="staffPlan" aria-label="Тариф"><option value="trial">24 часа</option><option value="week">7 дней</option><option value="plus">45 дней</option><option value="forever">Бессрочно</option></select>
+<div class="actions" id="staffGrants"></div><p>Блокировка не останавливает отсчёт срока.</p></section>
+<section><h3>Модерация</h3>
+<select id="staffTime" aria-label="Срок ограничения"><option value="10">10 минут</option><option value="60">1 час</option><option value="1440">Сутки</option><option value="10080">Неделя</option><option value="-1">Бессрочно</option></select>
+<div class="actions" id="staffActions"></div></section><details><summary>Журнал действий</summary><div id="staffHistory"></div></details></div></dialog>
+<script>
+;(()=>{
+ const el=id=>document.getElementById('staff'+id),panel=el(''),users=el('Users')
+ const labels={grant:'Выдать',block:'Заблокировать',unblock:'Разблокировать',mute:'Мут',unmute:'Снять мут',ban:'Бан',unban:'Разбан',kick:'Завершить сеансы'}
+ const date=v=>new Date(v).toLocaleString('ru-RU')
+ const until=v=>v===-1?'навсегда':'до '+date(v)
+ const status=(v,name)=>v===-1||v>Date.now()?' · '+name+' '+until(v):''
+ const feedback=t=>el('Feedback').textContent=t
+ async function request(data){
+  if(data.action==='unlock'){await window.cvCall('unlock',{code:data.password});return {key:true}}
+  if(data.action==='lock')return window.cvCall('lock')
+  return window.cvCall('admin',data)
+ }
+ let seq=0,timer,busy=false
+ async function refresh(){
+  const n=++seq
+  try{
+   const data=await request({action:'list',search:el('Search').value})
+   if(n!==seq)return
+   const selected=users.value
+   users.replaceChildren(...(data.users||[]).map(u=>new Option(u.nick+status(u.muted,'мут')+status(u.banned,'бан')+(u.blocked?' · подписка заблокирована':status(u.expires,'подписка')),u.nick)))
+   users.value=(data.users||[]).find(u=>u.nick.toLowerCase()===el('Search').value.trim().toLowerCase())?.nick||selected
+   el('History').replaceChildren(...(data.events||[]).map(e=>{
+    const p=document.createElement('p')
+    p.textContent=date(e.stamp)+' · '+e.body
+    return p
+   }))
+   if(!(data.users||[]).length)feedback('Других аккаунтов по этому запросу нет')
+  }catch(e){feedback(e.message);users.replaceChildren()}
+ }
+ for(const [action,label] of Object.entries(labels)){
+  const button=document.createElement('button')
+  button.textContent=label
+  if(action==='grant')button.className='primary';if(action==='block'||action==='ban'||action==='kick')button.className='danger'
+  button.onclick=async()=>{
+   const nick=users.value,minutes=Number(el('Time').value)
+   if(!nick||busy)return feedback('Выбери аккаунт')
+   const summary=label+' · '+nick+(action==='grant'?' · '+el('Plan').selectedOptions[0].text:'')+(['mute','ban'].includes(action)?' · '+el('Time').selectedOptions[0].text:'')
+   if(!confirm(summary+'?'))return
+   busy=true
+   try{
+    await request({action,nick,minutes,plan:el('Plan').value,reason:el('Reason').value})
+    el('Reason').value=''
+    await refresh()
+    feedback('Готово · '+summary)
+   }catch(e){feedback(e.message)}finally{busy=false}
+  }
+  el(['grant','block','unblock'].includes(action)?'Grants':'Actions').append(button)
+ }
+ el('Search').oninput=()=>{clearTimeout(timer);users.replaceChildren();feedback('');seq++;timer=setTimeout(refresh,220)}
+ el('Close').onclick=()=>panel.close()
+ let key='',expiry,epoch=0
+ function reset(){
+  ++epoch;++seq
+  clearTimeout(timer);clearTimeout(expiry)
+  if(key)request({action:'lock'}).catch(()=>{})
+  key=''
+  el('Password').value=el('Search').value=el('Reason').value=''
+  users.replaceChildren();el('History').replaceChildren()
+  el('Body').hidden=true;el('Unlock').hidden=false;feedback('')
+ }
+ el('Unlock').onsubmit=async e=>{
+  e.preventDefault()
+  const at=++epoch,password=el('Password').value
+  el('Password').value=''
+  try{
+   const result=await request({action:'unlock',password})
+   if(at!==epoch||!panel.open)return
+   key=result.key
+   expiry=setTimeout(()=>panel.close(),600000)
+   el('Body').hidden=false;el('Unlock').hidden=true;feedback('')
+   el('Search').focus();refresh()
+  }catch(e){if(at===epoch)feedback(e.message)}
+ }
+ panel.onclose=reset
+ el('Open').onclick=()=>{reset();panel.showModal();el('Password').focus()}
+
 })()
 </script></body></html>
