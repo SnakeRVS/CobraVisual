@@ -528,7 +528,7 @@ header nav .nav-link{padding-inline:8px;white-space:nowrap}
 
 
 
-<section id="profile" class="section profile-section"><div class="profile-card"><span class="avatar-wrap lg"><img src="avatar.png" alt="Аватар" id="profileAvatar"></span><h3 id="profileNick">Никнейм</h3><div><button hidden id="staffOpen">Управление игроками</button></div><div class="subscription-summary"><div class="stat-item"><span class="stat-label">Подписка</span><span class="stat-value muted" id="userStatus">—</span></div><strong id="subRemaining" hidden></strong><div id="subValue">—</div></div><div class="profile-stats"><div class="stat-item"><span class="stat-label">Дата регистрации:</span><span class="stat-value muted" id="regDate">-</span></div><div class="stat-item"><span class="stat-label">Роль:</span><span class="stat-value muted" id="userRole">Игрок</span></div></div><div class="ny-play-card" id="nyPlayCard"><div class="ny-play-title"><span>Игровая статистика</span><span class="ny-muted" id="nyStatsNick"></span><span class="ny-live-dot" id="nyLiveDot"></span></div><div class="ny-play-total"><span id="nyTotalTime">00:00:00</span><small>всего наиграно в CobraVisual</small></div><div class="ny-play-meta"><span>Сессия<b id="nySessionTime">00:00:00</b></span><span>Заходы<b id="nySessions">0</b></span></div>
+<section id="profile" class="section profile-section"><div class="profile-card"><button type="button" id="avatarEdit" aria-label="Сменить аватарку" title="Сменить аватарку · JPG, PNG или WebP до 10 МБ"><img src="avatar.png" alt="Аватар" id="profileAvatar"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16 16.5 3.5a2.83 2.83 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/></svg></span></button><h3 id="profileNick">Никнейм</h3><div><button hidden id="staffOpen">Управление игроками</button></div><div class="subscription-summary"><div class="stat-item"><span class="stat-label">Подписка</span><span class="stat-value muted" id="userStatus">—</span></div><strong id="subRemaining" hidden></strong><div id="subValue">—</div></div><div class="profile-stats"><div class="stat-item"><span class="stat-label">Дата регистрации:</span><span class="stat-value muted" id="regDate">-</span></div><div class="stat-item"><span class="stat-label">Роль:</span><span class="stat-value muted" id="userRole">Игрок</span></div></div><div class="ny-play-card" id="nyPlayCard"><div class="ny-play-title"><span>Игровая статистика</span><span class="ny-muted" id="nyStatsNick"></span><span class="ny-live-dot" id="nyLiveDot"></span></div><div class="ny-play-total"><span id="nyTotalTime">00:00:00</span><small>всего наиграно в CobraVisual</small></div><div class="ny-play-meta"><span>Сессия<b id="nySessionTime">00:00:00</b></span><span>Заходы<b id="nySessions">0</b></span></div>
 <div id="nyCurServer">Подключение…</div>
 <div class="ny-play-servers-title">Любимые серверы</div><div class="ny-play-servers" id="nyServersList"></div>
 <form class="ny-bind-row" data-action="saveMcNick-37"><label for="nyMcNick">Minecraft</label><input id="nyMcNick" placeholder="Ник Minecraft" maxlength="16"><button class="btn btn-small">Сохранить</button></form></div></div></section>
@@ -1055,7 +1055,7 @@ function renderPlayStats(){
 setInterval(renderPlayStats,1000);
 function openChat(){if(!requireProfile())return;document.getElementById('chatModal').classList.remove('hidden');if(!hubConnected&&hubWs?.readyState!==0)connectHub();renderChatMessages();}
 function closeChat(){document.getElementById('chatModal').classList.add('hidden');}
-function renderChatMessages(){const c=document.getElementById('chatMessages');c.innerHTML='';chatMessages.forEach(m=>{if(m.isSystem)c.insertAdjacentHTML('beforeend',`<div class="chat-msg-system">${escHtml(m.text)}</div>`);else c.insertAdjacentHTML('beforeend',`<div class="chat-msg"><img src="avatar.png" class="chat-msg-avatar"><div class="chat-msg-body"><span class="chat-msg-nick">${escHtml(m.nick)}:</span><span class="chat-msg-text">${escHtml(m.text)}</span></div></div>`);if(!m.isSystem)c.lastElementChild.onclick=()=>openUserProfile(m.nick,m.regDate||'',m.status||'');});c.scrollTop=c.scrollHeight;}
+function renderChatMessages(){const c=document.getElementById('chatMessages');c.innerHTML='';chatMessages.forEach(m=>{if(m.isSystem)c.insertAdjacentHTML('beforeend',`<div class="chat-msg-system">${escHtml(m.text)}</div>`);else c.insertAdjacentHTML('beforeend',`<div class="chat-msg"><img src="avatar.png" data-owner="${escHtml(m.nick)}" class="chat-msg-avatar"><div class="chat-msg-body"><span class="chat-msg-nick">${escHtml(m.nick)}:</span><span class="chat-msg-text">${escHtml(m.text)}</span></div></div>`);if(!m.isSystem)c.lastElementChild.onclick=()=>openUserProfile(m.nick,m.regDate||'',m.status||'');});c.scrollTop=c.scrollHeight;}
 function handleChatEnter(e){if(e.key==='Enter'&&!e.shiftKey)sendChatMessage();}
 async function sendChatMessage(){
   const input=document.getElementById('chatInput'),text=input.value.trim();if(!text)return;
@@ -1082,7 +1082,7 @@ function declineFriendRequest(){if(!currentIncomingRequest)return;hubSend({type:
 function openFriends(){if(!requireProfile())return;document.getElementById('friendsModal').classList.remove('hidden');isDeleteMode=false;document.getElementById('btnDeleteToggle').classList.remove('active-delete');document.getElementById('friendsContainer').classList.remove('delete-mode');renderFriendsList();}
 function closeFriends(){document.getElementById('friendsModal').classList.add('hidden');}
 function toggleDeleteMode(){isDeleteMode=!isDeleteMode;document.getElementById('btnDeleteToggle').classList.toggle('active-delete',isDeleteMode);document.getElementById('friendsContainer').classList.toggle('delete-mode',isDeleteMode);}
-function renderFriendsList(){const l=document.getElementById('friendsList');const fr=getFriends();l.innerHTML=fr.length===0?'<div style="text-align:center;color:var(--muted);margin-top:20px;">Нет друзей :(</div>':'';fr.forEach(f=>{l.insertAdjacentHTML('beforeend',`<div class="friend-item"><div class="friend-info"><img src="avatar.png" class="friend-avatar"><div><div class="friend-name">${escHtml(f.nick)}</div><div class="friend-status">${escHtml(f.status)}</div></div></div><div class="friend-actions"><button class="btn-trash">🗑️</button></div></div>`);
+function renderFriendsList(){const l=document.getElementById('friendsList');const fr=getFriends();l.innerHTML=fr.length===0?'<div style="text-align:center;color:var(--muted);margin-top:20px;">Нет друзей :(</div>':'';fr.forEach(f=>{l.insertAdjacentHTML('beforeend',`<div class="friend-item"><div class="friend-info"><img src="avatar.png" data-owner="${escHtml(f.nick)}" class="friend-avatar"><div><div class="friend-name">${escHtml(f.nick)}</div><div class="friend-status">${escHtml(f.status)}</div></div></div><div class="friend-actions"><button class="btn-trash">🗑️</button></div></div>`);
  const row=l.lastElementChild;
  row.onclick=()=>openPrivateChat(f.nick);
  row.querySelector('.friend-avatar').onclick=e=>{e.stopPropagation();openUserProfile(f.nick,f.regDate,f.status)};
@@ -1099,7 +1099,7 @@ let privateMessages=JSON.parse(sessionStorage.getItem('cobraVisualPrivateMessage
 function openPrivateChat(n){currentChatFriend=n;document.getElementById('privateChatTitle').textContent=`Чат с ${n}`;document.getElementById('privateChatModal').classList.remove('hidden');renderPrivateMessages();}
 function closePrivateChat(){document.getElementById('privateChatModal').classList.add('hidden');currentChatFriend=null;}
 function backToFriends(){closePrivateChat();openFriends();}
-function renderPrivateMessages(){const c=document.getElementById('privateChatMessages');c.innerHTML='';const myNick=JSON.parse(sessionStorage.getItem('cobraVisualUser')).nick;const msgs=privateMessages[currentChatFriend]||[];if(msgs.length===0)c.innerHTML='<div style="text-align:center;color:var(--muted);margin-top:20px;">Начните общение!</div>';else msgs.forEach(m=>{const isMe=m.sender===myNick;c.innerHTML+=`<div class="chat-msg" style="flex-direction:${isMe?'row-reverse':'row'};"><img src="avatar.png" class="chat-msg-avatar"><div class="chat-msg-body" style="align-items:${isMe?'flex-end':'flex-start'};"><span class="chat-msg-nick" style="color:${isMe?'var(--blue)':'var(--primary)'};">${isMe?'Вы':escHtml(m.sender)}:</span><span class="chat-msg-text" style="background:${isMe?'rgba(59,130,246,.2)':'rgba(255,255,255,.05)'};padding:8px 15px;border-radius:12px;">${escHtml(m.text)}</span></div></div>`;});c.scrollTop=c.scrollHeight;}
+function renderPrivateMessages(){const c=document.getElementById('privateChatMessages');c.innerHTML='';const myNick=JSON.parse(sessionStorage.getItem('cobraVisualUser')).nick;const msgs=privateMessages[currentChatFriend]||[];if(msgs.length===0)c.innerHTML='<div style="text-align:center;color:var(--muted);margin-top:20px;">Начните общение!</div>';else msgs.forEach(m=>{const isMe=m.sender===myNick;c.innerHTML+=`<div class="chat-msg" style="flex-direction:${isMe?'row-reverse':'row'};"><img src="avatar.png" data-owner="${escHtml(m.sender)}" class="chat-msg-avatar"><div class="chat-msg-body" style="align-items:${isMe?'flex-end':'flex-start'};"><span class="chat-msg-nick" style="color:${isMe?'var(--blue)':'var(--primary)'};">${isMe?'Вы':escHtml(m.sender)}:</span><span class="chat-msg-text" style="background:${isMe?'rgba(59,130,246,.2)':'rgba(255,255,255,.05)'};padding:8px 15px;border-radius:12px;">${escHtml(m.text)}</span></div></div>`;});c.scrollTop=c.scrollHeight;}
 function handlePrivateEnter(e){if(e.key==='Enter')sendPrivateMessage();}
 async function sendPrivateMessage(){const input=document.getElementById('privateChatInput'),text=input.value.trim();if(!text||!currentChatFriend)return;const myNick=JSON.parse(sessionStorage.getItem('cobraVisualUser')).nick;const target=currentChatFriend;try{await postChat({type:'dm_send',to:target,message:text})}catch(e){showToast(e.message,false);return}if(target!==currentChatFriend)return;input.value='';renderPrivateMessages();}
 function openUserProfile(n,rd,st){if(!document.getElementById('chatModal').classList.contains('hidden'))closeChat();if(!document.getElementById('friendsModal').classList.contains('hidden'))closeFriends();document.getElementById('viewProfileNick').textContent=n;document.getElementById('viewProfileRegDate').textContent=rd||'-';document.getElementById('viewProfileStatus').textContent=st;const isFriend=getFriends().some(f=>f.nick===n);document.getElementById('viewProfileFriend').textContent=isFriend?'Да':'Нет';document.getElementById('viewProfileFriend').className=isFriend?'stat-value green':'stat-value muted';document.getElementById('chatProfileModal').classList.remove('hidden');}
@@ -1660,5 +1660,107 @@ document.querySelector('[data-action="saveMcNick-37"]').addEventListener('submit
  el('Open').onclick=()=>{reset();panel.showModal();el('Password').focus()}
  launcherAccess().then(a=>{if(a.consoleAccess)el('Open').hidden=false}).catch(()=>{})
 })()
-</script></body>
+</script><style>
+#avatarEdit{position:relative;display:grid;place-items:center;justify-self:center;align-self:center;width:92px;height:92px;background:none;border:0;border-radius:50%;padding:0;margin:0 auto 12px;cursor:pointer;isolation:isolate;box-shadow:0 0 0 1px #8dfac54a,0 6px 24px #0004;transition:box-shadow .22s}
+#avatarEdit #profileAvatar{width:100%;height:100%;margin:0;border:2px solid var(--primary);object-fit:cover}
+#avatarEdit span{position:absolute;inset:2px;border-radius:50%;display:grid;place-items:center;background:rgba(3,13,11,.66);backdrop-filter:blur(2px);opacity:0;transition:opacity .22s;color:white}
+#avatarEdit svg{width:27px;height:27px;transform:translateY(5px) scale(.8);transition:transform .23s}
+#avatarEdit:is(:hover,:focus-visible,:disabled) span{opacity:1}
+#avatarEdit:is(:hover,:focus-visible) svg{transform:none}
+#avatarEdit:is(:hover,:focus-visible){box-shadow:0 0 0 4px #76ffb626,0 0 28px #40fa9830}
+#avatarEdit:disabled{cursor:progress}
+#avatarEdit:disabled svg{display:none}
+#avatarEdit:disabled span:after{content:"";width:20px;height:20px;border-radius:50%;border:2px solid #fff4;border-top-color:white;animation:cvPhotoSpin .75s linear infinite}
+@keyframes cvPhotoSpin{to{transform:rotate(360deg)}}
+@media(hover:none){#avatarEdit:not(:disabled) span{inset:auto 0 0 auto;width:32px;height:32px;opacity:1;background:#10241e;border:1px solid var(--primary)}#avatarEdit span svg{transform:none;width:17px;height:17px}}
+@media(prefers-reduced-motion:reduce){#avatarEdit,#avatarEdit span,#avatarEdit svg{transition:none}}
+</style>
+<input id="avatarPicker" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+<script>
+;(()=>{
+ const edit=document.getElementById('avatarEdit'),picker=document.getElementById('avatarPicker')
+ const photos=new Map(),fallback='avatar.png'
+ let busy=false,again=false,timer
+ function images(){
+  const nodes=[...document.querySelectorAll('img[data-owner],#profileAvatar,#headerAvatar,#viewProfileAvatar')]
+  return nodes.map(img=>{
+   const name=img.dataset.owner??document.getElementById(img.id.replace('Avatar','Nick')).textContent
+   return [img,name.trim().toLowerCase()]
+  })
+ }
+ function paint(){
+  const needed=new Set()
+  for(const [img,key] of images()){
+   const cached=photos.get(key),src=cached?.src||fallback
+   if(img.getAttribute('src')!==src)img.src=src
+   if(/^[a-z0-9_]{3,16}$/.test(key)&&img.getClientRects().length&&(!cached||Date.now()-cached.time>14500))needed.add(key)
+  }
+  return [...needed]
+ }
+ async function refresh(){
+  if(document.hidden)return
+  const names=paint()
+  if(busy){again=true;return}
+  busy=true
+  try{
+   for(let i=0;i<names.length;i+=24){
+    const batch=names.slice(i,i+24),prior=batch.map(k=>photos.get(k))
+    const known=Object.fromEntries(batch.map((k,j)=>[k,prior[j]?.rev||'']))
+    const data=await callCV('cv_avatar_api',{ticket:null,info:{known}})
+    batch.forEach((k,j)=>{
+     if(photos.get(k)!==prior[j])return
+     const item=data.avatars[k]
+     if(!item)return
+     const src=item.photo?'data:image/jpeg;base64,'+item.photo:item.revision?prior[j]?.src:fallback
+     photos.set(k,{src,rev:item.revision,time:Date.now()})
+    })
+    paint()
+   }
+  }catch{}finally{busy=false;if(again){again=false;schedule()}}
+ }
+ function schedule(){clearTimeout(timer);timer=setTimeout(refresh,60)}
+ async function thumbnail(file){
+  if(!['image/jpeg','image/webp','image/png'].includes(file.type))throw Error('Выберите JPG, PNG или WebP')
+  if(file.size>10*1024*1024)throw Error('Выберите файл до 10 МБ')
+  const bitmap=await createImageBitmap(file).catch(()=>{throw Error('Не удалось открыть изображение')})
+  try{
+   const side=Math.min(bitmap.width,bitmap.height)
+   const canvas=document.createElement('canvas')
+   canvas.width=canvas.height=256
+   const ctx=canvas.getContext('2d')
+   ctx.fillStyle='#10231e';ctx.fillRect(0,0,256,256)
+   ctx.imageSmoothingQuality='high'
+   ctx.drawImage(bitmap,(bitmap.width-side)/2,(bitmap.height-side)/2,side,side,0,0,256,256)
+   for(const q of [.9,.78,.62,.45]){
+    const jpg=canvas.toDataURL('image/jpeg',q).split(',')[1]
+    if(jpg&&jpg.length<=65536)return jpg
+   }
+   throw Error('Выберите другое изображение')
+  }finally{bitmap.close()}
+ }
+ edit.onclick=()=>picker.click()
+ picker.onchange=async()=>{
+  const file=picker.files[0];picker.value=''
+  if(!file||edit.disabled)return
+  const ticket=ticketStore.getItem(ticketKey)
+  if(!ticket)return showToast('Сначала войдите в аккаунт',false)
+  edit.disabled=true
+  try{
+   const photo=await thumbnail(file)
+   if(ticket!==ticketStore.getItem(ticketKey))throw Error('Сессия изменилась')
+   const saved=await callCV('cv_avatar_api',{ticket,info:{photo}})
+   photos.set(saved.nick,{src:'data:image/jpeg;base64,'+photo,rev:saved.revision,time:Date.now()})
+   paint();showToast('Аватарка обновлена',true)
+  }catch(e){showToast(e.message,false)}finally{edit.disabled=false}
+ }
+ const observer=new MutationObserver(schedule)
+ for(const id of ['profileNick','headerNick','viewProfileNick','chatMessages','privateChatMessages','friendsList'])observer.observe(document.getElementById(id),{childList:true,subtree:true})
+ for(const id of ['profile','chatModal','friendsModal','chatProfileModal','headerProfile'])observer.observe(document.getElementById(id),{attributes:true,attributeFilter:['class','style','hidden']})
+ window.addEventListener('hashchange',schedule)
+ document.addEventListener('visibilitychange',schedule)
+ setInterval(refresh,15000);schedule()
+})()
+</script>
+
+</body>
 </html>
