@@ -604,6 +604,7 @@ header nav .nav-link{padding-inline:8px;white-space:nowrap}
 <button id="mkPlayers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12v9h16v-9M3 9l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0ZM9 21v-6h6v6"/></svg><strong>Пользовательский ↗</strong><span>Конфиги и ресурспаки игроков</span></button>
 </div>
 <div id="mkPanel" hidden>
+ <div class="mkLine"><input id="soSearch" type="search" placeholder="Поиск по названию или продавцу" maxlength="64" aria-label="Поиск товаров"><button id="soLikes" aria-pressed="false">♡ Избранное</button></div>
 <div class="mkLine"><button data-cat="all">Все</button><button data-cat="cfg">Конфиги</button><button data-cat="pack">Ресурспаки</button>
 <button id="mkAdd">＋ Добавить товар</button><button id="mkMine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 5H4v15h15v-9M10 14l1-4 8-8 3 3-8 8z"/></svg> Мои товары</button></div>
 <div class="mkLine"><select id="mkSort" aria-label="Сортировка"><option value="top">Топ товаров</option><option value="new">Новые</option><option value="cheap">Сначала дешевле</option></select>
@@ -1643,7 +1644,7 @@ document.querySelector('[data-action="saveMcNick-37"]').addEventListener('submit
 <button>Открыть консоль</button>
 </form>
 <p role="status" id="staffFeedback"></p>
-<div id="staffBody" hidden>
+<div id="staffBody" hidden><section><button id="soReports">Жалобы на товары</button><div id="soFlags"></div></section>
 <input id="staffSearch" placeholder="Начни вводить ник игрока" autocomplete="off" maxlength="16" aria-label="Поиск по нику">
 <select size="4" id="staffUsers" aria-label="Подсказки игроков"></select>
 <input id="staffReason" maxlength="120" placeholder="Причина для журнала" aria-label="Причина">
@@ -2037,7 +2038,7 @@ img[data-owner]:is(:hover,:focus-visible){box-shadow:0 0 0 2px #81e9bc;transform
  const $=s=>document.getElementById(s),store=$('store'),panel=$('mkPanel'),grid=$('mkGrid'),edit=$('mkEdit'),hint=$('mkHint'),err=$('mkError'),price=$('mkPrice')
  const valid=u=>/^https:\/\/funpay\.com\/lots\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\/?(?:\?[A-Za-z0-9_=&-]+)?$/.test(u)&&u.length<=300
  const pen=$('mkMine').querySelector('svg').outerHTML,kind=k=>k==='cfg'?'Конфиг':'Ресурспак'
- let notice="",cat='all',mine=false,offset=0,seq=0,cache=new Map(),signature='',timer,step=0,photo='',target=null,saving=false,encoding=false,version=0,loading=false
+ let favorites=false,notice="",cat='all',mine=false,offset=0,seq=0,cache=new Map(),signature='',timer,step=0,photo='',target=null,saving=false,encoding=false,version=0,loading=false
  const rpc=info=>callCV('cv_market',{ticket:ticketStore.getItem(ticketKey),info})
  const visible=()=>store.open&&!panel.hidden&&!document.hidden
  function mode(v){
@@ -2050,12 +2051,12 @@ img[data-owner]:is(:hover,:focus-visible){box-shadow:0 0 0 2px #81e9bc;transform
  }
  function login(){if(ticketStore.getItem(ticketKey))return true;store.close();requireProfile();return false}
  function reset(){
-  $('mkMin').value='0';$('mkMax').value='5000';$('mkSort').value='top';cat='all';refresh()
+  favorites=false;$('soSearch').value='';$('mkMin').value='0';$('mkMax').value='5000';$('mkSort').value='top';cat='all';refresh()
  }
  function refresh(){
   offset=0;seq++;loading=false;signature='';grid.replaceChildren()
-  grid.classList.toggle('mine',mine);$('mkMine').setAttribute('aria-pressed',mine)
-  $('mkSort').hidden=mine
+  $('soLikes').setAttribute('aria-pressed',favorites);grid.classList.toggle('mine',mine);$('mkMine').setAttribute('aria-pressed',mine)
+  $('mkSort').hidden=mine||favorites
   panel.querySelectorAll('[data-cat]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===cat))
   $('mkPrev').hidden=$('mkMore').hidden=true
   clearTimeout(timer);timer=setTimeout(load,160)
@@ -2068,14 +2069,14 @@ img[data-owner]:is(:hover,:focus-visible){box-shadow:0 0 0 2px #81e9bc;transform
   if(!signature)hint.textContent=notice||'Загружаем товары…'
   try{
    const known=Object.fromEntries([...cache].map(([id,x])=>[id,x.rev]))
-   const data=await rpc({op:'list',min,max,offset,category:cat,mode:mine?'mine':$('mkSort').value,known})
+   const data=await rpc({op:'list',min,max,offset,category:cat,mode:mine?'mine':favorites?'favorites':$('mkSort').value,search:$('soSearch').value.trim(),known})
    if(n!==seq||!visible())return
    const list=data.items.slice(0,12)
    for(const x of list)x.photo=x.photo||cache.get(x.id)?.photo
    cache=new Map(list.map(x=>[x.id,x]))
-   const key=JSON.stringify(list.map(x=>[x.rev,x.badge,x.mine]))
+   const key=JSON.stringify(list.map(x=>[x.rev,x.badge,x.mine,x.rating,x.votes,x.views,x.liked]))
    $('mkPrev').hidden=!offset;$('mkMore').hidden=data.items.length<=12
-   hint.textContent=!list.length?(mine?'У вас нет товаров по этим фильтрам.':'Здесь пока нет товаров по этим фильтрам.'):mine?'Мои товары · Нажмите на карточку для редактирования':$('mkSort').value==='top'?'Топ · Сначала товары Media и администраторов':'Покупка на FunPay'
+   hint.textContent=!list.length?(mine?'У вас нет товаров по этим фильтрам.':'Здесь пока нет товаров по этим фильтрам.'):favorites?'Избранное':mine?'Мои товары · Нажмите на карточку для редактирования':$('mkSort').value==='top'?'Топ · Сначала товары Media и администраторов':'Покупка на FunPay'
    if(notice){hint.textContent=notice;notice=''}
    if(signature===key)return
    signature=key;grid.replaceChildren()
@@ -2095,6 +2096,7 @@ img[data-owner]:is(:hover,:focus-visible){box-shadow:0 0 0 2px #81e9bc;transform
      del.onclick=()=>askDelete(x)
      find('.mkBody').append(del)
     }
+    window.soCard(a,x,()=>{if(favorites)refresh();else{seq++;loading=false;load()}},login,mine)
     grid.append(a)
    }
   }catch(e){if(n===seq)hint.textContent='Не удалось обновить магазин. Повторяем подключение…'}
@@ -2126,6 +2128,8 @@ img[data-owner]:is(:hover,:focus-visible){box-shadow:0 0 0 2px #81e9bc;transform
  $('mkBack').onclick=()=>mode('choice')
  $('cfgTab').onclick=()=>{mine=false;mode('players');cat='cfg';refresh()}
  $('mkMine').onclick=()=>{if(login()){mine=!mine;reset()}}
+ $('soSearch').oninput=refresh
+ $('soLikes').onclick=()=>{if(login()){mine=false;favorites=!favorites;refresh()}}
  $('mkAdd').onclick=()=>start(null)
  panel.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{cat=b.dataset.cat;refresh()})
  for(const id of ['mkSort','mkMin','mkMax'])$(id).oninput=refresh
@@ -2191,6 +2195,237 @@ img[data-owner]:is(:hover,:focus-visible){box-shadow:0 0 0 2px #81e9bc;transform
   }catch(ex){err.textContent=ex.message}
   finally{saving=false;$('mkNext').disabled=false}
  }
+})()
+</script>
+<style>
+#mkPanel #soSearch{width:min(310px,100%);flex:1 1 190px}
+#store #soLikes[aria-pressed=true],#store .soHeart[aria-pressed=true]{color:#ff92ab;background:#401f30}
+#store .soHeart{position:absolute;right:10px;top:10px;z-index:2;backdrop-filter:blur(8px);background:#071019aa;border-radius:50%;padding:0;width:38px;height:38px;font-size:23px}
+#store .soStats{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:13px;border:0;border-top:1px solid #ffffff13;background:none;border-radius:0;padding:13px 0;color:#a6bbc5}
+.soStats span{color:#ffd27f}.soStats b{margin-left:auto;color:#8ce5c0}
+.soCheck{display:inline-grid;place-items:center;vertical-align:middle;background:#5ab7ff;color:#001a33;font-size:12px;width:16px;height:16px;border-radius:50%;font-weight:900;margin-left:5px}
+#mkGrid .mkCard{cursor:pointer}
+.soBox{margin:auto;position:fixed;inset:0;width:min(535px,95vw);max-height:91dvh;overflow:auto;overscroll-behavior:contain;border:1px solid #ffffff20;background:linear-gradient(145deg,#172e2b,#101620 55%);color:#eaf8f6;padding:22px;border-radius:24px;animation:cvRise .23s ease}
+.soBox::backdrop{background:#010710c9;backdrop-filter:blur(9px)}
+.soBox button,.soCover button,#soFlags button{border:1px solid #ffffff1a;cursor:pointer;background:#ffffff0b;color:inherit;border-radius:11px;padding:9px 13px;font:inherit;font-size:14px}
+.soBox button:hover,.soCover button:hover,.soBox button[aria-pressed=true]{border-color:#85f3bd}
+.soBox .soGo{background:#9df2c6;color:#082117;font-weight:700}
+.soBox :disabled{opacity:.55}
+.soBox textarea,.soBox input{background:#030e177a;width:100%;border:1px solid #ffffff22;border-radius:12px;padding:11px;color:inherit;font:inherit;font-size:14px;resize:vertical;box-sizing:border-box}
+.soBox h2{font-size:21px;overflow-wrap:anywhere;flex:1}
+.soBox p,.soBio,#soFlags p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.55;color:#c2d2d7;margin:12px 0}
+.soBox small{color:#a8c0c6}
+.soBox [hidden]{display:none}
+.soBar{display:flex;flex-wrap:wrap;gap:9px;justify-content:space-between;align-items:center;margin:10px 0}
+#soStars button{font-size:27px;color:#51626d;padding:2px 4px;background:none;border:none}
+#soStars button.on,.soGold{color:#ffd27f}
+#soRows>div,#soFlags>div{padding:12px 0;border-top:1px solid #ffffff1a}
+#soRows>div>p{margin:5px 0}
+#soRows{max-height:320px;overflow:auto}
+#soImage{width:100%;max-height:210px;border-radius:14px;object-fit:cover}
+.soCover{height:clamp(115px,17vh,164px);isolation:isolate;position:relative;display:grid;place-items:center;overflow:hidden;background:#102121;--tint:#22df96}
+.soCover[data-bg=violet]{--tint:#a16aff;background:#171533}
+.soCover[data-bg=ember]{--tint:#ff8057;background:#271821}
+.soCover:before,.soCover:after{content:'';position:absolute;inset:-60%;z-index:-2;background:radial-gradient(ellipse at 30% 42%,var(--tint),transparent 25%),radial-gradient(ellipse at 67% 67%,var(--tint),transparent 22%),repeating-radial-gradient(ellipse at 58% 90%,transparent 0 15px,#ffffff20 16px,transparent 17px);animation:soWave 13s ease-in-out infinite alternate}
+.soCover:after{inset:0;background:linear-gradient(180deg,#04091155,#06101760,#09141bf2);z-index:-1;animation:none}
+.soCover[data-bg=custom]:before{display:none}
+.soCover img{width:68px;height:68px;object-fit:contain;filter:drop-shadow(0 5px 18px #0009);animation:soFloat 4s ease-in-out infinite alternate}
+.soCover button{position:absolute;bottom:12px;right:14px;background:#071219b8;color:white;backdrop-filter:blur(8px)}
+.soBio{margin:0;text-align:center;max-width:100%;font-size:13px}
+#soStyle .soCover{border-radius:16px;margin:12px 0}
+@keyframes soWave{from{transform:translate(-5%,3%) rotate(-9deg)}to{transform:translate(6%,-4%) rotate(9deg)}}
+@keyframes soFloat{to{transform:translateY(-5px) scale(1.05)}}
+@media(prefers-reduced-motion:reduce){.soCover:before,.soCover img,.soBox{animation:none}}
+</style>
+<dialog class="soBox" id="soDetails" aria-labelledby="soTitle">
+<div class="soBar"><h2 id="soTitle" translate="no"></h2><button aria-label="Закрыть" data-close>✕</button></div>
+<img id="soImage" alt=""><p translate="no" id="soDesc"></p>
+<div class="soBar"><button id="soAuthor"></button><a class="mkBuy" id="soLink" target="_blank" rel="noopener noreferrer"></a></div>
+<div id="soTools" class="soBar"><button id="soClaim">Я купил на FunPay</button><button id="soFlag">Пожаловаться</button></div>
+<div id="soWrite"><div id="soStars" aria-label="Оценка"></div><textarea id="soText" maxlength="400" rows="2" placeholder="Напишите отзыв"></textarea><div class="soBar"><small>Одна оценка на аккаунт</small><button class="soGo" id="soRate">Сохранить отзыв</button></div></div>
+<p role="status" id="soStatus"></p><h3>Отзывы</h3><div id="soRows" translate="no"></div></dialog>
+<dialog class="soBox" id="soStyle" aria-label="Оформление профиля">
+<div class="soBar"><h2>Оформление профиля</h2><button data-close aria-label="Закрыть">✕</button></div>
+<div class="soCover" id="soPreview"><img src="logo.png" alt="CobraVisual"></div>
+<div class="soBar"><button data-preset="aurora">Сияние</button><button data-preset="violet">Космос</button><button data-preset="ember">Закат</button></div>
+<label><small>Свой баннер · JPG, PNG или WebP до 10 МБ</small><input type="file" id="soFile" accept="image/png,image/webp,image/jpeg"></label>
+<p><label>О себе<textarea id="soAbout" rows="3" maxlength="220" placeholder="Расскажи о себе"></textarea></label></p>
+<div class="soBar"><small id="soStyleMsg" role="status">Баннер и описание видны всем</small><button id="soSave" class="soGo">Сохранить</button></div></dialog>
+<script>
+;(()=>{
+const $=id=>document.getElementById(id),token=()=>ticketStore.getItem(ticketKey)
+const api=(op,data={})=>callCV('cv_social',{ticket:op==='profile'?null:token(),info:{op,...data}})
+const node=(tag,text,cls='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n}
+const btn=(text,go)=>{const b=node('button',text);b.type='button';b.onclick=go;return b}
+function check(el,role){
+ if(!['admin','media'].includes(role)||el.querySelector('.soCheck'))return
+ const b=node('span','✓','soCheck');b.title=role==='admin'?'Администратор':'Media';el.append(b)
+}
+const staff=()=>$('staff').open&&!$('staffBody').hidden
+document.querySelectorAll('.soBox [data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close())
+const dialog=$('soDetails'),status=$('soStatus'),rows=$('soRows')
+let current,stars=0,serial=0
+function score(v){stars=v;[...$('soStars').children].forEach((b,i)=>{b.classList.toggle('on',i<v);b.setAttribute('aria-pressed',i+1===v)})}
+for(let i=1;i<=5;i++){const b=btn('★',()=>score(i));b.setAttribute('aria-label',i+' из 5');$('soStars').append(b)}
+async function action(op,data={},question){
+ const p=current
+ if(question&&!confirm(question))return
+ try{
+  await api(op,{id:p.id,rev:p.rev,...data})
+  if(current!==p)return
+  if(op==='moderate'){dialog.close();$('soReports').click();return}
+  if(op==='claim')$('soClaim').disabled=true
+  if(op==='rate'||op==='eraseReview')await detail(p)
+  status.textContent=({rate:'Отзыв сохранён',flag:'Жалоба отправлена',claim:'Продавец получил сообщение',eraseReview:'Отзыв удалён'})[op]
+ }catch(e){if(current===p)status.textContent=e.message}
+}
+$('soRate').onclick=()=>stars?action('rate',{stars,body:$('soText').value.trim()}):status.textContent='Выберите оценку от 1 до 5'
+$('soClaim').onclick=()=>action('claim',{},'Сообщить продавцу о покупке? Оплату он проверит в заказах FunPay.')
+$('soFlag').onclick=()=>{const body=prompt('Что не так с товаром? От 3 до 250 символов.');if(body!==null)action('flag',{body:body.trim()})}
+async function detail(x){
+ const n=++serial;current=x
+ $('soTitle').textContent=x.title;$('soDesc').textContent=x.details
+ $('soImage').src='data:image/jpeg;base64,'+x.photo
+ $('soAuthor').textContent=x.nick;check($('soAuthor'),x.badge);$('soAuthor').onclick=()=>openUserProfile(x.nick)
+ $('soLink').href=x.link;$('soLink').textContent=x.price+' ₽ · FunPay ↗'
+ $('soWrite').hidden=$('soTools').hidden=x.mine||!token()
+ $('soClaim').disabled=true;score(0);$('soText').value='';rows.replaceChildren();status.textContent='Загрузка…'
+ if(!dialog.open){dialog.showModal();dialog.scrollTop=0}
+ try{
+  const data=await api('detail',{id:x.id})
+  if(n!==serial)return
+  $('soClaim').disabled=!!data.claimed
+  status.textContent=!token()?'Войдите, чтобы оставить отзыв':data.rows.length?'':'Пока нет отзывов'
+  for(const r of data.rows){
+   const box=node('div',''),bar=node('div','','soBar')
+   bar.append(btn(r.nick,()=>openUserProfile(r.nick)),node('span','★'.repeat(r.stars),'soGold'))
+   if(staff())bar.append(btn('Удалить',()=>action('eraseReview',{author:r.nick},'Удалить отзыв '+r.nick+'?')))
+   box.append(bar,node('p',r.review));rows.append(box)
+   if(r.mine){score(r.stars);$('soText').value=r.review}
+  }
+ }catch(e){if(n===serial)status.textContent=e.message}
+}
+window.soCard=(a,x,refresh,login,mine)=>{
+ const cover=a.querySelector('.mkCover'),heart=btn(x.liked?'♥':'♡',async()=>{
+  if(!login())return
+  heart.disabled=true
+  try{await api('like',{id:x.id,value:!x.liked});refresh()}catch(e){$('mkHint').textContent=e.message}finally{heart.disabled=false}
+ })
+ heart.className='soHeart';heart.setAttribute('aria-pressed',x.liked);heart.setAttribute('aria-label',x.liked?'Убрать из избранного':'В избранное')
+ cover.append(heart);check(a.querySelector('.mkMeta b'),x.badge)
+ const stats=btn('',()=>detail(x));stats.className='soStats'
+ stats.append(node('span',x.votes?'★ '+Number(x.rating).toFixed(1)+' ('+x.votes+')':'☆ Нет оценок'),node('small','◉ '+x.views),node('b','Отзывы ↗'))
+ stats.title='Просмотры уникальных игроков';a.querySelector('.mkBottom').before(stats)
+ if(!mine)a.addEventListener('click',e=>{if(!e.target.closest('button,a'))detail(x)})
+}
+const flags=$('soFlags')
+$('soReports').onclick=async()=>{
+ flags.textContent='Загрузка…'
+ try{
+  const d=await api('flags');flags.textContent=d.rows.length?'':'Жалоб нет'
+  for(const r of d.rows){
+   const box=node('div',''),bar=node('div','','soBar'),a=node('a','FunPay ↗')
+   a.href=r.link;a.target='_blank';a.rel='noopener noreferrer'
+   box.append(node('strong',r.title+' · '+r.seller),node('p',r.details),node('p',r.author+' · '+r.flag))
+   const decide=async op=>{
+    if(op==='moderate'&&!confirm('Удалить товар «'+r.title+'» вместе с отзывами?'))return
+    try{await api(op,{id:r.id,rev:r.rev,author:r.author});$('soReports').click()}catch(e){box.append(node('p',e.message))}
+   }
+   bar.append(a,btn('Отзывы',async()=>{
+    try{
+     const reviews=await api('detail',{id:r.id})
+     const list=node('div','')
+     if(!reviews.rows.length)list.textContent='Нет отзывов'
+     for(const v of reviews.rows){
+      const line=node('p',v.nick+' · '+v.stars+' ★ '+v.review+' ')
+      line.append(btn('Удалить отзыв',async()=>{
+       if(!confirm('Удалить отзыв '+v.nick+'?'))return
+       try{await api('eraseReview',{id:r.id,rev:r.rev,author:v.nick});line.remove()}catch(e){line.textContent=e.message}
+      }))
+      list.append(line)
+     }
+     box.querySelector('.soModList')?.remove();list.className='soModList';box.append(list)
+    }catch(e){box.append(node('p',e.message))}
+   }),btn('Отклонить',()=>decide('dismiss')),btn('Удалить товар',()=>decide('moderate')))
+   box.append(bar);flags.append(box)
+  }
+ }catch(e){flags.textContent=e.message}
+}
+$('staff').addEventListener('close',()=>flags.replaceChildren())
+const styles=$('soStyle')
+let bg='aurora',fileSeq=0
+function paint(el,b){
+ const custom=typeof b==='string'&&/^\/9j\/[A-Za-z0-9+/]+=*$/.test(b)
+ el.dataset.bg=custom?'custom':b||'aurora'
+ el.style.backgroundImage=custom?'url(data:image/jpeg;base64,'+b+')':''
+ el.style.backgroundPosition='center';el.style.backgroundSize='cover'
+ el.querySelector('img').hidden=custom
+}
+function banner(parent,self){
+ const bar=node('div','','soCover'),logo=node('img',''),bio=node('p','','soBio')
+ logo.src='logo.png';logo.alt='CobraVisual';bar.append(logo);bio.translate=false
+ parent.querySelector('.cvProfileBar').after(bar)
+ parent.querySelector(self?'#profileNick':'#cvBadge').after(bio)
+ let generation=0,model={}
+ const edit=btn('Оформление',()=>{
+  bg=model.banner||'aurora';$('soAbout').value=model.bio||'';$('soFile').value='';$('soSave').disabled=false
+  $('soStyleMsg').textContent='Баннер и описание видны всем';preview();styles.showModal()
+ })
+ if(self)bar.append(edit)
+ async function read(nick,role){
+  const n=++generation;model={};paint(bar);bio.textContent='';edit.disabled=true
+  if(self)check($('userRole'),role);else check($('cvBadge'),role)
+  try{
+   const data=await api('profile',{nick})
+   if(n!==generation)return
+   model=data;paint(bar,data.banner);bio.textContent=data.bio||'';edit.disabled=false;edit.textContent='Оформление'
+  }catch{if(n===generation)edit.textContent='Нет связи'}
+ }
+ return read
+}
+const my=banner($('cvProfile'),true),other=banner($('cvGuest'),false)
+addEventListener('cv-profile-open',()=>{
+ if($('cvGuest').open){other($('cvGuest').querySelector('h3').textContent,$('cvBadge').dataset.role);return}
+ if($('cvProfile').open)my($('profileNick').textContent,cvState?.role)
+})
+function preview(){paint($('soPreview'),bg);styles.querySelectorAll('[data-preset]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.preset===bg))}
+styles.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{fileSeq++;bg=b.dataset.preset;$('soFile').value='';$('soSave').disabled=false;preview()})
+styles.onclose=()=>fileSeq++
+$('soFile').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return
+ const n=++fileSeq;$('soSave').disabled=true
+ try{
+  if(f.size>10485760||!['image/png','image/jpeg','image/webp'].includes(f.type))throw Error()
+  const b=await createImageBitmap(f),c=document.createElement('canvas');c.width=960;c.height=280
+  const k=Math.max(960/b.width,280/b.height),w=b.width*k,h=b.height*k
+  c.getContext('2d').drawImage(b,(960-w)/2,(280-h)/2,w,h);b.close()
+  if(n!==fileSeq)return
+  for(const q of [.9,.75,.55,.3]){
+   const v=c.toDataURL('image/jpeg',q).split(',')[1]
+   if(v.length<=155000){bg=v;preview();$('soSave').disabled=false;$('soStyleMsg').textContent='Баннер виден всем';return}
+  }
+  throw Error()
+ }catch{if(n===fileSeq)$('soStyleMsg').textContent='Выберите другое изображение'}
+}
+$('soSave').onclick=async()=>{
+ $('soSave').disabled=true
+ try{await api('style',{body:$('soAbout').value.trim(),banner:bg});styles.close();my($('profileNick').textContent,cvState?.role)}
+ catch(e){$('soStyleMsg').textContent=e.message}finally{$('soSave').disabled=false}
+}
+let polling=false
+async function news(){
+ if(document.hidden||polling||!token()||!cvState?.nick)return
+ polling=true
+ try{
+  const key='cvProducts:'+cvState.nick.toLowerCase(),ids=new Set(JSON.parse(localStorage.getItem(key)||'[]'))
+  const d=await api('news')
+  for(const x of d.rows.reverse())if(!ids.has(x.id)){
+   CobraChat.notify('Новый товар',x.nick+' · '+x.title,'info',x.stamp);ids.add(x.id)
+  }
+  localStorage.setItem(key,JSON.stringify([...ids].slice(-100)))
+ }catch{}finally{polling=false}
+}
+setInterval(news,15000);addEventListener('focus',news);setTimeout(news,2200)
 })()
 </script>
 </body>
