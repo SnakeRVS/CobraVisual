@@ -2004,6 +2004,16 @@ img[data-owner]:is(:hover,:focus-visible){box-shadow:0 0 0 2px #81e9bc;transform
  },true)
 })()
 </script>
+<style>
+#mkDelete{margin:auto;position:fixed;inset:0;width:min(410px,92vw);padding:26px;background:linear-gradient(145deg,#22222c,#101a21);border:1px solid #ffffff20;border-radius:22px;color:white;animation:cvRise .2s ease-out}
+#mkDelete::backdrop{background:#02060bc9;backdrop-filter:blur(8px)}
+#mkDelete p{margin:14px 0 22px;color:#cad3dc;overflow-wrap:anywhere;line-height:1.55}
+#mkDelete button,#store .mkRemove{padding:10px 14px;border:1px solid #ffffff20;border-radius:11px;font:inherit;color:white;background:#ffffff0b;cursor:pointer}
+#store .mkRemove{font-size:14px;margin-top:5px;color:#ff9b9b;background:#ff686810;border-color:#ff78782a}
+#store .mkRemove:hover,#mkDelete #mkYes{background:#ff8686;color:#28090a}
+#mkDelete button:disabled{opacity:.5}
+</style>
+<dialog id="mkDelete" aria-labelledby="mkQuestion"><h2 id="mkQuestion">Точно удалить товар?</h2><p id="mkWarning"></p><div class="mkBottom"><button id="mkNo" autofocus>Отмена</button><button id="mkYes">Удалить</button></div></dialog>
 <dialog id="mkEdit" aria-labelledby="mkHeading">
 <form id="mkForm" novalidate>
 <small id="mkStep"></small><h2 id="mkHeading"></h2><progress max="3" value="1"></progress>
@@ -2079,10 +2089,35 @@ img[data-owner]:is(:hover,:focus-visible){box-shadow:0 0 0 2px #81e9bc;transform
     const b=find('b');b.className=x.badge;b.textContent=x.badge==='admin'?'ADMIN':x.badge==='media'?'Media':''
     const author=find('.mkMeta button');author.textContent=x.nick;author.onclick=()=>openUserProfile(x.nick)
     if(x.mine)a.onclick=e=>{if(e.target.closest('.mkPen')||(mine&&!e.target.closest('button,a')))start(x)}
+    if(mine&&x.mine){
+     const del=document.createElement('button')
+     del.className='mkRemove';del.textContent='Удалить товар'
+     del.onclick=()=>askDelete(x)
+     find('.mkBody').append(del)
+    }
     grid.append(a)
    }
   }catch(e){if(n===seq)hint.textContent='Не удалось обновить магазин. Повторяем подключение…'}
   finally{if(n===seq)loading=false}
+ }
+ const confirmBox=$('mkDelete')
+ let removing=false
+ $('mkNo').onclick=()=>confirmBox.close()
+ confirmBox.oncancel=e=>{if(removing)e.preventDefault()}
+ function askDelete(x){
+  const warning=$('mkWarning')
+  warning.textContent='«'+x.title+'» исчезнет из магазина у всех. Объявление на FunPay останется.'
+  confirmBox.showModal()
+  $('mkYes').onclick=async()=>{
+   if(removing)return
+   removing=$('mkYes').disabled=$('mkNo').disabled=true
+   try{
+    const reply=await rpc({op:'remove',id:x.id,rev:x.rev})
+    if(reply.removed!==x.id)throw Error('Не удалось подтвердить удаление')
+    confirmBox.close();notice='Товар удалён';refresh();hint.textContent=notice
+   }catch(e){warning.textContent=e.message}
+   finally{removing=$('mkYes').disabled=$('mkNo').disabled=false}
+  }
  }
  const old=$('shopOpen').onclick
  $('shopOpen').onclick=()=>{old();mode('choice')}
