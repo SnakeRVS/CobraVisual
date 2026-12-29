@@ -542,6 +542,10 @@ header nav .nav-link{padding-inline:8px;white-space:nowrap}
 <dialog id="store" aria-labelledby="shopTitle">
 <div class="store-line"><h2 id="shopTitle">Магазин</h2><button class="close-shop" type="button" aria-label="Закрыть магазин">×</button></div>
 <style>
+#store:has(#mkPanel:not([hidden])){height:92dvh;max-height:92dvh;box-sizing:border-box;overflow-y:auto;scrollbar-gutter:stable}
+#mkGrid .mkCard{min-height:clamp(390px,52dvh,490px)}
+#mkGrid .mkBody{padding:21px 17px;gap:14px}
+#mkGrid .mkBody p{max-height:180px}
 #store:has(#mkChoice:not([hidden])){max-width:740px}
 #mkChoice,#mkGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 #store #mkChoice button{display:grid;gap:12px;text-align:left;padding:26px;border-radius:20px;background:radial-gradient(circle at 95% 0%,#69ffb227,transparent 58%),#112122;transition:.22s}
