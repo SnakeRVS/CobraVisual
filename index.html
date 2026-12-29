@@ -541,7 +541,73 @@ header nav .nav-link{padding-inline:8px;white-space:nowrap}
 
 <dialog id="store" aria-labelledby="shopTitle">
 <div class="store-line"><h2 id="shopTitle">Магазин</h2><button class="close-shop" type="button" aria-label="Закрыть магазин">×</button></div>
-<div id="catalog">
+<style>
+#store:has(#mkChoice:not([hidden])){max-width:740px}
+#mkChoice,#mkGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#store #mkChoice button{display:grid;gap:12px;text-align:left;padding:26px;border-radius:20px;background:radial-gradient(circle at 95% 0%,#69ffb227,transparent 58%),#112122;transition:.22s}
+#store #mkChoice button+button{background:radial-gradient(circle at 95% 0%,#89aaff30,transparent 58%),#141e2c}
+#store #mkChoice button:hover{transform:translateY(-3px);border-color:#8aeaba77}
+#mkChoice strong{font-size:23px}
+#mkChoice svg{color:#92efbd;width:36px;height:36px;margin-bottom:18px}
+#mkChoice button+button svg{color:#a7c7ff}
+#mkChoice span,#mkPanel small,#mkEdit small,#mkHint{color:#adbfbe;font-size:13px}
+#store #mkBack{padding:0 0 16px;border:0;background:none;color:#a6c5ba}
+#mkPanel,#mkEdit{animation:cvRise .24s ease-out}
+.mkLine{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:14px}
+.mkLine svg,.mkPen svg{width:18px;height:18px;vertical-align:middle}
+#store .mkLine button,#store .mkLine select{font-size:14px;padding:10px 12px}
+#store #mkAdd,#mkEdit #mkNext,.mkBuy{background:#9df2c6;color:#082117;font-weight:700;border-radius:12px}
+#mkAdd{margin-left:auto}
+#mkPanel input,#mkEdit :is(input,textarea,select){background:#091419;color:white;border:1px solid #ffffff25;border-radius:12px;padding:11px;font:inherit;width:100%;min-width:0;outline-color:#99edc4;box-sizing:border-box}
+#mkPanel input{width:88px;font-size:14px}
+#mkHint{display:block;margin:14px 0}
+#mkGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mkCard{display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid #ffffff18;background:#111e23;border-radius:19px;position:relative;overflow-wrap:anywhere;transition:border-color .2s}
+.mkCard:hover{border-color:#9efad44a}
+.mkCover{position:relative;aspect-ratio:16/9;overflow:hidden;background:#102123}
+.mkCover img,#mkPreview{width:100%;height:100%;object-fit:cover;display:block}
+#store button.mkPen{position:absolute;inset:0;width:100%;height:100%;opacity:0;background:#030a10aa;border:0;border-radius:0;backdrop-filter:blur(3px);transition:opacity .22s}
+.mkCard:hover .mkPen,.mkPen:focus-visible,#mkGrid.mine .mkPen{opacity:1!important}
+#mkGrid.mine .mkPen{background:linear-gradient(transparent 45%,#020a11be);backdrop-filter:none;text-align:right;display:flex;align-items:flex-end;justify-content:end;gap:6px;cursor:pointer}
+.mkBody{padding:16px;display:flex;flex:1;flex-direction:column;gap:10px}
+.mkBody h3{margin:0;font-size:19px;line-height:1.25}
+.mkBody p{font-size:14px;line-height:1.5;color:#bacbce;white-space:pre-wrap;max-height:120px;overflow:auto;margin:0 0 6px}
+.mkBody footer,.mkBottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;flex-wrap:wrap}
+.mkBuy{font-size:14px;padding:9px 13px;text-decoration:none}
+.mkMeta{font-size:12px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;color:#a9edcc}
+.mkMeta b{color:#ff993d}.mkMeta b.admin{color:#ff7979}
+#store .mkMeta button{padding:0;background:none;border:0;color:#d9e7ec}
+#mkEdit{position:fixed;inset:0;margin:auto;padding:24px;width:min(510px,94vw);max-height:92dvh;overflow:auto;color:white;background:linear-gradient(135deg,#162d2b,#0d151e 60%);border:1px solid #ffffff20;border-radius:24px}
+#mkEdit::backdrop{background:#03090ccd;backdrop-filter:blur(10px)}
+#mkEdit button{border:1px solid #ffffff1f;border-radius:12px;padding:10px 16px;color:white;background:#ffffff09;cursor:pointer;font:inherit}
+#mkEdit button:disabled{opacity:.55}
+#mkEdit label{display:grid;gap:7px;margin:12px 0;font-size:14px}
+#mkEdit textarea{resize:vertical}
+#mkEdit [hidden]{display:none}
+#mkEdit progress{display:block;width:100%;height:5px;accent-color:#96ebbf;margin:14px 0 20px}
+#mkPreview{height:auto;max-height:210px;border-radius:14px}
+#mkError{color:#ff9999;font-size:14px;margin:12px 0}
+#mkEdit h2{margin:5px 0;font-size:22px}
+#mkReview{overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.55;margin-top:12px}
+#mkReview a{color:#94edbf}
+@media(max-width:850px){#mkGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){#mkChoice,#mkGrid{grid-template-columns:1fr}#mkAdd{margin-left:0}#store #mkChoice button{padding:16px}#mkChoice svg{margin:0}}
+@media(hover:none){#store button.mkPen{opacity:1;inset:auto 8px 8px auto;width:auto;height:auto;border-radius:12px}}
+</style>
+<button id="mkBack" hidden>← Выбор магазина</button>
+<div id="mkChoice">
+<button id="mkPlans"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8l5-4h8l5 4-9 12zM3 8h18M8 4l4 16 4-16"/></svg><strong>Тарифы ↗</strong><span>Подписки и активация ключа</span></button>
+<button id="mkPlayers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12v9h16v-9M3 9l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0ZM9 21v-6h6v6"/></svg><strong>Пользовательский ↗</strong><span>Конфиги и ресурспаки игроков</span></button>
+</div>
+<div id="mkPanel" hidden>
+<div class="mkLine"><button data-cat="all">Все</button><button data-cat="cfg">Конфиги</button><button data-cat="pack">Ресурспаки</button>
+<button id="mkAdd">＋ Добавить товар</button><button id="mkMine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 5H4v15h15v-9M10 14l1-4 8-8 3 3-8 8z"/></svg> Мои товары</button></div>
+<div class="mkLine"><select id="mkSort" aria-label="Сортировка"><option value="top">Топ товаров</option><option value="new">Новые</option><option value="cheap">Сначала дешевле</option></select>
+<small>Цена, ₽</small><input type="number" id="mkMin" min="0" max="5000" value="0" aria-label="Цена от"> — <input type="number" id="mkMax" min="0" max="5000" value="5000" aria-label="Цена до"></div>
+<span id="mkHint" role="status"></span><div id="mkGrid"></div>
+<div class="mkLine" style="margin-top:16px"><button id="mkPrev">← Назад</button><button id="mkMore">Далее →</button></div>
+</div>
+<div id="catalog" hidden>
 <div class="store-line"><div class="store-tabs"><button aria-pressed="true" id="subTab">Подписки</button><button aria-pressed="false" id="cfgTab">Конфиги</button></div>
 <select id="shopCurrency" aria-label="Валюта"><option value="RUB">₽ · Рубли</option><option value="USD">$ · Доллары США</option><option value="CENT">¢ · Центы США</option><option value="BYN">Br · Белорусские рубли</option><option value="KZT">₸ · Тенге</option><option value="UAH">₴ · Гривны</option></select></div>
 <div id="plans"></div><p class="rate-note" id="rateNote"></p>
@@ -1932,6 +1998,160 @@ img[data-owner]:is(:hover,:focus-visible){box-shadow:0 0 0 2px #81e9bc;transform
   if(!a)return
   e.preventDefault();e.stopPropagation();openUserProfile(a.dataset.owner)
  },true)
+})()
+</script>
+<dialog id="mkEdit" aria-labelledby="mkHeading">
+<form id="mkForm" novalidate>
+<small id="mkStep"></small><h2 id="mkHeading"></h2><progress max="3" value="1"></progress>
+<img id="mkPreview" alt="Обложка товара" hidden>
+<div id="mkOne">
+<label>Название<input id="mkTitle" required maxlength="64" minlength="2" placeholder="Например, Crystal PvP"></label>
+<label>Раздел<select id="mkKind"><option value="cfg">Конфиги</option><option value="pack">Ресурспаки</option></select></label>
+<label>Обложка · JPG, PNG или WebP до 10 МБ<input type="file" id="mkFile" accept="image/png,image/jpeg,image/webp"></label>
+<label>Описание<textarea id="mkText" required maxlength="600" rows="3" placeholder="Что входит в товар и для какой версии игры"></textarea></label>
+</div>
+<div id="mkTwo" hidden>
+<label>Ссылка на товар FunPay<input type="url" required maxlength="300" id="mkUrl" placeholder="https://funpay.com/lots/offer?id=…"></label>
+<label>Цена в рублях<input id="mkPrice" required type="number" min="0" max="5000" step="1" placeholder="0–5000"></label>
+<small>Укажите цену из объявления. Покупатель перейдёт на FunPay.</small></div>
+<div id="mkReview" hidden></div>
+<div id="mkError" role="alert"></div>
+<div class="mkBottom"><button type="button" id="mkCancel">Отмена</button><button type="submit" id="mkNext">Далее →</button></div>
+</form></dialog>
+<script>
+;(()=>{
+ const $=s=>document.getElementById(s),store=$('store'),panel=$('mkPanel'),grid=$('mkGrid'),edit=$('mkEdit'),hint=$('mkHint'),err=$('mkError'),price=$('mkPrice')
+ const valid=u=>/^https:\/\/funpay\.com\/lots\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\/?(?:\?[A-Za-z0-9_=&-]+)?$/.test(u)&&u.length<=300
+ const pen=$('mkMine').querySelector('svg').outerHTML,kind=k=>k==='cfg'?'Конфиг':'Ресурспак'
+ let notice="",cat='all',mine=false,offset=0,seq=0,cache=new Map(),signature='',timer,step=0,photo='',target=null,saving=false,encoding=false,version=0,loading=false
+ const rpc=info=>callCV('cv_market',{ticket:ticketStore.getItem(ticketKey),info})
+ const visible=()=>store.open&&!panel.hidden&&!document.hidden
+ function mode(v){
+  seq++;loading=false
+  $('mkChoice').hidden=v!=='choice';$('mkBack').hidden=v==='choice'
+  panel.hidden=v!=='players';$('catalog').hidden=v!=='plans';$('payment').hidden=true
+  $('shopTitle').textContent=v==='players'?'Магазин игроков':v==='plans'?'Тарифы':'Магазин'
+  store.scrollTop=0
+  if(v==='players')reset()
+ }
+ function login(){if(ticketStore.getItem(ticketKey))return true;store.close();requireProfile();return false}
+ function reset(){
+  $('mkMin').value='0';$('mkMax').value='5000';$('mkSort').value='top';cat='all';refresh()
+ }
+ function refresh(){
+  offset=0;seq++;loading=false;signature='';grid.replaceChildren()
+  grid.classList.toggle('mine',mine);$('mkMine').setAttribute('aria-pressed',mine)
+  $('mkSort').hidden=mine
+  panel.querySelectorAll('[data-cat]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===cat))
+  $('mkPrev').hidden=$('mkMore').hidden=true
+  clearTimeout(timer);timer=setTimeout(load,160)
+ }
+ async function load(){
+  if(!visible()||loading||edit.open)return
+  const min=Number($('mkMin').value||0),max=Number($('mkMax').value||5000)
+  if(!Number.isInteger(min)||!Number.isInteger(max)||min<0||max>5000||min>max){hint.textContent='Укажите диапазон от 0 до 5 000 ₽';return}
+  const n=++seq;loading=true
+  if(!signature)hint.textContent=notice||'Загружаем товары…'
+  try{
+   const known=Object.fromEntries([...cache].map(([id,x])=>[id,x.rev]))
+   const data=await rpc({op:'list',min,max,offset,category:cat,mode:mine?'mine':$('mkSort').value,known})
+   if(n!==seq||!visible())return
+   const list=data.items.slice(0,12)
+   for(const x of list)x.photo=x.photo||cache.get(x.id)?.photo
+   cache=new Map(list.map(x=>[x.id,x]))
+   const key=JSON.stringify(list.map(x=>[x.rev,x.badge,x.mine]))
+   $('mkPrev').hidden=!offset;$('mkMore').hidden=data.items.length<=12
+   hint.textContent=!list.length?(mine?'У вас нет товаров по этим фильтрам.':'Здесь пока нет товаров по этим фильтрам.'):mine?'Мои товары · Нажмите на карточку для редактирования':$('mkSort').value==='top'?'Топ · Сначала товары Media и администраторов':'Покупка на FunPay'
+   if(notice){hint.textContent=notice;notice=''}
+   if(signature===key)return
+   signature=key;grid.replaceChildren()
+   for(const x of list){
+    if(!valid(x.link))continue
+    const a=document.createElement('div');a.className='mkCard';a.translate=false
+    a.innerHTML='<div class="mkCover"><img alt="">'+(x.mine?'<button class="mkPen">'+pen+' Изменить</button>':'')+'</div><div class="mkBody"><div class="mkMeta">'+kind(x.category)+' · <button></button><b></b></div><h3></h3><p></p><div class="mkBottom"><strong></strong><a class="mkBuy" target="_blank" rel="noopener noreferrer nofollow">FunPay ↗</a></div></div>'
+    const find=s=>a.querySelector(s)
+    find('img').src='data:image/jpeg;base64,'+x.photo
+    find('h3').textContent=x.title;find('p').textContent=x.details;find('strong').textContent=x.price+' ₽';find('a').href=x.link
+    const b=find('b');b.className=x.badge;b.textContent=x.badge==='admin'?'ADMIN':x.badge==='media'?'Media':''
+    const author=find('.mkMeta button');author.textContent=x.nick;author.onclick=()=>openUserProfile(x.nick)
+    if(x.mine)a.onclick=e=>{if(e.target.closest('.mkPen')||(mine&&!e.target.closest('button,a')))start(x)}
+    grid.append(a)
+   }
+  }catch(e){if(n===seq)hint.textContent='Не удалось обновить магазин. Повторяем подключение…'}
+  finally{if(n===seq)loading=false}
+ }
+ const old=$('shopOpen').onclick
+ $('shopOpen').onclick=()=>{old();mode('choice')}
+ $('mkPlans').onclick=()=>mode('plans')
+ $('mkPlayers').onclick=()=>{mine=false;mode('players')}
+ $('mkBack').onclick=()=>mode('choice')
+ $('cfgTab').onclick=()=>{mine=false;mode('players');cat='cfg';refresh()}
+ $('mkMine').onclick=()=>{if(login()){mine=!mine;reset()}}
+ $('mkAdd').onclick=()=>start(null)
+ panel.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{cat=b.dataset.cat;refresh()})
+ for(const id of ['mkSort','mkMin','mkMax'])$(id).oninput=refresh
+ for(const [id,d] of [['mkPrev',-12],['mkMore',12]])$(id).onclick=()=>{const page=offset+d;refresh();offset=Math.max(0,page);store.scrollTop=0}
+ store.addEventListener('close',()=>{seq++;loading=false;cache.clear()})
+ setInterval(load,5000);addEventListener('focus',load);document.addEventListener('visibilitychange',load)
+ function start(x){
+  if(!login())return
+  target=x;photo=x?.photo||'';version++;encoding=false;$('mkForm').reset()
+  $('mkTitle').value=x?.title||'';$('mkText').value=x?.details||'';$('mkUrl').value=x?.link||'';price.value=x?.price??''
+  $('mkKind').value=x?.category||(cat==='pack'?'pack':'cfg')
+  stage(1);edit.showModal()
+ }
+ function stage(i){
+  step=i;err.textContent='';edit.scrollTop=0
+  $('mkStep').textContent=(target?'Редактирование':'Новый товар')+' · '+i+' из 3'
+  $('mkHeading').textContent=['','О товаре','Ссылка и цена','Проверьте карточку'][i]
+  edit.querySelector('progress').value=i
+  $('mkOne').hidden=i!==1;$('mkTwo').hidden=i!==2;$('mkReview').hidden=i!==3
+  $('mkCancel').textContent=i===1?'Отмена':'← Назад'
+  $('mkNext').textContent=i===3?(target?'Сохранить':'Опубликовать'):'Далее →'
+  $('mkPreview').hidden=!photo||i===2
+  if(photo)$('mkPreview').src='data:image/jpeg;base64,'+photo
+  if(i===3){
+   const x=draft(),a=document.createElement('a');a.href=x.link;a.target='_blank';a.rel='noopener noreferrer';a.textContent=x.link
+   $('mkReview').replaceChildren(kind(x.category)+' · '+x.price+' ₽\n'+x.title+'\n\n'+x.details+'\n\n',a)
+  }
+ }
+ $('mkFile').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return
+  const v=++version;encoding=true;photo='';$('mkPreview').hidden=true;err.textContent=''
+  try{
+   if(!['image/jpeg','image/webp','image/png'].includes(f.type)||f.size>10485760)throw Error()
+   const bmp=await createImageBitmap(f)
+   if(v!==version){bmp.close();return}
+   const c=document.createElement('canvas');c.width=640;c.height=360
+   const k=Math.max(640/bmp.width,360/bmp.height),w=bmp.width*k,h=bmp.height*k
+   c.getContext('2d').drawImage(bmp,(640-w)/2,(360-h)/2,w,h);bmp.close()
+   for(const quality of [.86,.7,.5,.32,.2]){
+    const jpg=c.toDataURL('image/jpeg',quality).split(',')[1]
+    if(jpg.length<=98304){photo=jpg;break}
+   }
+   if(!photo)throw Error()
+   stage(1)
+  }catch{if(v===version)err.textContent='Выберите другое изображение JPG, PNG или WebP до 10 МБ.'}
+  finally{if(v===version)encoding=false}
+ }
+ function draft(){return {op:'save',id:target?.id,rev:target?.rev,title:$('mkTitle').value.trim(),details:$('mkText').value.trim(),category:$('mkKind').value,link:$('mkUrl').value.trim(),price:price.value,photo}}
+ $('mkCancel').onclick=()=>{if(!saving)step===1?edit.close():stage(step-1)}
+ edit.oncancel=e=>{if(saving)e.preventDefault()}
+ edit.onclose=()=>{version++;photo='';target=null}
+ $('mkForm').onsubmit=async e=>{
+  e.preventDefault();if(saving)return
+  const x=draft()
+  if(x.title.length<2||!x.details||!photo||encoding){err.textContent=encoding?'Обрабатываем обложку…':'Нужны название от двух символов, описание и обложка.';return}
+  if(step===1)return stage(2)
+  if(!valid(x.link)){err.textContent='Укажите прямую ссылку https://funpay.com/lots/offer?id=…';return}
+  if(!/^[0-9]{1,4}$/.test(x.price)||Number(x.price)>5000){err.textContent='Укажите целую цену от 0 до 5 000 ₽.';return}
+  if(step===2)return stage(3)
+  saving=true;$('mkNext').disabled=true;err.textContent=''
+  try{
+   await rpc(x);notice=target?'Изменения сохранены':'Товар опубликован';edit.close();mine=true;reset();hint.textContent=notice;store.scrollTop=0
+  }catch(ex){err.textContent=ex.message}
+  finally{saving=false;$('mkNext').disabled=false}
+ }
 })()
 </script>
 </body>
