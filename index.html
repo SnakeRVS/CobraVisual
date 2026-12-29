@@ -958,7 +958,7 @@ let downloads=parseInt(sessionStorage.getItem('cobraVisualDownloads'))||0;
 function updateDownloadCounter(){document.getElementById('downloadCountDisplay').textContent=downloads;}
 function trackDownload(){downloads++;sessionStorage.setItem('cobraVisualDownloads',downloads);updateDownloadCounter();document.getElementById('downloadCounterBox').classList.add('pulse');setTimeout(()=>document.getElementById('downloadCounterBox').classList.remove('pulse'),300);let u=JSON.parse(sessionStorage.getItem('cobraVisualUser'));if(u){u.downloaded=true;sessionStorage.setItem('cobraVisualUser',JSON.stringify(u));updateAllProfileData(u);}}
 
-function updateAllProfileData(u){window.dispatchEvent(new Event("cobra-profile-ready"));document.getElementById("profile").hidden=false;window.dispatchEvent(new Event("cobra-mute"));document.getElementById('siteLogout').hidden=false;sessionStorage.setItem(profileKey(u.nick),JSON.stringify(u));document.getElementById('headerNick').textContent=u.nick;document.getElementById('headerProfile').style.display='flex';document.getElementById('headerProfileGuest').style.display='none';document.getElementById('headerBalance').textContent=(u.balance||0)+' ₽';document.getElementById('profileNick').textContent=u.nick;document.getElementById('regDate').textContent=u.regDate||'-';const r=document.getElementById('userRole');if(u.role==='admin'){r.textContent='ADMIN';r.style.color='#ef4444';}else if(u.role==='media'){r.textContent='Media';r.style.setProperty('color','#ff922e','important')}else{r.textContent='Игрок';r.style.color='';}}
+function updateAllProfileData(u){window.dispatchEvent(new Event("cobra-profile-ready"));document.getElementById("profile").hidden=false;window.dispatchEvent(new Event("cobra-mute"));document.getElementById('siteLogout').hidden=false;sessionStorage.setItem(profileKey(u.nick),JSON.stringify(u));document.getElementById('headerNick').textContent=u.nick;document.getElementById('headerProfile').style.display='flex';document.getElementById('headerProfileGuest').style.display='none';document.getElementById('headerBalance').textContent=(u.balance||0)+' ₽';document.getElementById('profileNick').textContent=u.nick;document.getElementById('regDate').textContent=u.regDate||'-';const r=document.getElementById('userRole');r.dataset.role=u.role;if(u.role==='admin'){r.textContent='ADMIN';r.style.color='#ef4444';}else if(u.role==='media'){r.textContent='Media';r.style.setProperty('color','#ff922e','important')}else{r.textContent='Игрок';r.style.color='';}if(window.cvRoleCheck)window.cvRoleCheck(r,u.role)}
 
 let bonusResetCV=false;let bonusState=JSON.parse(sessionStorage.getItem('cobraVisualBonusState'))||{nextOpenTime:0,cards:[{opened:false,reward:null,type:null},{opened:false,reward:null,type:null},{opened:false,reward:null,type:null}],history:[]};
 if(typeof bonusState.nextOpenTime!=='number'||isNaN(bonusState.nextOpenTime))bonusState.nextOpenTime=0;
@@ -2203,7 +2203,7 @@ img[data-owner]:is(:hover,:focus-visible){box-shadow:0 0 0 2px #81e9bc;transform
 #store .soHeart{position:absolute;right:10px;top:10px;z-index:2;backdrop-filter:blur(8px);background:#071019aa;border-radius:50%;padding:0;width:38px;height:38px;font-size:23px}
 #store .soStats{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:13px;border:0;border-top:1px solid #ffffff13;background:none;border-radius:0;padding:13px 0;color:#a6bbc5}
 .soStats span{color:#ffd27f}.soStats b{margin-left:auto;color:#8ce5c0}
-.soCheck{display:inline-grid;place-items:center;vertical-align:middle;background:#5ab7ff;color:#001a33;font-size:12px;width:16px;height:16px;border-radius:50%;font-weight:900;margin-left:5px}
+
 #mkGrid .mkCard{cursor:pointer}
 .soBox{margin:auto;position:fixed;inset:0;width:min(535px,95vw);max-height:91dvh;overflow:auto;overscroll-behavior:contain;border:1px solid #ffffff20;background:linear-gradient(145deg,#172e2b,#101620 55%);color:#eaf8f6;padding:22px;border-radius:24px;animation:cvRise .23s ease}
 .soBox::backdrop{background:#010710c9;backdrop-filter:blur(9px)}
@@ -2236,6 +2236,19 @@ img[data-owner]:is(:hover,:focus-visible){box-shadow:0 0 0 2px #81e9bc;transform
 @keyframes soWave{from{transform:translate(-5%,3%) rotate(-9deg)}to{transform:translate(6%,-4%) rotate(9deg)}}
 @keyframes soFloat{to{transform:translateY(-5px) scale(1.05)}}
 @media(prefers-reduced-motion:reduce){.soCover:before,.soCover img,.soBox{animation:none}}
+#cvProfile .cvIdentity{min-width:0;width:100%}
+#cvProfile .profile-stats{box-sizing:border-box;grid-template-columns:minmax(0,1fr);gap:0;margin:9px 0 0;padding:3px 15px;border:1px solid #a9ebd71c;background:linear-gradient(125deg,#18312f80,#0e191fa6);border-radius:16px}
+#cvProfile .profile-stats .stat-item{min-height:45px;padding:8px 0;gap:6px 10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;line-height:1.35;border:0}
+#cvProfile .profile-stats .stat-item+.stat-item{border-top:1px solid #c9fff014}
+#cvProfile .profile-stats .stat-label{font-size:12px;font-weight:500;color:#a6bebb}
+#cvProfile .profile-stats .stat-value{margin-left:auto;font-size:13px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+#cvProfile #regDate{color:#e1eeeb}
+#cvProfile #userRole{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:20px;line-height:18px;background:color-mix(in srgb,currentColor 10%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 17%,transparent)}
+#cvGuest #cvBadge{display:inline-flex;align-items:center;gap:6px}
+
+.soCheck{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;width:19px;height:19px;flex:none;margin-left:4px;background:none;border-radius:0;filter:drop-shadow(0 1px 4px #209cfa33)}
+.soCheck svg{width:100%;height:100%;display:block}
+#cvProfile #userRole .soCheck,#cvGuest #cvBadge .soCheck{margin:0;width:18px;height:18px}
 </style>
 <dialog class="soBox" id="soDetails" aria-labelledby="soTitle">
 <div class="soBar"><h2 id="soTitle" translate="no"></h2><button aria-label="Закрыть" data-close>✕</button></div>
@@ -2257,10 +2270,14 @@ const $=id=>document.getElementById(id),token=()=>ticketStore.getItem(ticketKey)
 const api=(op,data={})=>callCV('cv_social',{ticket:op==='profile'?null:token(),info:{op,...data}})
 const node=(tag,text,cls='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n}
 const btn=(text,go)=>{const b=node('button',text);b.type='button';b.onclick=go;return b}
+let badgeId=0
 function check(el,role){
  if(!['admin','media'].includes(role)||el.querySelector('.soCheck'))return
- const b=node('span','✓','soCheck');b.title=role==='admin'?'Администратор':'Media';el.append(b)
+ const b=node('span','','soCheck'),id='cvVerified'+(++badgeId)
+ b.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#118cdb"/><stop offset="1" stop-color="#68b1ff"/></linearGradient></defs><path fill="url(#'+id+')" d="M13.5 2Q16-.1 18.5 2L20.7 3.9Q21.7 4.7 23 4.7H25Q27.3 4.7 27.3 7.4V9Q27.3 10.5 28.2 11.6L30 13.6Q32 16 30 18.4L28.2 20.4Q27.3 21.5 27.3 23V25Q27.3 27.3 24.7 27.3H23Q21.5 27.3 20.4 28.2L18.4 30Q16 32 13.6 30L11.6 28.2Q10.5 27.3 9 27.3H7Q4.7 27.3 4.7 24.7V23Q4.7 21.5 3.8 20.4L2 18.4Q0 16 2 13.6L3.8 11.6Q4.7 10.5 4.7 9V7Q4.7 4.7 7.3 4.7H9Q10.5 4.7 11.6 3.8Z"/><path d="M10.4 16.1l3.7 3.7 7.6-7.6" stroke="#071a2c" stroke-width="2.55" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>'
+ b.title=role==='admin'?'Администратор':'Media';el.append(b)
 }
+window.cvRoleCheck=check;check($('userRole'),$('userRole').dataset.role)
 const staff=()=>$('staff').open&&!$('staffBody').hidden
 document.querySelectorAll('.soBox [data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close())
 const dialog=$('soDetails'),status=$('soStatus'),rows=$('soRows')
