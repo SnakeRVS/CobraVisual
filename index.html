@@ -1813,13 +1813,8 @@ document.querySelector('[data-action="saveMcNick-37"]').addEventListener('submit
   if(file.size>10*1024*1024)throw Error('Выберите файл до 10 МБ')
   const bitmap=await createImageBitmap(file).catch(()=>{throw Error('Не удалось открыть изображение')})
   try{
-   const side=Math.min(bitmap.width,bitmap.height)
-   const canvas=document.createElement('canvas')
-   canvas.width=canvas.height=256
-   const ctx=canvas.getContext('2d')
-   ctx.fillStyle='#10231e';ctx.fillRect(0,0,256,256)
-   ctx.imageSmoothingQuality='high'
-   ctx.drawImage(bitmap,(bitmap.width-side)/2,(bitmap.height-side)/2,side,side,0,0,256,256)
+   const canvas=await window.cvCropPicture(bitmap,false)
+   if(!canvas)return null
    for(const q of [.9,.78,.62,.45]){
     const jpg=canvas.toDataURL('image/jpeg',q).split(',')[1]
     if(jpg&&jpg.length<=65536)return jpg
@@ -1835,7 +1830,7 @@ document.querySelector('[data-action="saveMcNick-37"]').addEventListener('submit
   if(!ticket)return showToast('Сначала войдите в аккаунт',false)
   edit.disabled=true
   try{
-   const photo=await thumbnail(file)
+   const photo=await thumbnail(file);if(!photo)return
    if(ticket!==ticketStore.getItem(ticketKey))throw Error('Сессия изменилась')
    const saved=await callCV('cv_avatar_api',{ticket,info:{photo}})
    photos.set(saved.nick,{src:'data:image/jpeg;base64,'+photo,rev:saved.revision,time:Date.now()})
@@ -2413,16 +2408,20 @@ $('soFile').onchange=async e=>{
  const n=++fileSeq;$('soSave').disabled=true
  try{
   if(f.size>10485760||!['image/png','image/jpeg','image/webp'].includes(f.type))throw Error()
-  const b=await createImageBitmap(f),c=document.createElement('canvas');c.width=960;c.height=280
-  const k=Math.max(960/b.width,280/b.height),w=b.width*k,h=b.height*k
-  c.getContext('2d').drawImage(b,(960-w)/2,(280-h)/2,w,h);b.close()
+  const b=await createImageBitmap(f)
+  let c
+  try{
+   if(n!==fileSeq)return
+   c=await window.cvCropPicture(b,true)
+  }finally{b.close();e.target.value=''}
   if(n!==fileSeq)return
+  if(!c){$('soSave').disabled=false;return}
   for(const q of [.9,.75,.55,.3]){
    const v=c.toDataURL('image/jpeg',q).split(',')[1]
    if(v.length<=155000){bg=v;preview();$('soSave').disabled=false;$('soStyleMsg').textContent='Баннер виден всем';return}
   }
   throw Error()
- }catch{if(n===fileSeq)$('soStyleMsg').textContent='Выберите другое изображение'}
+ }catch{if(n===fileSeq){e.target.value='';$('soSave').disabled=false;$('soStyleMsg').textContent='Выберите другое изображение'}}
 }
 $('soSave').onclick=async()=>{
  $('soSave').disabled=true
@@ -2443,6 +2442,93 @@ async function news(){
  }catch{}finally{polling=false}
 }
 setInterval(news,15000);addEventListener('focus',news);setTimeout(news,2200)
+})()
+</script>
+<style>
+.soCover[data-bg=custom]{height:auto;aspect-ratio:24/7;width:100%}
+#cvCrop{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(570px,95vw);max-height:94dvh;overflow:auto;padding:22px;border-radius:22px;border:1px solid #a6e2d02b;background:linear-gradient(145deg,#172e2b,#101620 65%);color:#effbf7;animation:cvRise .22s ease-out}
+#cvCrop::backdrop{background:#010710cc;backdrop-filter:blur(10px)}
+#cvCrop h2{margin:0;font-size:21px}
+#cvCrop p{font-size:13px;color:#b1c6c5;margin:7px 0 16px}
+#cvCropStage{background:#060d12;display:grid;place-items:center;overflow:hidden;border-radius:16px;padding:12px}
+#cvCropFrame{width:min(100%,45dvh,320px);position:relative;overflow:hidden;border-radius:50%;box-shadow:0 0 0 2px #a5f4d0;touch-action:none}
+#cvCrop.wide #cvCropFrame{width:100%;border-radius:8px}
+#cvCropCanvas{display:block;width:100%;height:auto;cursor:grab;touch-action:none}
+#cvCropCanvas:active{cursor:grabbing}
+#cvCropFrame:focus-within{box-shadow:0 0 0 2px #fff}
+#cvCropFrame:active:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 33%,#fff5 33%,#fff5 33.35%,transparent 33.35%,transparent 66.6%,#fff5 66.6%,#fff5 67%,transparent 67%),linear-gradient(transparent 33%,#fff5 33%,#fff5 33.35%,transparent 33.35%,transparent 66.6%,#fff5 66.6%,#fff5 67%,transparent 67%)}
+#cvCrop .cropRow{display:flex;align-items:center;gap:12px;margin-top:18px;font-size:14px;flex-wrap:wrap}
+#cvCrop input{flex:1;min-width:70px;width:100px;accent-color:#92edc3;cursor:pointer}
+#cvCrop output{min-width:46px;color:#9beac7;font-variant-numeric:tabular-nums}
+#cvCrop button{border:1px solid #ffffff20;background:#ffffff09;color:inherit;padding:10px 14px;border-radius:11px;font:inherit;cursor:pointer}
+#cvCrop #cropApply{margin-left:auto;background:#98edc2;color:#082117;font-weight:700}
+#cvCrop #cropReset{padding:7px 10px}
+@media(max-width:440px){#cvCrop{padding:14px}#cvCrop .cropRow{gap:7px;font-size:13px}}
+</style>
+<dialog id="cvCrop" aria-labelledby="cropTitle">
+<h2 id="cropTitle"></h2><p id="cropHelp">Перетащите фото мышью или пальцем. Для точной настройки используйте стрелки.</p>
+<div id="cvCropStage"><div id="cvCropFrame"><canvas tabindex="0" id="cvCropCanvas" aria-label="Область обрезки" aria-describedby="cropHelp"></canvas></div></div>
+<div class="cropRow"><label for="cropScale">Масштаб</label><input id="cropScale" type="range" min="100" max="600" step="1" value="100"><output id="cropValue" for="cropScale">100%</output><button id="cropReset">Сброс</button></div>
+<div class="cropRow"><button id="cropCancel">Отмена</button><button id="cropApply">Применить</button></div>
+</dialog>
+<script>
+;(()=>{
+ const el=id=>document.getElementById(id),d=el('cvCrop'),c=el('cvCropCanvas'),ctx=c.getContext('2d'),slider=el('cropScale')
+ let bitmap,scale,x,y,base,drag,resolveCrop
+ const clamp=(v,lo,hi)=>Math.max(lo,Math.min(v,hi))
+ function draw(){
+  const w=bitmap.width*scale,h=bitmap.height*scale
+  x=clamp(x,Math.min(c.width-w,0),0);y=clamp(y,Math.min(c.height-h,0),0)
+  ctx.fillStyle='#10231e';ctx.fillRect(0,0,c.width,c.height)
+  ctx.imageSmoothingQuality='high';ctx.drawImage(bitmap,x,y,w,h)
+  el('cropValue').textContent=slider.value+'%'
+ }
+ function reset(){
+  slider.value=100;scale=base=Math.max(c.width/bitmap.width,c.height/bitmap.height)
+  x=(c.width-bitmap.width*scale)/2;y=(c.height-bitmap.height*scale)/2;draw()
+ }
+ function zoom(px=c.width/2,py=c.height/2){
+  const next=base*Number(slider.value)/100
+  x=px-(px-x)*next/scale;y=py-(py-y)*next/scale;scale=next;draw()
+ }
+ slider.oninput=()=>zoom()
+ c.onwheel=e=>{
+  e.preventDefault()
+  const b=c.getBoundingClientRect()
+  slider.value=Number(slider.value)-Math.sign(e.deltaY)*10
+  zoom((e.clientX-b.left)*c.width/b.width,(e.clientY-b.top)*c.height/b.height)
+ }
+ c.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return
+  c.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY}
+ }
+ c.onpointermove=e=>{
+  if(drag?.id!==e.pointerId)return
+  const ratio=c.width/c.getBoundingClientRect().width
+  x+=(e.clientX-drag.x)*ratio;y+=(e.clientY-drag.y)*ratio;drag.x=e.clientX;drag.y=e.clientY;draw()
+ }
+ c.onlostpointercapture=()=>drag=null
+ c.onkeydown=e=>{
+  const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]
+  if(!delta)return
+  e.preventDefault();const step=e.shiftKey?10:1;x+=delta[0]*step;y+=delta[1]*step;draw()
+ }
+ el('cropReset').onclick=reset
+ el('cropCancel').onclick=()=>d.close('cancel')
+ el('cropApply').onclick=()=>d.close('apply')
+ d.onclose=()=>{
+  const done=resolveCrop
+  resolveCrop=null;drag=null;bitmap=null
+  done(d.returnValue==='apply'?c:null)
+ }
+ window.cvCropPicture=(image,wide)=>new Promise(resolve=>{
+  if(resolveCrop)throw Error('Завершите обрезку')
+  bitmap=image;c.width=wide?960:256;c.height=wide?280:256
+  d.classList.toggle('wide',wide);d.returnValue=''
+  el('cropTitle').textContent=wide?'Обрезка баннера':'Обрезка аватарки'
+  el('cropApply').textContent=wide?'Применить':'Сохранить аватарку'
+  reset();d.showModal();resolveCrop=resolve
+ })
 })()
 </script>
 </body>
