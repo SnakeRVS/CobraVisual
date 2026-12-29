@@ -1103,7 +1103,7 @@ function backToFriends(){closePrivateChat();openFriends();}
 function renderPrivateMessages(){const c=document.getElementById('privateChatMessages');c.innerHTML='';const myNick=JSON.parse(sessionStorage.getItem('cobraVisualUser')).nick;const msgs=privateMessages[currentChatFriend]||[];if(msgs.length===0)c.innerHTML='<div style="text-align:center;color:var(--muted);margin-top:20px;">Начните общение!</div>';else msgs.forEach(m=>{const isMe=m.sender===myNick;c.innerHTML+=`<div class="chat-msg" style="flex-direction:${isMe?'row-reverse':'row'};"><img src="avatar.png" data-owner="${escHtml(m.sender)}" class="chat-msg-avatar"><div class="chat-msg-body" style="align-items:${isMe?'flex-end':'flex-start'};"><span class="chat-msg-nick" style="color:${isMe?'var(--blue)':'var(--primary)'};">${isMe?'Вы':escHtml(m.sender)}:</span><span class="chat-msg-text" style="background:${isMe?'rgba(59,130,246,.2)':'rgba(255,255,255,.05)'};padding:8px 15px;border-radius:12px;">${escHtml(m.text)}</span></div></div>`;});c.scrollTop=c.scrollHeight;}
 function handlePrivateEnter(e){if(e.key==='Enter')sendPrivateMessage();}
 async function sendPrivateMessage(){const input=document.getElementById('privateChatInput'),text=input.value.trim();if(!text||!currentChatFriend)return;const myNick=JSON.parse(sessionStorage.getItem('cobraVisualUser')).nick;const target=currentChatFriend;try{await postChat({type:'dm_send',to:target,message:text})}catch(e){showToast(e.message,false);return}if(target!==currentChatFriend)return;input.value='';renderPrivateMessages();}
-function openUserProfile(n,rd,st){if(!document.getElementById('chatModal').classList.contains('hidden'))closeChat();if(!document.getElementById('friendsModal').classList.contains('hidden'))closeFriends();document.getElementById('viewProfileNick').textContent=n;document.getElementById('viewProfileRegDate').textContent=rd||'-';document.getElementById('viewProfileStatus').textContent=st;const isFriend=getFriends().some(f=>f.nick===n);document.getElementById('viewProfileFriend').textContent=isFriend?'Да':'Нет';document.getElementById('viewProfileFriend').className=isFriend?'stat-value green':'stat-value muted';document.getElementById('chatProfileModal').classList.remove('hidden');}
+function openUserProfile(n){window.cvShowPlayer(n)}
 let toastTimeout;
 function showToast(msg,ok=false){const t=document.getElementById('toast');t.textContent=msg;t.className=`toast ${ok?'success':''} show`;clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>t.classList.remove('show'),4000);}
 
@@ -1709,7 +1709,7 @@ document.querySelector('[data-action="saveMcNick-37"]').addEventListener('submit
  function paint(){
   const needed=new Set()
   for(const [img,key] of images()){
-   const cached=photos.get(key),src=cached?.src||fallback
+   if(img.matches('.chat-msg-avatar,.friend-avatar')){img.tabIndex=0;img.setAttribute('role','button');img.setAttribute('aria-label','Профиль '+key)}const cached=photos.get(key),src=cached?.src||fallback
    if(img.getAttribute('src')!==src)img.src=src
    if(/^[a-z0-9_]{3,16}$/.test(key)&&img.getClientRects().length&&(!cached||Date.now()-cached.time>14500))needed.add(key)
   }
@@ -1781,15 +1781,15 @@ document.querySelector('[data-action="saveMcNick-37"]').addEventListener('submit
 </script>
 
 <style>
-html:has(#cvProfile[open]){overflow:hidden;scrollbar-gutter:stable}
+html:has(:is(#cvProfile,#cvGuest)[open]){overflow:hidden;scrollbar-gutter:stable}
 #headerProfile{cursor:pointer;transition:background .2s,box-shadow .2s}
 #headerProfile:is(:hover,:focus-visible){background:#79edbb17;box-shadow:0 0 0 1px #8cf0c45e}
-#cvProfile{position:fixed;inset:0;margin:auto;padding:0;width:min(820px,94vw);max-width:94vw;max-height:90dvh;overflow:auto;overscroll-behavior:contain;border:1px solid #b4ebdd29;border-radius:26px;color:#effbf7;background:radial-gradient(ellipse at 10% 0%,#21413b88,transparent 55%),#0b1219f7;box-shadow:0 32px 120px #000b;font:inherit;scrollbar-width:thin;scrollbar-color:#45675f transparent}
-#cvProfile:not([open]){display:none}
-#cvProfile::backdrop{background:#02070dba;backdrop-filter:blur(10px)}
-#cvProfile[open]{animation:cvRise .27s cubic-bezier(.16,1,.3,1)}
-#cvProfile[open]::backdrop{animation:cvDim .22s ease-out}
-#cvProfile.leaving,#cvProfile.leaving::backdrop{animation:cvDim .14s reverse both}
+:is(#cvProfile,#cvGuest){position:fixed;inset:0;margin:auto;padding:0;width:min(820px,94vw);max-width:94vw;max-height:90dvh;overflow:auto;overscroll-behavior:contain;border:1px solid #b4ebdd29;border-radius:26px;color:#effbf7;background:radial-gradient(ellipse at 10% 0%,#21413b88,transparent 55%),#0b1219f7;box-shadow:0 32px 120px #000b;font:inherit;scrollbar-width:thin;scrollbar-color:#45675f transparent}
+:is(#cvProfile,#cvGuest):not([open]){display:none}
+:is(#cvProfile,#cvGuest)::backdrop{background:#02070dba;backdrop-filter:blur(10px)}
+:is(#cvProfile,#cvGuest)[open]{animation:cvRise .27s cubic-bezier(.16,1,.3,1)}
+:is(#cvProfile,#cvGuest)[open]::backdrop{animation:cvDim .22s ease-out}
+:is(#cvProfile,#cvGuest).leaving,:is(#cvProfile,#cvGuest).leaving::backdrop{animation:cvDim .14s reverse both}
 @keyframes cvRise{from{transform:translateY(16px) scale(.96);opacity:0}to{transform:none;opacity:1}}
 @keyframes cvDim{from{opacity:0}to{opacity:1}}
 .cvProfileBar{display:flex;align-items:center;gap:12px;padding:18px 24px;border-bottom:1px solid #ffffff12}
@@ -1799,25 +1799,25 @@ html:has(#cvProfile[open]){overflow:hidden;scrollbar-gutter:stable}
 #cvProfileClose{display:grid;place-items:center;cursor:pointer;background:#ffffff09;border:1px solid #ffffff12;border-radius:12px;width:36px;height:36px;transition:background .18s}
 #cvProfileClose:hover{background:#ffffff1a}
 #cvProfileClose svg{stroke:#dbeae7;width:18px}
-#cvProfile #profile{padding:0;margin:0;max-width:none}
-#cvProfile .profile-card{width:100%;display:grid;grid-template-columns:minmax(0, .8fr) minmax(0,1.2fr);align-items:center;gap:22px;padding:24px;border:0;background:none;box-shadow:none}
-#cvProfile .cvIdentity{display:flex;flex-direction:column;align-items:center;gap:5px}
-#cvProfile #avatarEdit{margin:0 auto 6px}
-#cvProfile #profileNick{font-size:23px;margin:0;max-width:100%;overflow-wrap:anywhere}
-#cvProfile .subscription-summary{width:100%;border-radius:16px;background:#85e7bf0c;border:1px solid #85e7bf25;padding:15px;margin-top:12px;font-size:14px}
-#cvProfile #subRemaining{display:block;color:#a1edcb;font-size:18px;margin:9px 0 3px}
-#cvProfile #subRemaining[hidden]{display:none}
-#cvProfile .profile-stats{display:grid;grid-template-columns:1fr;width:100%;gap:10px;padding:10px 3px 0}
-#cvProfile .stat-item{gap:8px;font-size:13px;text-align:left}
-#cvProfile .stat-value{text-align:right}
-#cvProfile #nyPlayCard{grid-area:auto;margin:0;align-self:stretch;border-radius:18px;padding:20px;background:linear-gradient(140deg,#16332f99,#121c28aa);border:1px solid #c1eaff17}
-#cvProfile .ny-play-title{flex-wrap:wrap}
-#cvProfile .ny-play-servers{max-height:147px;overflow:auto}
-#cvProfile .ny-bind-row label{flex-basis:100%}
-#cvProfile .ny-bind-row input{min-width:110px}
-#cvProfile #toast{max-width:90%;pointer-events:none}
-@media(max-width:720px){#cvProfile{width:min(440px,94vw);border-radius:20px}#cvProfile .profile-card{grid-template-columns:1fr;padding:16px;gap:16px}.cvProfileBar{padding:12px 16px;gap:8px}.cvProfileBar h2{font-size:16px}#cvProfile #nyPlayCard{padding:14px}}
-@media(prefers-reduced-motion:reduce){#cvProfile[open],#cvProfile[open]::backdrop{animation:none}}
+:is(#cvProfile,#cvGuest) #profile{padding:0;margin:0;max-width:none}
+:is(#cvProfile,#cvGuest) .profile-card{width:100%;display:grid;grid-template-columns:minmax(0, .8fr) minmax(0,1.2fr);align-items:center;gap:22px;padding:24px;border:0;background:none;box-shadow:none}
+:is(#cvProfile,#cvGuest) .cvIdentity{display:flex;flex-direction:column;align-items:center;gap:5px}
+:is(#cvProfile,#cvGuest) #avatarEdit{margin:0 auto 6px}
+:is(#cvProfile,#cvGuest) #profileNick{font-size:23px;margin:0;max-width:100%;overflow-wrap:anywhere}
+:is(#cvProfile,#cvGuest) .subscription-summary{width:100%;border-radius:16px;background:#85e7bf0c;border:1px solid #85e7bf25;padding:15px;margin-top:12px;font-size:14px}
+:is(#cvProfile,#cvGuest) #subRemaining{display:block;color:#a1edcb;font-size:18px;margin:9px 0 3px}
+:is(#cvProfile,#cvGuest) #subRemaining[hidden]{display:none}
+:is(#cvProfile,#cvGuest) .profile-stats{display:grid;grid-template-columns:1fr;width:100%;gap:10px;padding:10px 3px 0}
+:is(#cvProfile,#cvGuest) .stat-item{gap:8px;font-size:13px;text-align:left}
+:is(#cvProfile,#cvGuest) .stat-value{text-align:right}
+:is(#cvProfile,#cvGuest) #nyPlayCard{grid-area:auto;margin:0;align-self:stretch;border-radius:18px;padding:20px;background:linear-gradient(140deg,#16332f99,#121c28aa);border:1px solid #c1eaff17}
+:is(#cvProfile,#cvGuest) .ny-play-title{flex-wrap:wrap}
+:is(#cvProfile,#cvGuest) .ny-play-servers{max-height:147px;overflow:auto}
+:is(#cvProfile,#cvGuest) .ny-bind-row label{flex-basis:100%}
+:is(#cvProfile,#cvGuest) .ny-bind-row input{min-width:110px}
+:is(#cvProfile,#cvGuest) #toast{max-width:90%;pointer-events:none}
+@media(max-width:720px){:is(#cvProfile,#cvGuest){width:min(440px,94vw);border-radius:20px}:is(#cvProfile,#cvGuest) .profile-card{grid-template-columns:1fr;padding:16px;gap:16px}.cvProfileBar{padding:12px 16px;gap:8px}.cvProfileBar h2{font-size:16px}:is(#cvProfile,#cvGuest) #nyPlayCard{padding:14px}}
+@media(prefers-reduced-motion:reduce){:is(#cvProfile,#cvGuest)[open],:is(#cvProfile,#cvGuest)[open]::backdrop{animation:none}}
 </style>
 <script>
 ;(()=>{
@@ -1869,5 +1869,70 @@ html:has(#cvProfile[open]){overflow:hidden;scrollbar-gutter:stable}
 })()
 </script>
 
+<style>
+html:has(#cvGuest[open]){overflow:hidden}
+img[data-owner]{cursor:pointer;transition:box-shadow .2s,transform .2s}
+img[data-owner]:is(:hover,:focus-visible){box-shadow:0 0 0 2px #81e9bc;transform:scale(1.05)}
+#cvGuest{width:min(670px,94vw)}
+#cvGuest .cvProfileBar button{margin-left:auto;background:#ffffff0b;border:1px solid #ffffff15;color:white;border-radius:12px;width:36px;height:36px;cursor:pointer;font-size:22px}
+#cvGuest .cvIdentity img{width:96px;height:96px;object-fit:cover;border-radius:50%;box-shadow:0 0 0 3px #8ce5c065,0 8px 36px #071412}
+#cvGuest h3{margin:10px 0 0;font-size:22px;overflow-wrap:anywhere}
+#cvGuest small{font-size:13px;color:#a6bcba}
+#cvBadge{background:#ffffff09;color:#91efc8;border:1px solid #ffffff12;padding:5px 13px;border-radius:20px;font-size:13px;margin:4px 0 9px}
+#cvBadge[data-role=media]{color:#ff992f;background:#ff992f14}
+#cvBadge[data-role=admin]{color:#ff7878}
+#cvGuest .cvNumbers{background:linear-gradient(140deg,#16332f99,#121c28aa);border:1px solid #c1eaff17;border-radius:18px;padding:20px;text-align:left;min-width:0}
+.cvNumbers strong{display:block;color:#a1edcb;font:600 clamp(21px,5vw,32px)/1.4 system-ui;font-variant-numeric:tabular-nums;margin:6px 0 16px}
+.cvNumbers p{display:flex;justify-content:space-between;align-items:center;margin:0;padding:13px 0 0;border-top:1px solid #ffffff12;font-size:14px}
+.cvNumbers p+p{margin-top:13px}
+#cvGuest [hidden]{display:none}
+#cvGuestMsg{padding:24px;text-align:center;color:#acd0c4}
+@media(max-width:720px){#cvGuest{width:min(420px,94vw)}}
+</style>
+<dialog id="cvGuest" aria-labelledby="cvGuestTitle">
+<div class="cvProfileBar"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><h2 id="cvGuestTitle">Профиль игрока</h2><button aria-label="Закрыть профиль" autofocus>×</button></div>
+<div id="cvGuestMsg" role="status"></div>
+<div class="profile-card" hidden>
+<div class="cvIdentity"><img alt="Аватар" src="avatar.png"><h3 translate="no"></h3><b id="cvBadge" translate="no"></b><small id="cvRelation"></small></div>
+<div class="cvNumbers"><small>Время в игре</small><strong id="cvHours"></strong><p><small>Сессии</small><b id="cvCount"></b></p><p><small>Регистрация</small><b id="cvSince"></b></p></div>
+</div></dialog>
+<script>
+;(()=>{
+ const el=id=>document.getElementById(id),d=el('cvGuest'),card=d.querySelector('.profile-card'),msg=el('cvGuestMsg'),img=d.querySelector('img')
+ let seq=0,timer
+ window.cvShowPlayer=async name=>{
+  const id=++seq
+  clearTimeout(timer)
+  d.classList.remove('leaving')
+  card.hidden=true;msg.hidden=false;msg.textContent='Загружаем профиль…'
+  if(!d.open)d.showModal()
+  try{
+   const p=await callCV('cv_public_profile',{player_name:name})
+   if(id!==seq||!d.open)return
+   if(!p.nick){msg.textContent='Профиль недоступен';return}
+   img.src='avatar.png';img.dataset.owner=p.nick
+   d.querySelector('h3').textContent=p.nick
+   el('cvBadge').dataset.role=p.badge
+   el('cvBadge').textContent=({admin:'ADMIN',media:'Media'})[p.badge]||'Игрок'
+   el('cvRelation').textContent=cvState?.nick===p.nick?'Это вы':getFriends().some(f=>f.nick.toLowerCase()===p.nick.toLowerCase())?'У вас в друзьях':''
+   el('cvHours').textContent=fmtDur(p.seconds)
+   el('cvCount').textContent=p.sessions
+   el('cvSince').textContent=new Date(p.joined+'T00:00:00').toLocaleDateString('ru-RU')
+   msg.hidden=true;card.hidden=false
+   window.dispatchEvent(new Event('cv-profile-open'))
+  }catch{if(id===seq)msg.textContent='Не удалось загрузить профиль. Попробуйте ещё раз.'}
+ }
+ function close(){seq++;d.classList.add('leaving');clearTimeout(timer);timer=setTimeout(()=>d.close(),matchMedia('(prefers-reduced-motion: reduce)').matches?0:140)}
+ d.querySelector('button').onclick=close
+ d.oncancel=e=>{e.preventDefault();close()}
+ d.onclick=e=>{const r=d.getBoundingClientRect();if(e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))close()}
+ for(const type of ['click','keydown'])document.addEventListener(type,e=>{
+  if(type==='keydown'&&!['Enter',' '].includes(e.key))return
+  const a=e.target.closest('.chat-msg-avatar[data-owner],.friend-avatar[data-owner]')
+  if(!a)return
+  e.preventDefault();e.stopPropagation();openUserProfile(a.dataset.owner)
+ },true)
+})()
+</script>
 </body>
 </html>
