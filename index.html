@@ -528,7 +528,7 @@ header nav .nav-link{padding-inline:8px;white-space:nowrap}
 
 
 
-<dialog id="cvProfile" aria-labelledby="cvProfileTitle"><div class="cvProfileBar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/></svg><h2 id="cvProfileTitle">Мой профиль</h2><span id="cvProfileBalance"></span><button type="button" aria-label="Закрыть профиль" id="cvProfileClose" autofocus><svg viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></svg></button></div><section id="profile" class="profile-section"><div class="profile-card"><div class="cvIdentity"><button type="button" id="avatarEdit" aria-label="Сменить аватарку" title="Сменить аватарку · JPG, PNG или WebP до 10 МБ"><img src="avatar.png" alt="Аватар" id="profileAvatar"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16 16.5 3.5a2.83 2.83 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/></svg></span></button><h3 id="profileNick">Никнейм</h3><div><button hidden id="staffOpen">Управление игроками</button></div><div class="subscription-summary"><div class="stat-item"><span class="stat-label">Подписка</span><span class="stat-value muted" id="userStatus">—</span></div><strong id="subRemaining" hidden></strong><div id="subValue">—</div></div><div class="profile-stats"><div class="stat-item"><span class="stat-label">Дата регистрации:</span><span class="stat-value muted" id="regDate">-</span></div><div class="stat-item"><span class="stat-label">Роль:</span><span class="stat-value muted" id="userRole">Игрок</span></div></div></div><div class="ny-play-card" id="nyPlayCard"><div class="ny-play-title"><span>Игровая статистика</span><span class="ny-muted" id="nyStatsNick"></span><span class="ny-live-dot" id="nyLiveDot"></span></div><div class="ny-play-total"><span id="nyTotalTime">00:00:00</span><small>всего наиграно в CobraVisual</small></div><div class="ny-play-meta"><span>Сессия<b id="nySessionTime">00:00:00</b></span><span>Заходы<b id="nySessions">0</b></span></div>
+<dialog id="cvProfile" aria-labelledby="cvProfileTitle"><div class="cvProfileBar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/></svg><h2 id="cvProfileTitle">Мой профиль</h2><span id="cvProfileBalance"></span><button type="button" aria-label="Закрыть профиль" id="cvProfileClose" autofocus><svg viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></svg></button></div><section id="profile" class="profile-section"><div class="profile-card"><div class="cvIdentity"><button type="button" id="avatarEdit" aria-label="Сменить аватарку" title="Сменить аватарку · JPG, PNG или WebP до 10 МБ"><img src="avatar.png" alt="Аватар" id="profileAvatar"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16 16.5 3.5a2.83 2.83 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/></svg></span></button><h3 id="profileNick">Никнейм</h3><div><button hidden id="staffOpen">Админ-панель</button></div><div class="subscription-summary"><div class="stat-item"><span class="stat-label">Подписка</span><span class="stat-value muted" id="userStatus">—</span></div><strong id="subRemaining" hidden></strong><div id="subValue">—</div></div><div class="profile-stats"><div class="stat-item"><span class="stat-label">Дата регистрации:</span><span class="stat-value muted" id="regDate">-</span></div><div class="stat-item"><span class="stat-label">Роль:</span><span class="stat-value muted" id="userRole">Игрок</span></div></div></div><div class="ny-play-card" id="nyPlayCard"><div class="ny-play-title"><span>Игровая статистика</span><span class="ny-muted" id="nyStatsNick"></span><span class="ny-live-dot" id="nyLiveDot"></span></div><div class="ny-play-total"><span id="nyTotalTime">00:00:00</span><small>всего наиграно в CobraVisual</small></div><div class="ny-play-meta"><span>Сессия<b id="nySessionTime">00:00:00</b></span><span>Заходы<b id="nySessions">0</b></span></div>
 <div id="nyCurServer">Подключение…</div>
 <div class="ny-play-servers-title">Любимые серверы</div><div class="ny-play-servers" id="nyServersList"></div>
 <form class="ny-bind-row" data-action="saveMcNick-37"><label for="nyMcNick">Minecraft</label><input id="nyMcNick" placeholder="Ник Minecraft" maxlength="16"><button class="btn btn-small">Сохранить</button></form></div></div></section></dialog>
@@ -738,6 +738,7 @@ function forgetCV(){
  clearProfileCV()
 }
 function clearProfileCV(){
+ cvState=null;syncStaffCV(null)
  ++idRequestCV;document.getElementById('cvOwnId')?.remove()
  for(const key of [ticketKey,'cobraVisualUser','cobraVisualPrivateMessages','cobraVisualChat','cobraVisualNotifications','cobraVisualUnreadNotifs','cobraVisualFriendRequests','cobraVisualBonusState','cvLastNotice'])sessionStorage.removeItem(key)
 }
@@ -748,10 +749,31 @@ async function accountLogin(nick,password,mode){
  clearProfileCV();ticketStore.setItem(ticketKey,data.ticket)
  rememberAccount(await launcherAccess())
 }
+function syncStaffCV(state){
+ const open=document.getElementById('staffOpen')
+ if(!open)return
+ open.hidden=!(ticketStore.getItem(ticketKey)&&state?.nick&&state.admin===true)
+ if(open.hidden && document.getElementById('staff')?.open)document.getElementById('staff').close()
+}
+async function refreshStaffCV(){
+ if(!document.getElementById('cvProfile')?.open || document.getElementById('cvGuest')?.open)return
+ const ticket=ticketStore.getItem(ticketKey)
+ if(!ticket){syncStaffCV(null);return}
+ try{
+  const state=await apiCV('state')
+  if(ticket!==ticketStore.getItem(ticketKey))return
+  cvState=state
+  syncStaffCV(state)
+ }catch{ /* Keep the last confirmed state while the connection recovers. */ }
+}
+addEventListener('cv-profile-open',refreshStaffCV)
+addEventListener('focus',refreshStaffCV)
+setInterval(()=>{if(!document.hidden)refreshStaffCV()},30000)
 async function launcherAccess(){
  if(!ticketStore.getItem(ticketKey))return {}
  const a=await apiCV('state')
  cvState=a
+ syncStaffCV(a)
  applyStatsCV(a.nick,a)
  return {...a,consoleAccess:a.admin,created:Date.parse(a.created),role:a.admin?'admin':a.role==='media'?'media':'user'}
 }
@@ -1784,7 +1806,7 @@ document.querySelector('[data-action="saveMcNick-37"]').addEventListener('submit
  }
  panel.onclose=reset
  el('Open').onclick=()=>{reset();panel.showModal();el('Password').focus()}
- launcherAccess().then(a=>{if(a.consoleAccess)el('Open').hidden=false}).catch(()=>{})
+ syncStaffCV(cvState)
 })()
 </script><style>
 #avatarEdit{position:relative;display:grid;place-items:center;justify-self:center;align-self:center;width:92px;height:92px;background:none;border:0;border-radius:50%;padding:0;margin:0 auto 12px;cursor:pointer;isolation:isolate;box-shadow:0 0 0 1px #8dfac54a,0 6px 24px #0004;transition:box-shadow .22s}
