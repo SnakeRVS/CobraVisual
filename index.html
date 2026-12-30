@@ -512,7 +512,7 @@ header nav .nav-link{padding-inline:8px;white-space:nowrap}
 
 <main class="hero" id="home">
 <div class="intro">
-<div class="edition"><i></i>Minecraft Java Edition <b>1.21.11</b></div>
+<div class="edition"><i></i>Minecraft Java Edition <b>1.21.11</b></div><div style="display:flex;align-items:center;gap:7px;color:#a6eace;font-size:14px;margin:10px 0"><span style="background:#76efbe;box-shadow:0 0 12px #76efbe;border-radius:50%;width:7px;height:7px"></span>Сейчас играют <strong id="cvPlaying">—</strong><a style="color:#d7eee6;margin-left:10px" href="#wardrobe">Примерочная ↘</a></div>
 <h1>Cobra<span>Visual</span></h1>
 <p>Настрой Minecraft под себя. Меняй интерфейс, выбирай косметику и добавляй эффекты для каждого боя.</p>
 <div class="hero-btns"><a class="btn-main" href="https://github.com/SnakeRVS/CobraVisual-Releases/releases/latest/download/CobraVisual-Installer.exe" data-action="trackDownload-35"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Скачать лаунчер</a><a href="http://127.0.0.1:18421/" class="btn-sub">Открыть лаунчер <span>↗</span></a><a href="#cv-demo" class="btn-sub">ClickGUI ↓</a></div>
@@ -521,6 +521,7 @@ header nav .nav-link{padding-inline:8px;white-space:nowrap}
 <div class="art" aria-hidden="true"><div class="orbit"></div><img src="portrait-green.png" alt="" fetchpriority="high"><i>✦</i><i>✧</i><i>✦</i></div>
 </main>
 <div style="width:min(90%,1110px);margin:56px auto 72px;display:grid;grid-template-columns:minmax(0,1fr)"><div id="cv-demo"></div></div><script src="click-demo.js?v=31c" defer></script>
+<div id="wardrobe" style="width:min(90%,1110px);margin:0 auto 56px;scroll-margin-top:100px"></div><script src="wardrobe.js" defer></script>
 <section class="showcase" aria-label="Возможности CobraVisual">
 <div class="battle"><img src="chamber.png" alt="Игрок с булавой атакует в медном подземелье"><div><small>01 &nbsp; / &nbsp; В БОЮ</small><h2>Боевые эффекты</h2><p>Следи за комбо и выбирай анимацию победы.</p></div></div>
 <div class="quick"><a href="#profile"><svg viewBox="0 0 24 24"><path d="M4 20v-6m7 6V5m7 15V9"/></svg><div><h3>Моя статистика</h3><p>Время в игре и любимые серверы</p></div><b>↗</b></a>
@@ -2630,10 +2631,27 @@ setInterval(news,15000);addEventListener('focus',news);setTimeout(news,2200)
  const el=id=>document.getElementById(id),token=()=>ticketStore.getItem(ticketKey)
  const rpc=(op,data={})=>callCV('cv_presence',{ticket:token(),info:{op,...data}})
  const node=(tag,text='')=>{const e=document.createElement(tag);e.textContent=text;return e}
+ const liveAPI=(op,info={})=>callCV('cv_live',{ticket:op==='read'?null:token(),info:{op,...info}})
+ const total=el('cvPlaying')
+ async function updateCount(){
+  if(!total||document.hidden)return
+  try{const x=await liveAPI('read',{names:[]});total.textContent=Number.isInteger(x.count)?x.count:'—'}catch{total.textContent='—'}
+ }
+ updateCount();setInterval(updateCount,16000);document.addEventListener('visibilitychange',updateCount)
  const fmt=new Intl.RelativeTimeFormat('ru')
  function paint(e,u){
   const age=u?.age
   e.classList.add('cvLive')
+  if(u?.game||u?.launcher){
+   e.dataset.live=u.game?'game':'online'
+   e.textContent=u.game?'В сети · В игре':'В сети · В лаунчере'
+   if(u.game&&u.server&&panes.some(p=>p.live===e)){
+    const addr=node('span','Сервер · '+u.server)
+    addr.style.cssText='display:block;flex-basis:100%;overflow-wrap:anywhere;color:#c5e1ec'
+    e.append(addr);e.style.flexWrap='wrap'
+   }
+   return
+  }
   e.dataset.live=u?.game?'game':age!=null&&age<50?'online':'off'
   e.textContent=u?.game?'В игре':age==null?'Не в сети':age<50?'В сети':'Был '+fmt.format(-Math.max(1,Math.floor(age/(age<3600?60:age<86400?3600:86400))),age<3600?'minute':age<86400?'hour':'day')
  }
@@ -2651,6 +2669,10 @@ setInterval(news,15000);addEventListener('focus',news);setTimeout(news,2200)
   try{
    const users={}
    for(let i=0;i<Math.max(1,names.length);i+=100)Object.assign(users,(await rpc('pulse',{names:names.slice(i,i+100)})).users)
+   for(let i=0;i<names.length;i+=100){
+    const detail=await liveAPI('read',{names:names.slice(i,i+100)}).catch(()=>null)
+    for(const [name,state] of Object.entries(detail?.users||{}))users[name]={...users[name],...state}
+   }
    if(n===generation)for(const [k,e] of pairs)paint(e,users[k.toLowerCase()])
   }catch{if(n===generation)for(const [,e] of pairs){e.dataset.live='off';e.textContent='Статус недоступен'}}
  }
@@ -2660,6 +2682,22 @@ setInterval(news,15000);addEventListener('focus',news);setTimeout(news,2200)
   const d=el(self?'cvProfile':'cvGuest'),live=node('span'),section=node('section')
   live.className='cvLive';section.className='cvWall';section.hidden=true
   d.querySelector(self?'#profileNick':'#cvGuest h3').after(live)
+  if(self){
+   const label=node('label'),ck=node('input'),note=node('span','Показывать адрес сервера в профиле')
+   label.style.cssText='display:flex;align-items:center;gap:9px;margin:12px 22px;color:#b8d5ca;font-size:13px;cursor:pointer'
+   ck.type='checkbox';ck.disabled=true;ck.style.cssText='width:16px;height:16px;accent-color:#76efbe'
+   label.append(ck,note);d.append(label)
+   const save=async op=>{
+    const id=token();if(!id)return
+    ck.disabled=true
+    try{const a=await liveAPI(op,{share:ck.checked});if(id!==token())return
+     ck.checked=a.share===true;note.textContent='Показывать адрес сервера в профиле';schedule()
+    }catch{if(op==='privacy')ck.checked=!ck.checked;note.textContent='Не удалось обновить показ адреса. Открой профиль снова.'}
+    finally{if(id===token())ck.disabled=false}
+   }
+   addEventListener('cv-profile-open',()=>{if(d.open&&!el('cvGuest').open)save('settings')})
+   ck.onchange=()=>save('privacy')
+  }
   d.append(section)
   section.innerHTML='<h3>Стена профиля</h3><form><textarea maxlength="500" required rows="2" placeholder="Написать публичный комментарий…" aria-label="Комментарий"></textarea><button>Отправить</button></form><small role="status"></small><div translate="no"></div>'
   const p={d,live,nick:'',seq:0,key:''};panes.push(p)
