@@ -698,35 +698,40 @@ function apiCV(op,info={}){
  if(!ticket)throw Error('Сначала войди в аккаунт')
  return callCV('cv_api',{ticket,op,info})
 }
-// Private CobraID, fetched only when the owner opens their profile.
 let idRequestCV=0
+function showCobraIdCV(dialog,id){
+ if(!Number.isSafeInteger(id)||id<1)return
+ const guest=dialog.id==='cvGuest'
+ const chip=document.createElement('span')
+ chip.className='cvIdChip'
+ chip.id=guest?'cvGuestId':'cvOwnId'
+ chip.tabIndex=0
+ chip.setAttribute('role','button')
+ chip.title='Скопировать CobraID'
+ const label=document.createElement('span')
+ chip.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></svg>'
+ chip.prepend(label)
+ const title='CobraID #'+id
+ label.textContent=title
+ dialog.querySelector('.cvProfileBar button').before(chip)
+ chip.onclick=async()=>{
+  try{await navigator.clipboard.writeText(String(id));label.textContent='Скопировано'}
+  catch{getSelection().selectAllChildren(label)}
+  setTimeout(()=>label.textContent=title,1500)
+ }
+ chip.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();chip.click()}}
+}
 addEventListener('cv-profile-open',async()=>{
- const nick=document.querySelector('#cvProfile #profileNick')
- if(!nick)return
+ const dialog=document.getElementById('cvProfile')
+ if(!dialog?.open||document.getElementById('cvGuest')?.open)return
  const seq=++idRequestCV
  document.getElementById('cvOwnId')?.remove()
  const ticket=ticketStore.getItem(ticketKey)
- if(!ticket||!document.getElementById('cvProfile').open)return
- const chip=document.createElement('button')
- chip.type='button'
- chip.id='cvOwnId'
- chip.title='Скопировать CobraID'
- chip.style.cssText='display:inline-flex;align-items:center;gap:7px;padding:5px 11px;margin:6px auto;border-radius:20px;border:1px solid #78edc533;color:#99efcc;background:#78edc510;font-weight:600;line-height:1.35;font-family:inherit;font-size:12px;cursor:pointer;font-variant-numeric:tabular-nums'
- const label=document.createElement('span')
- chip.innerHTML='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></svg>'
- chip.prepend(label)
+ if(!ticket)return
  try{
   const {id}=await callCV('cv_cobra_id',{ticket})
-  if(seq!==idRequestCV||!Number.isSafeInteger(id)||id<1)return
-  const title='CobraID #'+id
-  label.textContent=title
-  nick.after(chip)
-  chip.onclick=async()=>{
-   try{await navigator.clipboard.writeText(String(id));label.textContent='Скопировано'}
-   catch{label.textContent=title;getSelection().selectAllChildren(label)}
-   setTimeout(()=>label.textContent=title,1500)
-  }
- }catch{ /* A temporary outage must not block profile access. */ }
+  if(seq===idRequestCV && dialog.open)showCobraIdCV(dialog,id)
+ }catch{}
 })
 function forgetCV(){
  ticketStore.removeItem(ticketKey)
@@ -1739,6 +1744,7 @@ document.querySelector('[data-action="saveMcNick-37"]').addEventListener('submit
   button.onclick=async()=>{
    const nick=users.value,minutes=Number(el('Time').value)
    if(!nick||busy)return feedback('Выбери аккаунт')
+   if(['ban','block'].includes(action)&&users.selectedOptions[0]?.dataset.role==='admin')return feedback('Администратора нельзя забанить или заблокировать')
    const summary=label+' · '+nick+(action==='grant'?' · '+el('Plan').selectedOptions[0].text:'')+(['mute','ban'].includes(action)?' · '+el('Time').selectedOptions[0].text:'')
    if(!confirm(summary+'?'))return
    busy=true
@@ -1892,6 +1898,13 @@ html:has(:is(#cvProfile,#cvGuest)[open]){overflow:hidden;scrollbar-gutter:stable
 .cvProfileBar{display:flex;align-items:center;gap:12px;padding:18px 24px;border-bottom:1px solid #ffffff12}
 .cvProfileBar svg{width:21px;height:21px;stroke:#8ce5c0;fill:none;stroke-width:1.75;stroke-linecap:round}
 .cvProfileBar h2{font-size:18px;letter-spacing:-.4px;margin:0}
+
+.cvProfileBar .cvIdChip{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;margin:0;padding:6px 11px;background:#78edc510;border:1px solid #78edc533;color:#99efcc;border-radius:20px;font:600 12px/1.35 system-ui;cursor:pointer;font-variant-numeric:tabular-nums;transition:background .18s}
+.cvProfileBar .cvIdChip:hover{background:#78edc529}
+.cvProfileBar .cvIdChip svg{width:13px;height:13px}
+#cvGuest .cvProfileBar #cvGuestId{margin-left:auto}
+#cvGuest .cvProfileBar #cvGuestId+button{margin-left:0}
+@media(max-width:560px){.cvProfileBar{flex-wrap:wrap;gap:7px;padding:12px}.cvProfileBar>svg{display:none}.cvProfileBar h2{font-size:14px}.cvProfileBar .cvIdChip{padding:5px 8px;font-size:11px}#cvProfileBalance{order:4;flex-basis:100%;text-align:right}#cvOwnId{margin-left:auto}}
 #cvProfileBalance{margin-left:auto;font-size:14px;color:#a6f4ce;background:#78eeb614;border-radius:20px;padding:6px 13px;font-weight:600}
 #cvProfileClose{display:grid;place-items:center;cursor:pointer;background:#ffffff09;border:1px solid #ffffff12;border-radius:12px;width:36px;height:36px;transition:background .18s}
 #cvProfileClose:hover{background:#ffffff1a}
@@ -1999,6 +2012,7 @@ img[data-owner]:is(:hover,:focus-visible){box-shadow:0 0 0 2px #81e9bc;transform
  let seq=0,timer
  window.cvShowPlayer=async name=>{
   const id=++seq
+  el('cvGuestId')?.remove()
   clearTimeout(timer)
   d.classList.remove('leaving')
   window.dispatchEvent(new Event('cv-guest-start'));card.hidden=true;msg.hidden=false;msg.textContent='Загружаем профиль…'
@@ -2009,6 +2023,8 @@ img[data-owner]:is(:hover,:focus-visible){box-shadow:0 0 0 2px #81e9bc;transform
    if(!p.nick){msg.textContent='Профиль недоступен';return}
    img.src='avatar.png';img.dataset.owner=p.nick
    d.querySelector('h3').textContent=p.nick
+   el('cvGuestId')?.remove()
+   showCobraIdCV(d,p.cobraId)
    el('cvBadge').dataset.role=p.badge
    el('cvBadge').textContent=({admin:'ADMIN',media:'Media'})[p.badge]||'Игрок'
    el('cvRelation').textContent=cvState?.nick===p.nick?'Это вы':getFriends().some(f=>f.nick.toLowerCase()===p.nick.toLowerCase())?'У вас в друзьях':''
