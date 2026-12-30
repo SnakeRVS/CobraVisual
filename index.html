@@ -2644,5 +2644,124 @@ setInterval(news,15000);addEventListener('focus',news);setTimeout(news,2200)
  addEventListener('focus',schedule);document.addEventListener('visibilitychange',schedule);addEventListener('cobra-profile-ready',schedule);schedule()
 })()
 </script>
+<style>
+.cvTune,#cvPrefs button{background:#ffffff09;color:#dae6e9;border:1px solid #ffffff14;border-radius:11px;cursor:pointer;font:inherit;padding:10px 13px}
+button.cvTune{display:grid;place-items:center;flex:none;padding:8px;color:var(--primary);width:36px;height:36px}
+.cvTune svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round}
+#cvPrefs{margin:auto;width:min(486px,96vw);max-height:90dvh;overflow:auto;padding:22px;border-radius:22px;border:1px solid #ffffff22;color:#eef6fa;background:radial-gradient(ellipse at top left,var(--primary-bg),transparent 58%),#0e151bed;box-shadow:0 24px 96px #0009;font-size:14px;line-height:1.5;accent-color:var(--primary);color-scheme:dark}
+#cvPrefs[open]{animation:cvRise var(--cvTime) ease-out}
+@keyframes cvRise{from{opacity:0;transform:translateY(12px) scale(.98)}}
+#cvPrefs::backdrop{background:#02060a99}
+#cvPrefs .cvRow,#cvPrefs section label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#cvPrefs strong{font-size:21px}
+#cvPrefs button:hover,.cvTune:hover{border-color:var(--primary)}
+#cvPrefs .cvNav{display:flex;gap:3px;margin:18px 0;padding:4px;background:#050a0d99;border-radius:13px}
+#cvPrefs .cvNav button{flex:auto;font-size:13px;background:none;border:0;padding:10px 3px;color:#aab8bf}
+#cvPrefs button[aria-pressed=true]{background:var(--primary-bg);color:var(--primary)}
+#cvPrefs label{font-size:14px;color:#dce7ea}
+#cvPrefs section label{padding:15px 0;border-bottom:1px solid #ffffff12;flex-wrap:wrap}
+#cvPrefs input:not([type=checkbox],[type=range]){display:block;width:100%;margin:5px 0 12px;border:1px solid #ffffff20;background:#070d12;color:white;font:inherit;border-radius:11px;padding:12px}
+#cvPrefs input:focus{outline:2px solid var(--primary)}
+#cvPrefs input[type=checkbox]{width:19px;height:19px;cursor:pointer}
+#cvPrefs input[type=range]{width:42%}
+#cvPrefs small{display:block;color:#a5b7bf;line-height:1.55;margin:12px 0;font-size:13px}
+#cvPrefs button[type=submit]{background:var(--primary);color:#071213;width:100%;font-weight:700}
+#cvPrefs button:disabled{opacity:.5}
+#cvPrefs [hidden]{display:none!important}
+#cvPrefs #cvPalette button{width:32px;height:32px;border-radius:50%;padding:0;color:#101920;font-weight:bold}
+#cvPrefs output{color:var(--primary)}
+#cvPrefs #cvNotice{color:#ffb297;display:block;margin:10px 0}
+#cvPrefs .sample{background:var(--primary-bg);padding:14px;border-radius:12px;font-size:var(--cvSize);overflow-wrap:anywhere}
+#cvPrefs b,#chatMessages .chat-msg-nick{color:var(--primary)}
+html #chatMessages .chat-msg-text,html #privateChatMessages .chat-msg-text{font-size:var(--cvSize)!important}
+.cvNoFaces #chatMessages .chat-msg-avatar,.cvNoInfo #chatMessages .chat-msg-system{display:none!important}
+.cvDense #chatMessages .chat-msg{padding-block:3px;margin-block:2px;gap:6px}
+html #cvPrefs::backdrop,html #cvProfile::backdrop,html #cvGuest::backdrop,html .overlay-window,html .modal-overlay,html body header{backdrop-filter:blur(var(--cvBlur))!important}
+html body :is(button,.chat-msg,.window-container,.modal-box,.card){transition-duration:var(--cvTime)!important}
+html.cvStill *,html.cvStill *::before,html.cvStill *::after,html.cvStill dialog::backdrop{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:0s!important;scroll-behavior:auto!important}
+@media(max-width:500px){#cvProfile .cvProfileBar{gap:6px;padding:12px}#cvProfile .cvProfileBar>svg{display:none}#cvPrefs{padding:14px}#chatModal .window-header{flex-wrap:wrap;gap:6px}} </style>
+<dialog id="cvPrefs" aria-labelledby="cvPrefsTitle">
+<div class="cvRow"><strong id="cvPrefsTitle">Настройки</strong><button type="button" aria-label="Закрыть настройки">✕</button></div>
+<div class="cvNav"><button>Личные данные</button><button>Чат</button><button>Оформление</button></div>
+<form autocomplete="off">
+<label>Ник на сайте<input name="nickname" autocomplete="username" required pattern="[a-zA-Z0-9_]{3,16}" maxlength="16" title="3–16 символов, латиница, цифры и _"></label>
+<label>Текущий пароль<input name="current" type="password" required autocomplete="current-password" maxlength="72"></label>
+<label>Новый пароль<input name="next" type="password" placeholder="Оставь пустым для смены только ника" autocomplete="new-password" minlength="6" maxlength="72"></label>
+<label>Повтори новый пароль<input name="repeatPass" type="password" autocomplete="new-password" maxlength="72"></label>
+<small>Пароль от 6 до 72 символов. Латиница, цифры и знаки без пробелов. После сохранения потребуется снова войти на всех устройствах. Ник Minecraft не изменится.</small>
+<span id="cvNotice" role="status"></span><button type="submit">Сохранить и выйти</button>
+</form>
+<section hidden>
+<div class="sample"><b>CobraVisual</b> Кто сегодня в игре?</div>
+<label>Размер текста <output></output><input type="range" min="12" max="22" value="15" data-pref="size"></label>
+<label>Аватарки<input type="checkbox" checked data-pref="faces"></label>
+<label>Системные сообщения<input type="checkbox" checked data-pref="info"></label>
+<label>Компактный режим<input type="checkbox" data-pref="dense"></label>
+<label>Отправка по Enter<input type="checkbox" checked data-pref="enter"></label>
+</section>
+<section hidden>
+<div class="cvRow">Акцент сайта</div><div class="cvRow" id="cvPalette" style="margin-top:14px"></div>
+<label>Размытие <output></output><input type="range" min="0" max="36" value="14" data-pref="blur"></label>
+<label>Анимации<input type="checkbox" checked data-pref="motion"></label>
+<label>Длительность переходов <output></output><input type="range" min="80" max="600" step="20" value="220" data-pref="time"></label>
+</section>
+<div id="cvDefaults" hidden><small>Изменения сохраняются в этом браузере.</small><button>Сбросить раздел</button></div>
+</dialog>
+<script>
+;(()=>{
+const d=document.querySelector('#cvPrefs'),q=s=>d.querySelector(s),f=q('form'),root=document.documentElement
+const panels=[f,...d.querySelectorAll('section')],tabs=[...d.querySelectorAll('.cvNav button')],controls=[...d.querySelectorAll('[data-pref]')]
+const palette=['#61ebaf','#65ccff','#a89aff','#ff93c4','#ffae69','#ffe079','#d6e5ed']
+const key='cv.prefs.v1',defaults={color:0},user=()=>JSON.parse(sessionStorage.getItem('cobraVisualUser')||'{}')?.nick||''
+for(const el of controls)defaults[el.dataset.pref]=el.type==='checkbox'?el.defaultChecked:+el.defaultValue
+defaults.motion=!matchMedia('(prefers-reduced-motion: reduce)').matches
+let prefs={...defaults},page=0,original=''
+try{const saved=JSON.parse(localStorage.getItem(key)||'{}');for(const k in defaults)if(typeof saved[k]===typeof defaults[k])prefs[k]=saved[k]}catch{}
+function apply(save=true){
+ controls.forEach(el=>{
+  const k=el.dataset.pref
+  if(el.type==='checkbox')el.checked=prefs[k]
+  else{el.value=prefs[k];prefs[k]=+el.value;el.previousElementSibling.textContent=el.value+(k==='time'?' мс':' px')}
+ })
+ const c=palette[prefs.color]||palette[0]
+ for(const [k,v] of Object.entries({'primary':c,'primary-hover':'color-mix(in srgb,'+c+',white 24%)','primary-bg':c+'20',cvTime:prefs.time+'ms',cvSize:prefs.size+'px',cvBlur:prefs.blur+'px'}))root.style.setProperty('--'+k,v)
+ for(const [k,v] of Object.entries({cvNoFaces:!prefs.faces,cvNoInfo:!prefs.info,cvDense:prefs.dense,cvStill:!prefs.motion}))root.classList.toggle(k,v)
+ q('[data-pref=time]').disabled=!prefs.motion
+ ;[...q('#cvPalette').children].forEach((el,i)=>{el.textContent=c===palette[i]?'✓':'';el.setAttribute('aria-pressed',String(c===palette[i]))})
+ if(save)try{localStorage.setItem(key,JSON.stringify(prefs))}catch{q('#cvDefaults small').textContent='Настройки действуют до перезагрузки.'}
+}
+palette.forEach((c,i)=>{const b=document.createElement('button');b.style.background=c;b.setAttribute('aria-label',['Мята','Небо','Лаванда','Сакура','Персик','Лимон','Серебро'][i]);b.onclick=()=>{prefs.color=i;apply()};q('#cvPalette').append(b)})
+controls.forEach(e=>e.oninput=()=>{prefs[e.dataset.pref]=e.type==='checkbox'?e.checked:+e.value;apply()})
+q('#cvDefaults button').onclick=()=>{for(const e of panels[page].querySelectorAll('[data-pref]'))prefs[e.dataset.pref]=defaults[e.dataset.pref];if(page===2)prefs.color=0;apply()}
+document.querySelector('#chatInput').addEventListener('keypress',e=>{if(e.key==='Enter'&&!prefs.enter)e.stopImmediatePropagation()},true)
+function show(i){page=i;panels.forEach((el,j)=>{el.hidden=i!==j;tabs[j].setAttribute('aria-pressed',String(i===j))});q('#cvDefaults').hidden=!i}
+tabs.forEach((b,i)=>b.onclick=()=>show(i))
+q('button').onclick=()=>d.close()
+d.onclose=()=>{f.reset();q('#cvNotice').textContent=''}
+;['#cvProfileClose','#chatModal .window-close-btn'].forEach((selector,i)=>{
+ const b=document.createElement('button');b.type='button';b.className='cvTune';b.title='Настройки';b.setAttribute('aria-label','Настройки')
+ b.innerHTML='<svg viewBox="0 0 24 24"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>'
+ b.onclick=()=>{original=user();f.elements.nickname.value=original;show(i);d.showModal()}
+ document.querySelector(selector).before(b)
+})
+f.onsubmit=async e=>{
+ e.preventDefault()
+ const a=f.elements,n=a.nickname.value,pw=a.next.value,notice=q('#cvNotice'),btn=q('[type=submit]')
+ if(!original||original!==user())return notice.textContent='Войди в профиль заново'
+ if(pw!==a.repeatPass.value)return notice.textContent='Пароли не совпадают'
+ if(n===original&&!pw)return notice.textContent='Введи новый ник или пароль'
+ if(!ticketStore.getItem(ticketKey))return notice.textContent='Войди в аккаунт'
+ btn.disabled=true;notice.textContent='Сохраняем…'
+ try{
+ const r=await callCV('cv_settings',{ticket:ticketStore.getItem(ticketKey),current_pass:a.current.value,new_name:n,new_pass:pw})
+ if(!r.ok)throw Error('Не удалось сохранить')
+ forgetCV();sessionStorage.setItem('cvChanged','1');location.reload()
+ }catch(err){notice.textContent=err.message}finally{btn.disabled=false}
+}
+apply(false)
+if(sessionStorage.getItem('cvChanged')){sessionStorage.removeItem('cvChanged');const msg=document.createElement('div');msg.textContent='Данные изменены. Войди снова.';msg.style.cssText='position:fixed;top:15px;left:50%;transform:translateX(-50%);background:#10251c;color:var(--primary);padding:14px;border-radius:14px;z-index:999999';document.body.append(msg);setTimeout(()=>msg.remove(),6000)}
+})()
+</script>
+
 </body>
 </html>
