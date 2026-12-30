@@ -443,8 +443,8 @@ body:has(#store[open]){overflow:hidden}
 #store:has(#payment:not([hidden])){max-width:530px}
 #payment input{background:#091114;border:1px solid #ffffff2a;color:white;padding:14px;border-radius:11px;font-size:16px;width:100%}
 #payment input:focus{outline:2px solid #61ebaf}
-#waiting{display:flex;align-items:center;gap:12px;color:#99d9ff}
-#waiting:before{content:'';border:2px solid #93d4ff33;border-top-color:#93d4ff;border-radius:50%;width:17px;height:17px;animation:rotateShop 1s linear infinite}
+
+
 @keyframes rotateShop{to{transform:rotate(360deg)}}
 #shopFeedback{color:#ff9797;line-height:1.5}
 #shopFeedback.done,#subValue{color:var(--primary)}
@@ -621,10 +621,10 @@ header nav .nav-link{padding-inline:8px;white-space:nowrap}
 <form id="payment" hidden>
 <button type="button" class="back-shop">← Все подписки</button>
 <div class="pay-title"><h3 id="payPlan"></h3><strong id="payPrice"></strong></div>
-<div id="waiting">Ожидание оплаты…</div>
-<p id="paymentNote">После оплаты FunPay выдаст ключ. Подписка начнётся после его активации.</p>
-<label for="activationKey">Введите ключ, который вам выдали после оплаты</label>
-<input id="activationKey" required maxlength="128" placeholder="Ключ из заказа FunPay" autocomplete="off" spellcheck="false">
+
+<p id="paymentNote"></p>
+<label for="activationKey">Ключ подписки</label>
+<input id="activationKey" required maxlength="128" placeholder="Введите ключ" autocomplete="off" spellcheck="false">
 <button class="redeem">Активировать ключ</button>
 <strong id="shopFeedback" role="status"></strong><a class="buy" id="goLauncher" hidden href="http://127.0.0.1:18421/">Открыть лаунчер</a>
 </form>
@@ -1198,26 +1198,26 @@ addEventListener('hashchange',highlightSection);highlightSection();
 (()=>{
  const by=id=>document.getElementById(id), modal=by('store'),pay=by('payment'),currency=by('shopCurrency'),feedback=by('shopFeedback')
  const plans=[
- ['trial','Пробная','24 часа','Познакомься с CobraVisual за один день.',1,'78874445'],
- ['week','На неделю','7 дней','Неделя, чтобы попробовать все возможности клиента.',7,'81742448'],
- ['plus','Расширенная','45 дней','Больше месяца для любимых серверов и новых эффектов.',50,'86809256'],
- ['forever','Бессрочная','Навсегда','Играй без ограничений по времени и без продлений.',180,'86809600']]
+ ['trial','Пробная','24 часа','Познакомься с CobraVisual за один день.',1],
+ ['week','На неделю','7 дней','Неделя, чтобы попробовать все возможности клиента.',7],
+ ['plus','Расширенная','45 дней','Больше месяца для любимых серверов и новых эффектов.',50],
+ ['forever','Бессрочная','Навсегда','Играй без ограничений по времени и без продлений.',180]]
  const rates={RUB:1,USD:1/81.904,CENT:100/81.904,BYN:1/27.2387,KZT:100/17.8351,UAH:10/18.2188}
  const units={RUB:'₽',USD:'$',CENT:'¢',BYN:'Br',KZT:'₸',UAH:'₴'}
- let selected,waiting=false,busy=false,resume=false
+ let selected,busy=false,resume=false
  const profile=()=>JSON.parse(sessionStorage.getItem('cobraVisualUser')||'null')
  const fmt=price=>{
   const c=currency.value
   return (c==='RUB'?'':'≈ ')+(price*rates[c]).toLocaleString('ru-RU',{maximumFractionDigits:2,minimumFractionDigits:c==='RUB'?0:2})+' '+units[c]
  }
  function render(){
-  by('plans').innerHTML=plans.map(([code,label,title,text,price,id])=>
-   '<article><small>'+label.toUpperCase()+'</small><h3>'+title+'</h3><p>'+text+'</p><div class="price">'+fmt(price)+'</div><a class="buy" target="_blank" rel="noopener noreferrer" href="https://funpay.com/lots/offer?id='+id+'">Купить ↗</a><button class="use-code">У меня есть ключ</button></article>').join('')
+  by('plans').innerHTML=plans.map(([code,label,title,text,price])=>
+   '<article><small>'+label.toUpperCase()+'</small><h3>'+title+'</h3><p>'+text+'</p><div class="price">'+fmt(price)+'</div><button class="use-code">У меня есть ключ</button></article>').join('')
   by('plans').querySelectorAll('article').forEach((card,i)=>{
-   card.querySelector('a').onclick=()=>checkout(plans[i],true)
-   card.querySelector('button').onclick=()=>checkout(plans[i],false)
+
+   card.querySelector('button').onclick=()=>checkout(plans[i])
   })
-  by('rateNote').textContent=currency.value==='RUB'?'Оплата через FunPay. Один ключ активирует одну подписку.':'Справочный пересчёт по фиксированному курсу. Итоговую сумму уточняйте на FunPay.'
+  by('rateNote').textContent='Покупки временно недоступны. Ранее выданные ключи можно активировать.'
  }
  function tab(config){
   by('subTab').setAttribute('aria-pressed',!config)
@@ -1229,16 +1229,16 @@ addEventListener('hashchange',highlightSection);highlightSection();
   if(busy)return
   pay.hidden=true;by('catalog').hidden=false;pay.reset();tab(false)
  }
- function checkout(plan,pending){
-  by('goLauncher').hidden=true;selected=plan;waiting=pending;by('catalog').hidden=true;pay.hidden=false
+ function checkout(plan){
+  by('goLauncher').hidden=true;selected=plan;by('catalog').hidden=true;pay.hidden=false
   by('payPlan').textContent=plan[2];by('payPrice').textContent=fmt(plan[4])
-  by('waiting').hidden=!pending;feedback.textContent='';feedback.className=''
+  feedback.textContent='';feedback.className=''
   pay.querySelectorAll('label,input,.redeem,#paymentNote').forEach(el=>el.hidden=false)
   const u=profile()
   by('paymentNote').textContent=u?'Подписка будет активирована для '+u.nick+'. Ключ можно использовать один раз.':'Для активации войдите в свой профиль CobraVisual.'
   pay.querySelector('.redeem').textContent=u?'Активировать ключ':'Войти для активации'
   by('activationKey').disabled=!u
-  if(!pending&&u)by('activationKey').focus()
+  if(u)by('activationKey').focus()
  }
  async function request(u,fields){
   if(fields.key!==undefined){
@@ -1270,7 +1270,7 @@ addEventListener('hashchange',highlightSection);highlightSection();
  addEventListener('cv-lang',()=>{if(lastExpiry!==null)status(lastExpiry)})
  async function refresh(){
   const u=profile();if(!u)return
-  if(resume){resume=false;modal.showModal();checkout(selected,waiting)}
+  if(resume){resume=false;modal.showModal();checkout(selected)}
   try{
    const data=await request(u,{}),current=profile()
    if(data.expires===undefined||current?.nick!==u.nick)return
@@ -1294,8 +1294,8 @@ addEventListener('hashchange',highlightSection);highlightSection();
    if(data.error){feedback.textContent=data.error;return}
    if(!Number.isSafeInteger(data.expires))throw Error()
    status(data.expires);pay.reset()
-   pay.querySelectorAll('label,input,.redeem,#paymentNote,#waiting').forEach(el=>el.hidden=true)
-   by('goLauncher').hidden=false;feedback.className='done';feedback.textContent='Успешно! Спасибо за покупку. Подписка активирована.'
+   pay.querySelectorAll('label,input,.redeem,#paymentNote').forEach(el=>el.hidden=true)
+   by('goLauncher').hidden=false;feedback.className='done';feedback.textContent='Подписка активирована.'
   }catch{feedback.textContent='Нет связи с сервером активации. Проверьте подписку в профиле.'}
   finally{busy=false;pay.querySelector('.redeem').disabled=false}
  }
@@ -1404,22 +1404,22 @@ addEventListener('hashchange',highlightSection);highlightSection();
 "БЕССРОЧНАЯ":["LIFETIME","БЕЗСТРОКОВА","БЕСТЭРМІНОВАЯ","МЕРЗІМСІЗ"],
 "Навсегда":["Lifetime","Назавжди","Назаўсёды","Мәңгілік"],
 "Играй без ограничений по времени и без продлений.":["Play without time limits or renewals.","Грай без обмежень у часі та продовжень.","Гуляй без абмежаванняў часу і падаўжэнняў.","Уақыт шектеуінсіз және жазылымды ұзартпай ойна."],
-"Купить ↗":["Buy ↗","Купити ↗","Купіць ↗","Сатып алу ↗"],
+
 "У меня есть ключ":["I have a key","У мене є ключ","У мяне ёсць ключ","Менде кілт бар"],
-"Оплата через FunPay. Один ключ активирует одну подписку.":["Pay via FunPay. Each key activates one subscription.","Оплата через FunPay. Один ключ активує одну підписку.","Аплата праз FunPay. Адзін ключ актывуе адну падпіску.","FunPay арқылы төлеу. Бір кілт бір жазылымды іске қосады."],
-"Справочный пересчёт по фиксированному курсу. Итоговую сумму уточняйте на FunPay.":["Fixed-rate estimate. Check the final price on FunPay.","Орієнтовна ціна за фіксованим курсом. Точна сума на FunPay.","Прыкладны кошт па фіксаваным курсе. Дакладная сума на FunPay.","Баға бекітілген бағаммен есептелген. Нақты соманы FunPay сайтынан қараңыз."],
+
+
 "Здесь появятся готовые настройки CobraVisual.":["CobraVisual presets are coming soon.","Тут з’являться готові налаштування CobraVisual.","Тут з’явяцца гатовыя налады CobraVisual.","Мұнда CobraVisual дайын баптаулары шығады."],
 "← Все подписки":["← All plans","← Усі підписки","← Усе падпіскі","← Барлық жазылымдар"],
-"Ожидание оплаты…":["Awaiting payment…","Очікування оплати…","Чакаем аплаты…","Төлем күтілуде…"],
-"Введите ключ, который вам выдали после оплаты":["Enter the key you received after payment","Введіть ключ, отриманий після оплати","Увядзіце ключ, атрыманы пасля аплаты","Төлемнен кейін алған кілтті енгізіңіз"],
-"Ключ из заказа FunPay":["FunPay order key","Ключ із замовлення FunPay","Ключ з замовы FunPay","FunPay тапсырысындағы кілт"],
+
+
+
 "Для активации войдите в свой профиль CobraVisual.":["Sign in to CobraVisual to activate.","Для активації увійдіть у профіль CobraVisual.","Для актывацыі ўвайдзіце ў профіль CobraVisual.","Іске қосу үшін CobraVisual профиліне кіріңіз."],
 "Подписка будет активирована для {0}. Ключ можно использовать один раз.":["Activate for {0}. Each key can only be used once.","Підписка для {0}. Ключ можна використати лише раз.","Падпіска для {0}. Ключ можна выкарыстаць толькі раз.","Жазылым {0} үшін қосылады. Кілт бір рет қолданылады."],
 "Активировать ключ":["Activate key","Активувати ключ","Актываваць ключ","Кілтті іске қосу"],
 "Войти для активации":["Sign in to activate","Увійти для активації","Увайсці для актывацыі","Іске қосу үшін кіру"],
 "Проверяем ключ…":["Checking key…","Перевіряємо ключ…","Правяраем ключ…","Кілт тексерілуде…"],
-"Успешно! Спасибо за покупку. Подписка активирована.":["Subscription activated. Thanks for your purchase!","Підписку активовано. Дякуємо за покупку!","Падпіска актываваная. Дзякуй за пакупку!","Жазылым қосылды. Сатып алғаныңызға рақмет!"],
-"Ключ не найден. Проверьте код из заказа FunPay.":["Key not found. Check your FunPay order.","Ключ не знайдено. Перевірте замовлення FunPay.","Ключ не знойдзены. Праверце замову FunPay.","Кілт табылмады. FunPay тапсырысын тексеріңіз."],
+"Подписка активирована.":["Subscription activated. Thanks for your purchase!","Підписку активовано. Дякуємо за покупку!","Падпіска актываваная. Дзякуй за пакупку!","Жазылым қосылды. Сатып алғаныңызға рақмет!"],
+
 "Этот ключ уже активирован.":["This key has already been used.","Цей ключ уже активовано.","Гэты ключ ужо актываваны.","Бұл кілт бұрын қолданылған."],
 "Выберите тариф, для которого выдан ключ.":["Select the plan this key was issued for.","Оберіть тариф, для якого видано ключ.","Выберыце тарыф, для якога выдадзены ключ.","Кілтке сәйкес тарифті таңдаңыз."],
 "Нет активной":["No active plan","Немає активної","Няма актыўнай","Белсенді емес"],
@@ -2021,9 +2021,9 @@ img[data-owner]:is(:hover,:focus-visible){box-shadow:0 0 0 2px #81e9bc;transform
 <label>Описание<textarea id="mkText" required maxlength="600" rows="3" placeholder="Что входит в товар и для какой версии игры"></textarea></label>
 </div>
 <div id="mkTwo" hidden>
-<label>Ссылка на товар FunPay<input type="url" required maxlength="300" id="mkUrl" placeholder="https://funpay.com/lots/offer?id=…"></label>
+
 <label>Цена в рублях<input id="mkPrice" required type="number" min="0" max="5000" step="1" placeholder="0–5000"></label>
-<small>Укажите цену из объявления. Покупатель перейдёт на FunPay.</small></div>
+<small>Покупки временно недоступны. Карточку можно сохранить в каталоге.</small></div>
 <div id="mkReview" hidden></div>
 <div id="mkError" role="alert"></div>
 <div class="mkBottom"><button type="button" id="mkCancel">Отмена</button><button type="submit" id="mkNext">Далее →</button></div>
@@ -2031,7 +2031,7 @@ img[data-owner]:is(:hover,:focus-visible){box-shadow:0 0 0 2px #81e9bc;transform
 <script>
 ;(()=>{
  const $=s=>document.getElementById(s),store=$('store'),panel=$('mkPanel'),grid=$('mkGrid'),edit=$('mkEdit'),hint=$('mkHint'),err=$('mkError'),price=$('mkPrice')
- const valid=u=>/^https:\/\/funpay\.com\/lots\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\/?(?:\?[A-Za-z0-9_=&-]+)?$/.test(u)&&u.length<=300
+
  const pen=$('mkMine').querySelector('svg').outerHTML,kind=k=>k==='cfg'?'Конфиг':'Ресурспак'
  let favorites=false,notice="",cat='all',mine=false,offset=0,seq=0,cache=new Map(),signature='',timer,step=0,photo='',target=null,saving=false,encoding=false,version=0,loading=false
  const rpc=info=>callCV('cv_market',{ticket:ticketStore.getItem(ticketKey),info})
@@ -2071,17 +2071,17 @@ img[data-owner]:is(:hover,:focus-visible){box-shadow:0 0 0 2px #81e9bc;transform
    cache=new Map(list.map(x=>[x.id,x]))
    const key=JSON.stringify(list.map(x=>[x.rev,x.badge,x.mine,x.rating,x.votes,x.views,x.liked]))
    $('mkPrev').hidden=!offset;$('mkMore').hidden=data.items.length<=12
-   hint.textContent=!list.length?(mine?'У вас нет товаров по этим фильтрам.':'Здесь пока нет товаров по этим фильтрам.'):favorites?'Избранное':mine?'Мои товары · Нажмите на карточку для редактирования':$('mkSort').value==='top'?'Топ · Сначала товары Media и администраторов':'Покупка на FunPay'
+   hint.textContent=!list.length?(mine?'У вас нет товаров по этим фильтрам.':'Здесь пока нет товаров по этим фильтрам.'):favorites?'Избранное':mine?'Мои товары · Нажмите на карточку для редактирования':$('mkSort').value==='top'?'Топ · Сначала товары Media и администраторов':'Каталог игроков'
    if(notice){hint.textContent=notice;notice=''}
    if(signature===key)return
    signature=key;grid.replaceChildren()
    for(const x of list){
-    if(!valid(x.link))continue
+
     const a=document.createElement('div');a.className='mkCard';a.translate=false
-    a.innerHTML='<div class="mkCover"><img alt="">'+(x.mine?'<button class="mkPen">'+pen+' Изменить</button>':'')+'</div><div class="mkBody"><div class="mkMeta">'+kind(x.category)+' · <button></button><b></b></div><h3></h3><p></p><div class="mkBottom"><strong></strong><a class="mkBuy" target="_blank" rel="noopener noreferrer nofollow">FunPay ↗</a></div></div>'
+    a.innerHTML='<div class="mkCover"><img alt="">'+(x.mine?'<button class="mkPen">'+pen+' Изменить</button>':'')+'</div><div class="mkBody"><div class="mkMeta">'+kind(x.category)+' · <button></button><b></b></div><h3></h3><p></p><div class="mkBottom"><strong></strong><button class="mkBuy">Подробнее</button></div></div>'
     const find=s=>a.querySelector(s)
     find('img').src='data:image/jpeg;base64,'+x.photo
-    find('h3').textContent=x.title;find('p').textContent=x.details;find('strong').textContent=x.price+' ₽';find('a').href=x.link
+    find('h3').textContent=x.title;find('p').textContent=x.details;find('strong').textContent=x.price+' ₽'
     const b=find('b');b.className=x.badge;b.textContent=x.badge==='admin'?'ADMIN':x.badge==='media'?'Media':''
     const author=find('.mkMeta button');author.textContent=x.nick;author.onclick=()=>openUserProfile(x.nick)
     if(x.mine)a.onclick=e=>{if(e.target.closest('.mkPen')||(mine&&!e.target.closest('button,a')))start(x)}
@@ -2103,7 +2103,7 @@ img[data-owner]:is(:hover,:focus-visible){box-shadow:0 0 0 2px #81e9bc;transform
  confirmBox.oncancel=e=>{if(removing)e.preventDefault()}
  function askDelete(x){
   const warning=$('mkWarning')
-  warning.textContent='«'+x.title+'» исчезнет из магазина у всех. Объявление на FunPay останется.'
+  warning.textContent='«'+x.title+'» исчезнет из магазина у всех.'
   confirmBox.showModal()
   $('mkYes').onclick=async()=>{
    if(removing)return
@@ -2134,14 +2134,14 @@ img[data-owner]:is(:hover,:focus-visible){box-shadow:0 0 0 2px #81e9bc;transform
  function start(x){
   if(!login())return
   target=x;photo=x?.photo||'';version++;encoding=false;$('mkForm').reset()
-  $('mkTitle').value=x?.title||'';$('mkText').value=x?.details||'';$('mkUrl').value=x?.link||'';price.value=x?.price??''
+  $('mkTitle').value=x?.title||'';$('mkText').value=x?.details||'';price.value=x?.price??''
   $('mkKind').value=x?.category||(cat==='pack'?'pack':'cfg')
   stage(1);edit.showModal()
  }
  function stage(i){
   step=i;err.textContent='';edit.scrollTop=0
   $('mkStep').textContent=(target?'Редактирование':'Новый товар')+' · '+i+' из 3'
-  $('mkHeading').textContent=['','О товаре','Ссылка и цена','Проверьте карточку'][i]
+  $('mkHeading').textContent=['','О товаре','Цена товара','Проверьте карточку'][i]
   edit.querySelector('progress').value=i
   $('mkOne').hidden=i!==1;$('mkTwo').hidden=i!==2;$('mkReview').hidden=i!==3
   $('mkCancel').textContent=i===1?'Отмена':'← Назад'
@@ -2149,8 +2149,8 @@ img[data-owner]:is(:hover,:focus-visible){box-shadow:0 0 0 2px #81e9bc;transform
   $('mkPreview').hidden=!photo||i===2
   if(photo)$('mkPreview').src='data:image/jpeg;base64,'+photo
   if(i===3){
-   const x=draft(),a=document.createElement('a');a.href=x.link;a.target='_blank';a.rel='noopener noreferrer';a.textContent=x.link
-   $('mkReview').replaceChildren(kind(x.category)+' · '+x.price+' ₽\n'+x.title+'\n\n'+x.details+'\n\n',a)
+   const x=draft()
+   $('mkReview').replaceChildren(kind(x.category)+' · '+x.price+' ₽\n'+x.title+'\n\n'+x.details)
   }
  }
  $('mkFile').onchange=async e=>{
@@ -2172,7 +2172,7 @@ img[data-owner]:is(:hover,:focus-visible){box-shadow:0 0 0 2px #81e9bc;transform
   }catch{if(v===version)err.textContent='Выберите другое изображение JPG, PNG или WebP до 10 МБ.'}
   finally{if(v===version)encoding=false}
  }
- function draft(){return {op:'save',id:target?.id,rev:target?.rev,title:$('mkTitle').value.trim(),details:$('mkText').value.trim(),category:$('mkKind').value,link:$('mkUrl').value.trim(),price:price.value,photo}}
+ function draft(){return {op:'save',id:target?.id,rev:target?.rev,title:$('mkTitle').value.trim(),details:$('mkText').value.trim(),category:$('mkKind').value,price:price.value,photo}}
  $('mkCancel').onclick=()=>{if(!saving)step===1?edit.close():stage(step-1)}
  edit.oncancel=e=>{if(saving)e.preventDefault()}
  edit.onclose=()=>{version++;photo='';target=null}
@@ -2181,7 +2181,7 @@ img[data-owner]:is(:hover,:focus-visible){box-shadow:0 0 0 2px #81e9bc;transform
   const x=draft()
   if(x.title.length<2||!x.details||!photo||encoding){err.textContent=encoding?'Обрабатываем обложку…':'Нужны название от двух символов, описание и обложка.';return}
   if(step===1)return stage(2)
-  if(!valid(x.link)){err.textContent='Укажите прямую ссылку https://funpay.com/lots/offer?id=…';return}
+
   if(!/^[0-9]{1,4}$/.test(x.price)||Number(x.price)>5000){err.textContent='Укажите целую цену от 0 до 5 000 ₽.';return}
   if(step===2)return stage(3)
   saving=true;$('mkNext').disabled=true;err.textContent=''
@@ -2248,8 +2248,8 @@ img[data-owner]:is(:hover,:focus-visible){box-shadow:0 0 0 2px #81e9bc;transform
 <dialog class="soBox" id="soDetails" aria-labelledby="soTitle">
 <div class="soBar"><h2 id="soTitle" translate="no"></h2><button aria-label="Закрыть" data-close>✕</button></div>
 <img id="soImage" alt=""><p translate="no" id="soDesc"></p>
-<div class="soBar"><button id="soAuthor"></button><a class="mkBuy" id="soLink" target="_blank" rel="noopener noreferrer"></a></div>
-<div id="soTools" class="soBar"><button id="soClaim">Я купил на FunPay</button><button id="soFlag">Пожаловаться</button></div>
+<div class="soBar"><button id="soAuthor"></button><strong id="soPrice"></strong></div>
+<div id="soTools" class="soBar"><button id="soFlag">Пожаловаться</button></div>
 <div id="soWrite"><div id="soStars" aria-label="Оценка"></div><textarea id="soText" maxlength="400" rows="2" placeholder="Напишите отзыв"></textarea><div class="soBar"><small>Одна оценка на аккаунт</small><button class="soGo" id="soRate">Сохранить отзыв</button></div></div>
 <p role="status" id="soStatus"></p><h3>Отзывы</h3><div id="soRows" translate="no"></div></dialog>
 <dialog class="soBox" id="soStyle" aria-label="Оформление профиля">
@@ -2286,27 +2286,27 @@ async function action(op,data={},question){
   await api(op,{id:p.id,rev:p.rev,...data})
   if(current!==p)return
   if(op==='moderate'){dialog.close();$('soReports').click();return}
-  if(op==='claim')$('soClaim').disabled=true
+
   if(op==='rate'||op==='eraseReview')await detail(p)
   status.textContent=({rate:'Отзыв сохранён',flag:'Жалоба отправлена',claim:'Продавец получил сообщение',eraseReview:'Отзыв удалён'})[op]
  }catch(e){if(current===p)status.textContent=e.message}
 }
 $('soRate').onclick=()=>stars?action('rate',{stars,body:$('soText').value.trim()}):status.textContent='Выберите оценку от 1 до 5'
-$('soClaim').onclick=()=>action('claim',{},'Сообщить продавцу о покупке? Оплату он проверит в заказах FunPay.')
+
 $('soFlag').onclick=()=>{const body=prompt('Что не так с товаром? От 3 до 250 символов.');if(body!==null)action('flag',{body:body.trim()})}
 async function detail(x){
  const n=++serial;current=x
  $('soTitle').textContent=x.title;$('soDesc').textContent=x.details
  $('soImage').src='data:image/jpeg;base64,'+x.photo
  $('soAuthor').textContent=x.nick;check($('soAuthor'),x.badge);$('soAuthor').onclick=()=>openUserProfile(x.nick)
- $('soLink').href=x.link;$('soLink').textContent=x.price+' ₽ · FunPay ↗'
+ $('soPrice').textContent=x.price+' ₽'
  $('soWrite').hidden=$('soTools').hidden=x.mine||!token()
- $('soClaim').disabled=true;score(0);$('soText').value='';rows.replaceChildren();status.textContent='Загрузка…'
+ score(0);$('soText').value='';rows.replaceChildren();status.textContent='Загрузка…'
  if(!dialog.open){dialog.showModal();dialog.scrollTop=0}
  try{
   const data=await api('detail',{id:x.id})
   if(n!==serial)return
-  $('soClaim').disabled=!!data.claimed
+
   status.textContent=!token()?'Войдите, чтобы оставить отзыв':data.rows.length?'':'Пока нет отзывов'
   for(const r of data.rows){
    const box=node('div',''),bar=node('div','','soBar')
@@ -2325,6 +2325,7 @@ window.soCard=(a,x,refresh,login,mine)=>{
  })
  heart.className='soHeart';heart.setAttribute('aria-pressed',x.liked);heart.setAttribute('aria-label',x.liked?'Убрать из избранного':'В избранное')
  cover.append(heart);check(a.querySelector('.mkMeta b'),x.badge)
+ a.querySelector('.mkBuy').onclick=()=>detail(x)
  const stats=btn('',()=>detail(x));stats.className='soStats'
  stats.append(node('span',x.votes?'★ '+Number(x.rating).toFixed(1)+' ('+x.votes+')':'☆ Нет оценок'),node('small','◉ '+x.views),node('b','Отзывы ↗'))
  stats.title='Просмотры уникальных игроков';a.querySelector('.mkBottom').before(stats)
@@ -2336,14 +2337,14 @@ $('soReports').onclick=async()=>{
  try{
   const d=await api('flags');flags.textContent=d.rows.length?'':'Жалоб нет'
   for(const r of d.rows){
-   const box=node('div',''),bar=node('div','','soBar'),a=node('a','FunPay ↗')
-   a.href=r.link;a.target='_blank';a.rel='noopener noreferrer'
+   const box=node('div',''),bar=node('div','','soBar')
+
    box.append(node('strong',r.title+' · '+r.seller),node('p',r.details),node('p',r.author+' · '+r.flag))
    const decide=async op=>{
     if(op==='moderate'&&!confirm('Удалить товар «'+r.title+'» вместе с отзывами?'))return
     try{await api(op,{id:r.id,rev:r.rev,author:r.author});$('soReports').click()}catch(e){box.append(node('p',e.message))}
    }
-   bar.append(a,btn('Отзывы',async()=>{
+   bar.append(btn('Отзывы',async()=>{
     try{
      const reviews=await api('detail',{id:r.id})
      const list=node('div','')
@@ -2646,7 +2647,7 @@ setInterval(news,15000);addEventListener('focus',news);setTimeout(news,2200)
 </script>
 <style>
 .cvTune,#cvPrefs button{background:#ffffff09;color:#dae6e9;border:1px solid #ffffff14;border-radius:11px;cursor:pointer;font:inherit;padding:10px 13px}
-button.cvTune{display:grid;place-items:center;flex:none;padding:8px;color:var(--primary);width:36px;height:36px}
+button.cvTune{background:var(--primary-bg);border-color:transparent;height:34px!important;display:grid;place-items:center;flex:none;padding:8px;color:var(--primary);width:36px;height:36px}
 .cvTune svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round}
 #cvPrefs{margin:auto;width:min(486px,96vw);max-height:90dvh;overflow:auto;padding:22px;border-radius:22px;border:1px solid #ffffff22;color:#eef6fa;background:radial-gradient(ellipse at top left,var(--primary-bg),transparent 58%),#0e151bed;box-shadow:0 24px 96px #0009;font-size:14px;line-height:1.5;accent-color:var(--primary);color-scheme:dark}
 #cvPrefs[open]{animation:cvRise var(--cvTime) ease-out}
@@ -2679,7 +2680,7 @@ html #chatMessages .chat-msg-text,html #privateChatMessages .chat-msg-text{font-
 html #cvPrefs::backdrop,html #cvProfile::backdrop,html #cvGuest::backdrop,html .overlay-window,html .modal-overlay,html body header{backdrop-filter:blur(var(--cvBlur))!important}
 html body :is(button,.chat-msg,.window-container,.modal-box,.card){transition-duration:var(--cvTime)!important}
 html.cvStill *,html.cvStill *::before,html.cvStill *::after,html.cvStill dialog::backdrop{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:0s!important;scroll-behavior:auto!important}
-@media(max-width:500px){#cvProfile .cvProfileBar{gap:6px;padding:12px}#cvProfile .cvProfileBar>svg{display:none}#cvPrefs{padding:14px}#chatModal .window-header{flex-wrap:wrap;gap:6px}} </style>
+@media(max-width:500px){#cvProfile .cvProfileBar{gap:6px;padding:12px}#cvProfile .cvProfileBar>svg{display:none}#cvPrefs{padding:14px}#chatModal .window-header{flex-wrap:wrap;gap:6px}} @media(max-width:620px){header .header-right{flex-wrap:wrap;justify-content:center;gap:5px}} </style>
 <dialog id="cvPrefs" aria-labelledby="cvPrefsTitle">
 <div class="cvRow"><strong id="cvPrefsTitle">Настройки</strong><button type="button" aria-label="Закрыть настройки">✕</button></div>
 <div class="cvNav"><button>Личные данные</button><button>Чат</button><button>Оформление</button></div>
@@ -2738,12 +2739,12 @@ function show(i){page=i;panels.forEach((el,j)=>{el.hidden=i!==j;tabs[j].setAttri
 tabs.forEach((b,i)=>b.onclick=()=>show(i))
 q('button').onclick=()=>d.close()
 d.onclose=()=>{f.reset();q('#cvNotice').textContent=''}
-;['#cvProfileClose','#chatModal .window-close-btn'].forEach((selector,i)=>{
+{
  const b=document.createElement('button');b.type='button';b.className='cvTune';b.title='Настройки';b.setAttribute('aria-label','Настройки')
- b.innerHTML='<svg viewBox="0 0 24 24"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>'
- b.onclick=()=>{original=user();f.elements.nickname.value=original;show(i);d.showModal()}
- document.querySelector(selector).before(b)
-})
+ b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-controls','cvPrefs');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>'
+ b.onclick=()=>{original=user();f.elements.nickname.value=original;tabs[0].disabled=!original;tabs[0].title=original?'':'Войдите для изменения данных';show(original?0:2);d.showModal()}
+ document.querySelector('header .lang-box').after(b)
+}
 f.onsubmit=async e=>{
  e.preventDefault()
  const a=f.elements,n=a.nickname.value,pw=a.next.value,notice=q('#cvNotice'),btn=q('[type=submit]')
