@@ -1198,10 +1198,10 @@ addEventListener('hashchange',highlightSection);highlightSection();
 (()=>{
  const by=id=>document.getElementById(id), modal=by('store'),pay=by('payment'),currency=by('shopCurrency'),feedback=by('shopFeedback')
  const plans=[
- ['trial','Пробная','24 часа','Познакомься с CobraVisual за один день.',1],
- ['week','На неделю','7 дней','Неделя, чтобы попробовать все возможности клиента.',7],
- ['plus','Расширенная','45 дней','Больше месяца для любимых серверов и новых эффектов.',50],
- ['forever','Бессрочная','Навсегда','Играй без ограничений по времени и без продлений.',180]]
+ ['trial','Пробная','24 часа','Познакомься с CobraVisual за один день.',25],
+ ['week','На неделю','7 дней','Неделя, чтобы попробовать все возможности клиента.',49],
+ ['plus','Расширенная','45 дней','Больше месяца для любимых серверов и новых эффектов.',130],
+ ['forever','Бессрочная','Навсегда','Играй без ограничений по времени и без продлений.',250]]
  const rates={RUB:1,USD:1/81.904,CENT:100/81.904,BYN:1/27.2387,KZT:100/17.8351,UAH:10/18.2188}
  const units={RUB:'₽',USD:'$',CENT:'¢',BYN:'Br',KZT:'₸',UAH:'₴'}
  let selected,busy=false,resume=false
