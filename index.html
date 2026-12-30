@@ -1970,7 +1970,7 @@ img[data-owner]:is(:hover,:focus-visible){box-shadow:0 0 0 2px #81e9bc;transform
   const id=++seq
   clearTimeout(timer)
   d.classList.remove('leaving')
-  card.hidden=true;msg.hidden=false;msg.textContent='Загружаем профиль…'
+  window.dispatchEvent(new Event('cv-guest-start'));card.hidden=true;msg.hidden=false;msg.textContent='Загружаем профиль…'
   if(!d.open)d.showModal()
   try{
    const p=await callCV('cv_public_profile',{player_name:name})
@@ -2529,6 +2529,119 @@ setInterval(news,15000);addEventListener('focus',news);setTimeout(news,2200)
   el('cropApply').textContent=wide?'Применить':'Сохранить аватарку'
   reset();d.showModal();resolveCrop=resolve
  })
+})()
+</script>
+<style>
+.cvLive{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:500;line-height:20px;color:#a7b8bd}
+.cvLive:before{content:'';width:7px;height:7px;background:currentColor;border-radius:50%}
+.cvLive[data-live=online]{color:#83e9b9}
+.cvLive[data-live=game]{color:#81d6ff}
+.cvLive:is([data-live=online],[data-live=game]):before{box-shadow:0 0 9px currentColor}
+.cvWall{margin:0 22px 22px;padding:17px;border-radius:18px;border:1px solid #ffffff14;background:#101f2480;overflow-wrap:anywhere}
+.cvWall h3{font-size:17px!important;margin:0 0 12px!important}
+.cvWall form{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cvWall textarea{font:inherit;font-size:14px;color:inherit;min-width:120px;flex:1;background:#071317aa;padding:12px;border-radius:12px;resize:vertical;border:1px solid #ffffff1a;outline-color:#80e7b5}
+.cvWall button{font:inherit;font-size:13px;border:0;background:none;color:#a0e8ce;cursor:pointer}
+.cvWall form button{background:#96e9c2;color:#041c18;font-weight:650;padding:11px 15px;border-radius:11px}
+.cvWall button:disabled{opacity:.55}
+.cvWall article{padding:12px 0;border-top:1px solid #ffffff12}
+.cvWall article:last-child{padding-bottom:0}
+.cvWall article>div{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cvWall article p{margin:6px 0 0;font-size:14px;line-height:1.55;white-space:pre-wrap}
+.cvWall article button:last-child{color:#ffa99e;margin-left:auto}
+.cvWall small,.cvWall time{font-size:12px;color:#a2b9ba;display:block}
+.cvWall small{margin:9px 0}
+.cvWall [hidden]{display:none}
+@media(max-width:600px){.cvWall{margin:0 12px 12px;padding:13px}}
+</style>
+<script>
+;(()=>{
+ const el=id=>document.getElementById(id),token=()=>ticketStore.getItem(ticketKey)
+ const rpc=(op,data={})=>callCV('cv_presence',{ticket:token(),info:{op,...data}})
+ const node=(tag,text='')=>{const e=document.createElement(tag);e.textContent=text;return e}
+ const fmt=new Intl.RelativeTimeFormat('ru')
+ function paint(e,u){
+  const age=u?.age
+  e.classList.add('cvLive')
+  e.dataset.live=u?.game?'game':age!=null&&age<50?'online':'off'
+  e.textContent=u?.game?'В игре':age==null?'Не в сети':age<50?'В сети':'Был '+fmt.format(-Math.max(1,Math.floor(age/(age<3600?60:age<86400?3600:86400))),age<3600?'minute':age<86400?'hour':'day')
+ }
+ const panes=[]
+ let generation=0
+ async function pulse(){
+  if(document.hidden)return
+  const n=++generation,pairs=panes.filter(p=>p.d.open&&p.nick).map(p=>[p.nick,p.live])
+  document.querySelectorAll('.friend-item').forEach(row=>{
+   const name=row.querySelector('.friend-name'),state=row.querySelector('.friend-status')
+   if(name&&state&&state.getClientRects().length)pairs.push([name.textContent,state])
+  })
+  if(!token()&&!pairs.length)return
+  const names=[...new Set(pairs.map(([k])=>k.toLowerCase()))]
+  try{
+   const users={}
+   for(let i=0;i<Math.max(1,names.length);i+=100)Object.assign(users,(await rpc('pulse',{names:names.slice(i,i+100)})).users)
+   if(n===generation)for(const [k,e] of pairs)paint(e,users[k.toLowerCase()])
+  }catch{if(n===generation)for(const [,e] of pairs){e.dataset.live='off';e.textContent='Статус недоступен'}}
+ }
+ let timer
+ function schedule(){clearTimeout(timer);timer=setTimeout(pulse,250)}
+ for(const self of [true,false]){
+  const d=el(self?'cvProfile':'cvGuest'),live=node('span'),section=node('section')
+  live.className='cvLive';section.className='cvWall';section.hidden=true
+  d.querySelector(self?'#profileNick':'#cvGuest h3').after(live)
+  d.append(section)
+  section.innerHTML='<h3>Стена профиля</h3><form><textarea maxlength="500" required rows="2" placeholder="Написать публичный комментарий…" aria-label="Комментарий"></textarea><button>Отправить</button></form><small role="status"></small><div translate="no"></div>'
+  const p={d,live,nick:'',seq:0,key:''};panes.push(p)
+  const form=section.querySelector('form'),input=form.querySelector('textarea'),send=form.querySelector('button'),msg=section.querySelector('small'),list=section.querySelector('div')
+  p.read=async()=>{
+   if(!d.open||!p.nick||document.hidden)return
+   const seq=++p.seq
+   try{
+    const {rows}=await rpc('list',{nick:p.nick})
+    if(seq!==p.seq)return
+    const key=JSON.stringify(rows)
+    if(key===p.key)return
+    p.key=key;list.replaceChildren()
+    msg.textContent=rows.length?'Последние комментарии · '+rows.length:'Комментариев пока нет'
+    for(const r of rows){
+     const card=node('article'),head=node('div'),author=node('button',r.nick)
+     author.onclick=()=>openUserProfile(r.nick)
+     window.cvRoleCheck(author,r.badge)
+     head.append(author,node('time',new Date(r.sent).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'})))
+     if(r.removable){
+      const del=node('button','Удалить')
+      del.onclick=async()=>{
+       if(!confirm('Удалить комментарий?'))return
+       try{await rpc('remove',{nick:p.nick,id:r.id});await p.read()}catch(e){msg.textContent=e.message}
+      }
+      head.append(del)
+     }
+     card.append(head,node('p',r.message));list.append(card)
+    }
+   }catch(e){if(seq===p.seq){p.key='';msg.textContent=e.message}}
+  }
+  form.onsubmit=async e=>{
+   e.preventDefault()
+   const message=input.value.trim(),nick=p.nick
+   if(!message||send.disabled)return
+   send.disabled=true
+   try{await rpc('post',{nick,message});if(nick===p.nick){input.value='';await p.read()}}
+   catch(e){if(nick===p.nick)msg.textContent=e.message}finally{send.disabled=false}
+  }
+  p.clear=()=>{p.seq++;p.nick='';p.key='';section.hidden=true;list.replaceChildren();input.value='';live.textContent=''}
+  d.addEventListener('close',p.clear)
+  if(!self)addEventListener('cv-guest-start',p.clear)
+  addEventListener('cv-profile-open',()=>{
+   if(!d.open||(self&&el('cvGuest').open))return
+   p.clear();p.nick=d.querySelector(self?'#profileNick':'#cvGuest h3').textContent.trim()
+   form.hidden=!token();section.hidden=false;msg.textContent='Загрузка…';live.textContent='Проверяем статус…'
+   p.read();schedule()
+  })
+ }
+ new MutationObserver(schedule).observe(el('friendsList'),{childList:true})
+ new MutationObserver(schedule).observe(el('friendsModal'),{attributes:true,attributeFilter:['class']})
+ setInterval(pulse,16000);setInterval(()=>panes.forEach(p=>p.read()),12000)
+ addEventListener('focus',schedule);document.addEventListener('visibilitychange',schedule);addEventListener('cobra-profile-ready',schedule);schedule()
 })()
 </script>
 </body>
