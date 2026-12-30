@@ -698,11 +698,42 @@ function apiCV(op,info={}){
  if(!ticket)throw Error('Сначала войди в аккаунт')
  return callCV('cv_api',{ticket,op,info})
 }
+// Private CobraID, fetched only when the owner opens their profile.
+let idRequestCV=0
+addEventListener('cv-profile-open',async()=>{
+ const nick=document.querySelector('#cvProfile #profileNick')
+ if(!nick)return
+ const seq=++idRequestCV
+ document.getElementById('cvOwnId')?.remove()
+ const ticket=ticketStore.getItem(ticketKey)
+ if(!ticket||!document.getElementById('cvProfile').open)return
+ const chip=document.createElement('button')
+ chip.type='button'
+ chip.id='cvOwnId'
+ chip.title='Скопировать CobraID'
+ chip.style.cssText='display:inline-flex;align-items:center;gap:7px;padding:5px 11px;margin:6px auto;border-radius:20px;border:1px solid #78edc533;color:#99efcc;background:#78edc510;font-weight:600;line-height:1.35;font-family:inherit;font-size:12px;cursor:pointer;font-variant-numeric:tabular-nums'
+ const label=document.createElement('span')
+ chip.innerHTML='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></svg>'
+ chip.prepend(label)
+ try{
+  const {id}=await callCV('cv_cobra_id',{ticket})
+  if(seq!==idRequestCV||!Number.isSafeInteger(id)||id<1)return
+  const title='CobraID #'+id
+  label.textContent=title
+  nick.after(chip)
+  chip.onclick=async()=>{
+   try{await navigator.clipboard.writeText(String(id));label.textContent='Скопировано'}
+   catch{label.textContent=title;getSelection().selectAllChildren(label)}
+   setTimeout(()=>label.textContent=title,1500)
+  }
+ }catch{ /* A temporary outage must not block profile access. */ }
+})
 function forgetCV(){
  ticketStore.removeItem(ticketKey)
  clearProfileCV()
 }
 function clearProfileCV(){
+ ++idRequestCV;document.getElementById('cvOwnId')?.remove()
  for(const key of [ticketKey,'cobraVisualUser','cobraVisualPrivateMessages','cobraVisualChat','cobraVisualNotifications','cobraVisualUnreadNotifs','cobraVisualFriendRequests','cobraVisualBonusState','cvLastNotice'])sessionStorage.removeItem(key)
 }
 if(!ticketStore.getItem(ticketKey))forgetCV()
