@@ -3,7 +3,7 @@ const modules=[["QuickRespawn","Автоматический респавн по
 const root=document.querySelector('#cv-demo').attachShadow({mode:'open'})
 root.innerHTML=`
 <style>
-:host{display:block;width:min(1110px,90%);margin:56px auto 72px!important;scroll-margin-top:100px;color:#f5fffb;font:14px/1.45 Inter,system-ui,sans-serif;--a:#76efbe}
+:host{display:block;width:100%;margin:0;min-width:0;scroll-margin-top:100px;color:#f5fffb;font:14px/1.45 Inter,system-ui,sans-serif;--a:#76efbe}
 *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#ffffff30 transparent}
 header,nav,footer,.row,label,.tools{display:flex;align-items:center;gap:10px}
 header{justify-content:space-between;margin-bottom:20px;flex-wrap:wrap}
@@ -33,8 +33,27 @@ output{color:var(--a)}footer{margin-top:14px;flex-wrap:wrap}footer small{flex:1;
 @media(max-width:930px){.scene{padding:12px}.frame{grid-template-columns:1fr 1fr}aside{grid-column:1/-1;height:auto;padding:3px}aside b{display:none}nav{flex-direction:row;width:max-content}nav button{white-space:nowrap}}
 @media(max-width:600px){.scene{padding:5px}.frame{padding:6px;gap:4px;grid-template-columns:44% 1fr;font-size:12px}article,section{padding:6px;height:385px}.row{gap:0;padding-right:3px}.row button{padding:12px 4px}h3{font-size:15px}header p{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.tools{gap:4px;padding:4px;border-radius:16px;background:linear-gradient(110deg,#ffffff0e,#ffffff05);border:1px solid #ffffff15;box-shadow:0 6px 24px #0002;font-size:13px;font-weight:550}
+.tools svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;width:16px}
+.tools button,.tools .picker{display:flex;align-items:center;gap:9px;padding:0 13px;height:38px;border:0;border-radius:12px;cursor:pointer}
+.tools button{background:transparent;color:#bdcaca}
+.tools button:hover{background:#ffffff0b;color:white}
+.tools button:hover svg{transform:rotate(-40deg)}
+.tools svg{transition:transform .22s}
+.tools .picker{background:#ffffff0a}
+.picker svg{opacity:.65}
+.dot{position:relative;width:17px;height:17px;border-radius:50%;background:var(--a);box-shadow:0 0 0 2px #ffffff18,0 0 14px color-mix(in srgb,var(--a) 35%,transparent)}
+.tools input[type=color]{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.picker:focus-within{outline:2px solid white}
+article input[type=color]{border-radius:10px;padding:4px}
+article input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+article input[type=color]::-webkit-color-swatch{border:0;border-radius:7px}
+article input[type=color]::-moz-color-swatch{border:0;border-radius:7px}
+footer small:last-child{flex:0 0 auto;text-align:right}
+@media(max-width:680px){header{justify-content:center;text-align:center}.tools button,.tools .picker{padding:0 9px}}
 </style>
-<header><div><h2>Попробуй ClickGUI</h2><p>Выбери модуль и настрой его прямо здесь.</p></div><div class="tools">Акцент <input type="color" aria-label="Акцент интерфейса" value="#76efbe"><button>Сбросить</button></div></header>
+<header><div><h2>Попробуй ClickGUI</h2><p>Выбери модуль и настрой его прямо здесь.</p></div><div class="tools"><label class="picker"><span class="dot"><input type="color" aria-label="Акцент интерфейса" value="#76efbe"></span>Цвет меню<svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></label><button title="Вернуть исходные настройки"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg>Сбросить</button></div></header>
 <div class="scene"><div class="frame"><aside><b><img alt="" src="logo.png">CobraVisual</b><nav></nav></aside>
 <section><input type="search" aria-label="Поиск модулей" placeholder="Поиск по всем разделам"><div id="list"></div></section><article></article></div></div>
 <footer><small>Демо · Настройки сбросятся при перезагрузке страницы. Игра и аккаунт не изменятся.</small><small id="count"></small></footer>`
