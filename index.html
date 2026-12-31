@@ -1868,7 +1868,7 @@ document.querySelector('[data-action="saveMcNick-37"]').addEventListener('submit
 @media(hover:none){#avatarEdit:not(:disabled) span{inset:auto 0 0 auto;width:32px;height:32px;opacity:1;background:#10241e;border:1px solid var(--primary)}#avatarEdit span svg{transform:none;width:17px;height:17px}}
 @media(prefers-reduced-motion:reduce){#avatarEdit,#avatarEdit span,#avatarEdit svg{transition:none}}
 </style>
-<input id="avatarPicker" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+<input id="avatarPicker" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
 <script>
 ;(()=>{
  const edit=document.getElementById('avatarEdit'),picker=document.getElementById('avatarPicker')
@@ -1904,7 +1904,7 @@ document.querySelector('[data-action="saveMcNick-37"]').addEventListener('submit
      if(photos.get(k)!==prior[j])return
      const item=data.avatars[k]
      if(!item)return
-     const src=item.photo?'data:image/jpeg;base64,'+item.photo:item.revision?prior[j]?.src:fallback
+     const src=item.photo?(item.photo.startsWith('R0lG')?'data:image/gif;base64,':'data:image/jpeg;base64,')+item.photo:item.revision?prior[j]?.src:fallback
      photos.set(k,{src,rev:item.revision,time:Date.now()})
     })
     paint()
@@ -1934,10 +1934,19 @@ document.querySelector('[data-action="saveMcNick-37"]').addEventListener('submit
   if(!ticket)return showToast('Сначала войдите в аккаунт',false)
   edit.disabled=true
   try{
-   const photo=await thumbnail(file);if(!photo)return
+   const gif=file.type==='image/gif'
+   let photo
+   if(gif){
+    if(file.size>49152)throw Error('Для анимации выбери GIF до 48 КБ и 512×512')
+    const image=await createImageBitmap(file)
+    const valid=image.width<=512&&image.height<=512;image.close()
+    if(!valid)throw Error('Размер GIF до 512×512')
+    photo=btoa(String.fromCharCode(...new Uint8Array(await file.arrayBuffer())))
+   }else photo=await thumbnail(file)
+   if(!photo)return
    if(ticket!==ticketStore.getItem(ticketKey))throw Error('Сессия изменилась')
-   const saved=await callCV('cv_avatar_api',{ticket,info:{photo}})
-   photos.set(saved.nick,{src:'data:image/jpeg;base64,'+photo,rev:saved.revision,time:Date.now()})
+   const saved=await callCV(gif?'cv_gif':'cv_avatar_api',{ticket,info:{photo}})
+   photos.set(saved.nick,{src:(gif?'data:image/gif;base64,':'data:image/jpeg;base64,')+photo,rev:saved.revision,time:Date.now()})
    paint();showToast('Аватарка обновлена',true)
   }catch(e){showToast(e.message,false)}finally{edit.disabled=false}
  }
@@ -2676,12 +2685,14 @@ setInterval(news,15000);addEventListener('focus',news);setTimeout(news,2200)
  const rpc=(op,data={})=>callCV('cv_presence',{ticket:token(),info:{op,...data}})
  const node=(tag,text='')=>{const e=document.createElement(tag);e.textContent=text;return e}
  const liveAPI=(op,info={})=>callCV('cv_live',{ticket:op==='read'?null:token(),info:{op,...info}})
- const total=el('cvPlaying')
+ let counting=false
  async function updateCount(){
-  if(!total||document.hidden)return
-  try{const x=await liveAPI('read',{names:[]});total.textContent=Number.isInteger(x.count)?x.count:'—'}catch{total.textContent='—'}
+  const total=el('cvPlaying')
+  if(!total||document.hidden||counting)return
+  counting=true
+  try{const x=await liveAPI('read',{names:[]});total.textContent=Number.isInteger(x.count)?x.count:'—'}catch{total.textContent='—'}finally{counting=false}
  }
- updateCount();setInterval(updateCount,16000);document.addEventListener('visibilitychange',updateCount)
+ updateCount();setInterval(updateCount,6000);addEventListener('pageshow',updateCount);addEventListener('focus',updateCount);addEventListener('online',updateCount);document.addEventListener('visibilitychange',updateCount)
  const fmt=new Intl.RelativeTimeFormat('ru')
  function paint(e,u){
   const age=u?.age
@@ -3070,6 +3081,104 @@ addEventListener('cv-profile-open',()=>{
  if(guest.open){const nick=guest.querySelector('h3').textContent.trim();paint(guest,{});api('view',{nick}).then(s=>{if(guest.querySelector('h3').textContent.trim()===nick)paint(guest,s)}).catch(()=>{});return}
  if(own.open){$('cvDevices').replaceChildren();run('mine')}
 })
+})()
+</script>
+<style>
+.cvClub{margin:14px 22px;padding:16px;border:1px solid #a1ebdc20;background:linear-gradient(125deg,#18352f77,#101b22a8);border-radius:18px;color:#edf9f7;text-align:left;overflow-wrap:anywhere}
+.cvClub button,.cvClub input,.cvClub textarea{color:inherit;font:inherit;font-size:14px;border:1px solid #aeffe22b;border-radius:12px;background:#ffffff09;padding:10px 13px;transition:background .18s}
+.cvClub button{cursor:pointer}.cvClub button:hover,.cvClub .lit{background:#75ecc526;color:#8ef2cd}
+.cvClub button:disabled{opacity:.6;cursor:default}.cvClub input{flex:1;min-width:120px}.cvClub textarea{width:100%;resize:vertical;min-height:84px;box-sizing:border-box}
+.cvClub div{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+.cvClub small,.cvMood{color:#8ce8ce;font-size:13px;font-weight:500;overflow-wrap:anywhere;white-space:pre-wrap}
+.cvClub article{border-top:1px solid #ffffff15;margin-top:12px;padding:14px 0 0}.cvClub p{color:#d8e6e9;white-space:pre-wrap;margin:8px 0;font-size:14px}
+.cvClub b{font-size:15px}.cvClub .medal{background:#93ecc612;color:#9be7ce;border-radius:20px;padding:6px 11px;font-size:12px}
+#cvHub{margin:auto;width:min(540px,94vw);max-height:80dvh;overflow:auto;background:#0d191e;color:white;box-shadow:0 24px 80px #0008;box-sizing:border-box}
+#cvHub::backdrop{background:#020a10ad;backdrop-filter:blur(9px)}
+#cvHub h2{margin:0 auto 0 0;font-size:21px}
+</style>
+<dialog id="cvHub" class="cvClub"></dialog>
+<script>
+;(()=>{
+ const el=id=>document.getElementById(id),own=el('cvProfile'),guest=el('cvGuest'),hub=el('cvHub')
+ const api=(op,data={})=>callCV('cv_club',{ticket:ticketStore.getItem(ticketKey),info:{op,...data}})
+ function add(parent,tag,text='',cls=''){
+  const n=document.createElement(tag);n.className=cls;n.textContent=text;parent.append(n);return n
+ }
+ function button(parent,text,fn,cls=''){
+  const n=add(parent,'button',text,cls);n.type='button'
+  n.onclick=async()=>{n.disabled=true;try{await fn()}catch(e){showToast(e.message,false);if(hub.open)add(hub,'p',e.message)}finally{n.disabled=false}}
+  return n
+ }
+ let version=0
+ hub.onclose=()=>{version++;hub.replaceChildren()}
+ async function board(mode){
+  const seq=++version,ideas=mode==='ideas',staff=mode==='staff'
+  hub.replaceChildren()
+  const bar=add(hub,'div');add(bar,'h2',ideas?'Биржа идей':staff?'Очередь поддержки':'Cobra Support')
+  button(bar,'Обновить',()=>board(mode));button(bar,'Закрыть',()=>hub.close())
+  if(!hub.open)hub.showModal()
+  const data=await api(mode)
+  if(seq!==version||!hub.open)return
+  function form(parent,op,id){
+   const f=add(parent,'textarea');f.maxLength=800
+   f.placeholder=ideas?'Что добавить в CobraVisual?':staff?'Ответ администрации':'Опиши проблему. Не указывай пароли и ключи.'
+   button(parent,ideas?'Предложить идею':staff?'Ответить и закрыть':'Создать тикет',async()=>{
+    await api(op,{body:f.value.trim(),id});await board(mode)
+   },'lit')
+  }
+  if(!staff){add(hub,'p',ideas?'Идеи и голоса видны сообществу.':'Тикет виден тебе и администрации.');form(hub,ideas?'idea':'ticket')}
+  if(!data.items.length)add(hub,'p',ideas?'Предложи первую идею!':'Здесь пока нет обращений.')
+  if(ideas)data.items.sort((a,b)=>b.votes-a.votes)
+  for(const item of data.items){
+   const card=add(hub,'article')
+   add(card,'small','#'+item.id+'  ·  '+item.nick+'  ·  '+new Date(item.created).toLocaleString('ru'))
+   add(card,'p',item.body)
+   if(ideas){
+    const vote=button(card,(item.voted?'✓ ':'△ ')+item.votes,async()=>{await api('vote',{id:item.id});await board(mode)},item.voted?'lit':'')
+    vote.disabled=item.mine
+   }else if(item.answer){add(card,'small','Ответ администрации · Закрыто');add(card,'p',item.answer)}
+   else if(staff)form(card,'reply',item.id)
+   else add(card,'small','Ожидает ответа')
+  }
+ }
+ for(const d of [own,guest]){
+  const self=d===own,n=self?el('profileNick'):d.querySelector('h3')
+  if(!n)continue
+  const mood=document.createElement('span');mood.className='cvMood';n.after(mood)
+  const box=add(d,'section','','cvClub')
+  let seq=0,clicks=0,last=0
+  async function refresh(){
+   if(!d.open)return
+   const nick=n.textContent.trim(),id=++seq
+   box.replaceChildren();mood.textContent=''
+   try{
+    const s=await api('profile',{nick})
+    if(id!==seq||!d.open||nick!==n.textContent.trim())return
+    mood.textContent=s.status||''
+    const top=add(box,'div')
+    if(s.self){
+     add(top,'b','♥ '+s.likes+' · Репутация')
+     const line=add(box,'div'),input=add(line,'input')
+     input.placeholder='Твой статус ✨';input.maxLength=70;input.value=s.status||''
+     button(line,'Сохранить',async()=>{await api('status',{body:input.value});await refresh()})
+     const tools=add(box,'div')
+     button(tools,'✦ Биржа идей',()=>board('ideas'));button(tools,'Cobra Support',()=>board('tickets'))
+     if(cvState?.admin)button(tools,'Все тикеты',()=>board('staff'))
+    }else button(top,(s.liked?'♥ ':'♡ ')+s.likes+' · Репутация',async()=>{await api('like',{nick});await refresh()},s.liked?'lit':'')
+    const title=add(box,'b','Достижения · '+s.badges.length)
+    if(s.self)title.onclick=async()=>{
+     const now=Date.now();clicks=now-last<800?clicks+1:1;last=now
+     if(clicks===5){try{await api('egg');showToast('🐍 Тайный хранитель',true);await refresh()}catch(e){showToast(e.message,false)}}
+    }
+    const medals=add(box,'div')
+    for(const text of s.badges)add(medals,'span',text,'medal')
+    if(!s.badges.length)add(medals,'small','Первое достижение можно получить за аватарку.')
+   }catch(e){if(id===seq)add(box,'p',e.message)}
+  }
+  addEventListener('cv-profile-open',()=>{if(d.open&&(!self||!guest.open))refresh()})
+  d.addEventListener('close',()=>{seq++;box.replaceChildren();mood.textContent='';if(self&&hub.open)hub.close()})
+  if(d.open)refresh()
+ }
 })()
 </script>
 </body>
