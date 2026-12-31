@@ -2991,5 +2991,86 @@ if(sessionStorage.getItem('cvChanged')){sessionStorage.removeItem('cvChanged');c
  }
 })()
 </script>
+<style>
+#cvDaily{margin:12px 22px 22px;background:linear-gradient(135deg,#193834,#111826 78%);border:1px solid #ffffff15;border-radius:20px;padding:17px;color:#edfffb}
+#cvDaily summary{cursor:pointer;font-size:15px;font-weight:650;padding:5px}
+#cvDaily button,#cvDaily select{border:1px solid #ffffff1a;border-radius:11px;background:#1d3338;color:#effffd;padding:10px 13px;font:inherit;cursor:pointer}
+#cvDaily #spinGo{background:#83f1ce;color:#0a2322;font-weight:700}
+#cvDaily button:disabled{opacity:.6;cursor:default}
+#cvDaily .tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;margin:12px 0}
+#cvDaily small,#cvDaily p{font-size:13px;color:#b1ccce;line-height:1.55}
+#cvDaily details+details{margin-top:14px;border-top:1px solid #ffffff17;padding-top:10px}
+#cvDaily #disc{width:192px;height:192px;margin:22px auto 15px;border:5px solid #ffffff33;box-shadow:0 0 34px #5feace26;border-radius:50%;position:relative}
+#cvDaily #disc i{position:absolute;inset:0;text-align:center;padding:11px;color:#0b1c2d;font:bold 24px system-ui}
+#cvDaily #disc:after{content:'✦';position:absolute;inset:59px;background:#112130;border-radius:50%;display:grid;place-items:center;font-size:27px}
+#cvDaily .wheel{position:relative;text-align:center}
+#cvDaily .wheel:before{content:'▼';position:absolute;top:-19px;left:50%;transform:translateX(-50%);z-index:2;color:white;text-shadow:0 2px 6px black;font-size:25px}
+.cvTint{background:var(--nickTone) 0 center/200% 100% !important;background-clip:text!important;-webkit-text-fill-color:transparent!important}
+@media(prefers-reduced-motion:no-preference){.cvFlow{animation:cvFlow 3s ease-in-out infinite alternate!important}#cvDaily #disc{transition:transform 2.4s cubic-bezier(.15,.74,.15,1)}}
+@keyframes cvFlow{to{background-position:100% center}}
+</style>
+<script>
+;(()=>{
+const $=id=>document.getElementById(id),own=$('cvProfile'),guest=$('cvGuest')
+const api=(op,data={})=>callCV('cv_style',{ticket:op==='view'?null:ticketStore.getItem(ticketKey),info:{op,...data}})
+const palette=['#76f1c0','#8fcaff','#ba9aff','#ff9aca','#ffbf71','#f5e489','#84efed','#fb937b']
+const names=['Мята','Лёд','Ирис','Сакура','Янтарь','Золото','Бирюза','Коралл']
+const tones=['','#7fffd4,#57acff','#ffa0cf,#ac83ff','#ffdb71,#ff8667','#99eaff,#ffffff','#b0ff8c,#65eeca']
+const area=document.createElement('div');area.id='cvDaily'
+area.innerHTML='<details><summary>✦ Колесо удачи и оформление</summary><div class="wheel"><div id="disc"></div><button id="spinGo" disabled>Крутить бесплатно</button><p id="winText" role="status"></p><small>Новая рамка каждый день в 00:00 UTC. После сбора всех восьми возможны повторы.</small></div><div class="tools"><select id="cvTone" aria-label="Цвет ника"><option>Обычный ник</option><option>Аврора</option><option>Космос</option><option>Закат</option><option>Ледник</option><option>Лайм</option></select><label><input id="cvFlow" type="checkbox"> Анимация</label><select id="cvFrame" aria-label="Рамка аватара"></select><button id="cvSaveStyle">Сохранить</button></div></details><details><summary>Активные сессии</summary><div id="cvDevices"></div><button id="cvLogoutAll">Завершить остальные</button></details><p role="status" id="cvResult"></p>'
+own.append(area)
+const disc=$('disc'),tone=$('cvTone'),flow=$('cvFlow'),frame=$('cvFrame'),msg=$('cvResult')
+disc.style.background='conic-gradient(from -22.5deg,'+palette.map((v,i)=>v+' '+(45*i)+'deg '+(45*i+45)+'deg').join(',')+')'
+palette.forEach((v,i)=>{const a=document.createElement('i');a.style.transform='rotate('+i*45+'deg)';a.textContent=['✦','❄','✧','❀','☀','♛','◆','✹'][i];a.title=names[i];disc.append(a)})
+function paint(d,s){
+ const n=d===own?$('profileNick'):guest.querySelector('h3'),img=d===own?$('profileAvatar'):guest.querySelector('.cvIdentity img')
+ const t=tones[s.tone],c=palette[s.effect]
+ n.classList.toggle('cvTint',!!t);n.classList.toggle('cvFlow',!!t&&!!s.motion)
+ n.style.setProperty('--nickTone',t?'linear-gradient(110deg,'+t+','+t+')':'none')
+ if(img)img.style.boxShadow=c?'0 0 0 3px '+c+',0 0 22px '+c+'88':''
+}
+const selected=()=>({tone:tone.selectedIndex,motion:flow.checked,effect:Number(frame.value)})
+for(const x of [tone,flow,frame])x.onchange=()=>paint(own,selected())
+let busy=false,angle=0
+function render(s){
+ paint(own,s);tone.selectedIndex=s.tone;flow.checked=s.motion
+ frame.replaceChildren(new Option('Без рамки','-1'),...s.owned.map(i=>new Option('Рамка · '+names[i],i)));frame.value=s.effect
+ $('spinGo').disabled=!s.ready
+ $('winText').textContent=s.ready?'Вращение доступно':'Сегодня выпала рамка «'+names[s.prize]+'»'
+ angle=s.prize==null?0:-45*s.prize;disc.style.transform='rotate('+angle+'deg)'
+ const list=$('cvDevices');list.replaceChildren()
+ for(const v of s.sessions||[]){
+  const row=document.createElement('div');row.className='tools'
+  row.textContent=(v.current?'Этот вход':'Сессия '+v.id.slice(0,6))+' · до '+new Date(v.valid).toLocaleString('ru')
+  if(!v.current){const b=document.createElement('button');b.textContent='Завершить';b.onclick=()=>revoke(v.id);row.append(b)}
+  list.append(row)
+ }
+ $('cvLogoutAll').disabled=!s.sessions?.some(v=>!v.current)
+}
+async function run(op,data={}){
+ if(busy)return
+ busy=true;msg.textContent='';area.inert=true
+ try{
+  const s=await api(op,data)
+  if(op==='spin'){
+   angle=1440-s.prize*45;disc.style.transform='rotate('+angle+'deg)'
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)await new Promise(r=>setTimeout(r,2450))
+   disc.style.transition='none';disc.style.transform='rotate('+(-45*s.prize)+'deg)';void disc.offsetWidth;disc.style.transition=''
+  }
+  render(s)
+  if(op==='save')msg.textContent='Оформление сохранено'
+  if(op==='revoke')msg.textContent='Выбранные сессии завершены'
+ }catch(e){msg.textContent=e.message}finally{area.inert=false;busy=false}
+}
+function revoke(id){if(confirm(id==='others'?'Выйти на всех остальных устройствах?':'Завершить эту сессию?'))run('revoke',{id})}
+$('cvLogoutAll').onclick=()=>revoke('others')
+$('spinGo').onclick=()=>run('spin')
+$('cvSaveStyle').onclick=()=>run('save',selected())
+addEventListener('cv-profile-open',()=>{
+ if(guest.open){const nick=guest.querySelector('h3').textContent.trim();paint(guest,{});api('view',{nick}).then(s=>{if(guest.querySelector('h3').textContent.trim()===nick)paint(guest,s)}).catch(()=>{});return}
+ if(own.open){$('cvDevices').replaceChildren();run('mine')}
+})
+})()
+</script>
 </body>
 </html>
