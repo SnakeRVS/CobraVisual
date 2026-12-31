@@ -480,6 +480,37 @@ header nav .nav-link{padding-inline:8px;white-space:nowrap}
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebSite","name":"CobraVisual","alternateName":["Кобра Визуал","Cobra Visual"],"url":"http://cobravisual.ru/"}
 </script>
+<style>
+.cvFacts,.cvNow{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.cvNow{font-size:13px;color:#b1c9c4;padding:8px 11px;gap:7px}
+.cvNow strong{font-variant-numeric:tabular-nums;color:var(--primary)}
+.cvFacts .edition i{display:none}
+.hero .intro p{line-height:1.55;color:#bed0ce;text-wrap:pretty}
+.hero-btns .btn-main{box-shadow:0 6px 26px #52f7b21a}
+.hero-btns a:hover{transform:translateY(-2px);border-color:#85ffd566}
+body>header .nav-link:focus-visible,body>header [role=button]:focus-visible,.hero a:focus-visible,#info a:focus-visible,.lang-box:focus-within{outline:2px solid var(--primary);outline-offset:3px}
+#info{width:min(90%,1110px);margin:28px auto 48px;display:flex;flex-flow:row wrap;align-items:center;padding:26px 30px;border:1px solid #b2ffe51f;border-radius:22px;background:radial-gradient(ellipse at 100% 0,#716cff20,transparent 58%),linear-gradient(115deg,#112421,#0e151a);gap:20px}
+#info .section-title{font-size:clamp(20px,2vw,26px);letter-spacing:-.03em;margin-right:auto}
+#info .download-counter{display:flex;gap:8px;align-items:center;font-size:14px;color:#b4c9c6;border:none;background:none;padding:0}
+#info .download-counter span{font-size:19px;font-variant-numeric:tabular-nums}
+#info .discord-link{margin:0;box-shadow:none;padding:14px 20px;border-radius:13px}
+@media(max-width:950px){#info{flex-direction:column;justify-content:center;gap:14px;padding:24px 12px}#info .section-title{margin:0}}
+@media(max-width:800px){.cvFacts{justify-content:center;gap:4px}.cvFacts .edition,.cvNow{font-size:12px;padding:7px 9px}.hero .intro p{text-wrap:balance}}
+@media(max-width:620px){
+body>header nav .nav-link{font-size:clamp(10px,2.85vw,13px);padding:8px 1px;min-height:34px;display:flex;align-items:center;justify-content:center}
+body>header nav{grid-template-columns:1fr 1.25fr 1fr 1fr;gap:3px}
+body>header nav #shopOpen{grid-column:span 2}
+body>header .lang-box{min-width:44px;justify-content:center;gap:3px}
+body>header .lang-box:after{line-height:1;align-self:center}
+body .hero{padding-top:158px}
+.hero .intro{padding-top:14px}
+.hero-btns a{width:100%;max-width:380px}
+#cvRecruit{gap:12px;padding:19px}
+#cvRecruit>svg{width:41px;height:41px;padding:9px}
+#cvRecruit button{width:100%}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}.hero *,body>header *,#info *{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
 <div class="flash-effect" id="flashEffect"></div>
@@ -512,11 +543,11 @@ header nav .nav-link{padding-inline:8px;white-space:nowrap}
 
 <div id="toast" class="toast">Сообщение</div>
 
-<header><div class="logo"><img src="logo.png" alt="CobraVisual"> CobraVisual</div><nav><a href="#home" class="nav-link active">Главная</a><a data-action="openChat-28" class="nav-link">Сообщество</a><a data-action="openFriends-29" class="nav-link">Друзья</a><a href="#profile" class="nav-link">Аккаунт</a><a href="#info" class="nav-link">Контакты</a><a data-action="openBonusModal-30" class="nav-link">Бонус</a><button id="shopOpen" class="nav-link">Магазин</button></nav><div class="header-right"><label class="lang-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg><strong aria-hidden="true" id="langShort">RU</strong><select id="siteLanguage" aria-label="Язык"><option value="ru">Русский</option><option value="en">English</option><option value="uk">Українська</option><option value="be">Беларуская</option><option value="kk">Қазақша</option></select></label><div class="notification-btn" data-action="toggleNotifications-31"><div class="notif-dot" id="notifDot"></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/></svg></div><div class="notif-panel" id="notifPanel"><div class="notif-header"><h3>Уведомления</h3><span class="notif-clear" data-action="clearNotifications-32">Очистить</span></div><div class="notif-list" id="notifList"></div></div><div class="user-profile-header" id="headerProfile" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="cvProfile" aria-expanded="false" style="display:none;"><span class="avatar-wrap"><img src="avatar.png" alt="Аватар" id="headerAvatar"></span><span class="header-nick" id="headerNick">Ник</span><span class="header-balance" id="headerBalance">0 ₽</span></div><div class="user-profile-header" id="headerProfileGuest" data-action="action33-33"><div style="width:28px;height:28px;border-radius:50%;background:#333;display:flex;justify-content:center;align-items:center;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><span class="header-nick">Войти</span></div><button id="siteLogout" hidden data-action="logoutSite-34" style="cursor:pointer;background:#20283a;border:0;border-radius:8px;color:white;padding:8px 12px">Выйти</button></div></header>
+<header><div class="logo"><img src="logo.png" alt="CobraVisual"> CobraVisual</div><nav><a href="#home" class="nav-link active">Главная</a><a data-action="openChat-28" class="nav-link">Сообщество</a><a data-action="openFriends-29" class="nav-link">Друзья</a><a href="#profile" class="nav-link">Аккаунт</a><a href="#info" class="nav-link">Контакты</a><a data-action="openBonusModal-30" class="nav-link">Бонус</a><button id="shopOpen" class="nav-link">Магазин</button></nav><div class="header-right"><label class="lang-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg><strong aria-hidden="true" id="langShort">RU</strong><select id="siteLanguage" aria-label="Язык"><option value="ru">Русский</option><option value="en">English</option><option value="uk">Українська</option><option value="be">Беларуская</option><option value="kk">Қазақша</option></select></label><div class="notification-btn" aria-label="Уведомления" data-action="toggleNotifications-31"><div class="notif-dot" id="notifDot"></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/></svg></div><div class="notif-panel" id="notifPanel"><div class="notif-header"><h3>Уведомления</h3><span class="notif-clear" data-action="clearNotifications-32">Очистить</span></div><div class="notif-list" id="notifList"></div></div><div class="user-profile-header" id="headerProfile" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="cvProfile" aria-expanded="false" style="display:none;"><span class="avatar-wrap"><img src="avatar.png" alt="Аватар" id="headerAvatar"></span><span class="header-nick" id="headerNick">Ник</span><span class="header-balance" id="headerBalance">0 ₽</span></div><div class="user-profile-header" id="headerProfileGuest" data-action="action33-33"><div style="width:28px;height:28px;border-radius:50%;background:#333;display:flex;justify-content:center;align-items:center;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><span class="header-nick">Войти</span></div><button id="siteLogout" hidden data-action="logoutSite-34" style="cursor:pointer;background:#20283a;border:0;border-radius:8px;color:white;padding:8px 12px">Выйти</button></div></header>
 
 <main class="hero" id="home">
 <div class="intro">
-<div class="edition"><i></i>Minecraft Java Edition <b>1.21.11</b></div><div style="display:flex;align-items:center;gap:7px;color:#a6eace;font-size:14px;margin:10px 0"><span style="background:#76efbe;box-shadow:0 0 12px #76efbe;border-radius:50%;width:7px;height:7px"></span>Сейчас играют <strong id="cvPlaying">—</strong></div>
+<div class="cvFacts"><div class="edition"><i></i>Minecraft Java Edition <b>1.21.11</b></div><div class="cvNow"><span style="background:#76efbe;box-shadow:0 0 12px #76efbe;border-radius:50%;width:7px;height:7px"></span>Сейчас играют <strong id="cvPlaying">—</strong></div></div>
 <h1>Cobra<span>Visual</span></h1>
 <p>Кобра Визуал — визуальный клиент для Minecraft 1.21.11. Настрой HUD, выбери косметику и добавь эффекты для каждого боя.</p>
 <div class="hero-btns"><a class="btn-main" href="https://github.com/SnakeRVS/CobraVisual-Releases/releases/latest/download/CobraVisual-Installer.exe" data-action="trackDownload-35"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Скачать лаунчер</a><a href="http://127.0.0.1:18421/" class="btn-sub">Открыть лаунчер <span>↗</span></a></div>
@@ -569,7 +600,7 @@ header nav .nav-link{padding-inline:8px;white-space:nowrap}
 <div class="ny-play-servers-title">Любимые серверы</div><div class="ny-play-servers" id="nyServersList"></div>
 </div></div></section></dialog>
 
-<section id="info" class="section info-section"><h2 class="section-title">Сообщество CobraVisual</h2><div class="download-counter" id="downloadCounterBox">Скачиваний: <span id="downloadCountDisplay">0</span></div><a href="https://discord.gg/rFe99v8Prx" target="_blank" rel="noopener noreferrer" class="discord-link">
+<section id="info" class="section info-section"><h2 class="section-title">Сообщество CobraVisual</h2><div class="download-counter" id="downloadCounterBox">Скачиваний: <span id="downloadCountDisplay">—</span></div><a href="https://discord.gg/rFe99v8Prx" target="_blank" rel="noopener noreferrer" class="discord-link">
 <svg aria-hidden="true" width="30" height="24" viewBox="0 0 32 25" fill="currentColor"><path fill-rule="evenodd" d="M6 3.6Q9 1.8 12.4 1.4l1 2a23 23 0 0 1 5.2 0l1-2Q23 1.8 26 3.6c3.1 4.7 4.7 10.1 4.4 15.7a25 25 0 0 1-8 4.1l-1.7-2.9q1.9-.6 3.4-1.8l-.9-.7a16 16 0 0 1-14.4 0l-.9.7q1.5 1.2 3.4 1.8l-1.7 2.9a25 25 0 0 1-8-4.1C1.3 13.7 2.9 8.3 6 3.6ZM13.9 13c0-4-5.2-4-5.2 0s5.2 4 5.2 0Zm9.4 0c0-4-5.2-4-5.2 0s5.2 4 5.2 0Z"/></svg>Вступить в Discord
 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3M4 3h9v9"/></svg></a></section>
 
@@ -1052,9 +1083,36 @@ window.addEventListener('storage',e=>{if(e.key==='cobraVisualNotifications'||e.k
 function clearNotifications(){cvMarkRead();unreadNotifs=0;sessionStorage.setItem('cobraVisualUnreadNotifs','0');updateNotifBadge();notifications=[];sessionStorage.setItem('cobraVisualNotifications','[]');renderNotifications();}
 document.addEventListener('click',function(e){const p=document.getElementById('notifPanel'),b=document.querySelector('.notification-btn');if(p.classList.contains('show')&&!p.contains(e.target)&&!b.contains(e.target))p.classList.remove('show');});
 
-let downloads=parseInt(sessionStorage.getItem('cobraVisualDownloads'))||0;
-function updateDownloadCounter(){document.getElementById('downloadCountDisplay').textContent=downloads;}
-function trackDownload(){downloads++;sessionStorage.setItem('cobraVisualDownloads',downloads);updateDownloadCounter();document.getElementById('downloadCounterBox').classList.add('pulse');setTimeout(()=>document.getElementById('downloadCounterBox').classList.remove('pulse'),300);let u=JSON.parse(sessionStorage.getItem('cobraVisualUser'));if(u){u.downloaded=true;sessionStorage.setItem('cobraVisualUser',JSON.stringify(u));updateAllProfileData(u);}}
+async function updateDownloadCounter(){
+ const display=document.getElementById('downloadCountDisplay')
+ const key='cv.releaseCounts.v1'
+ try{
+  const cache=JSON.parse(localStorage.getItem(key))
+  if(cache && Number.isSafeInteger(cache.total)){
+   display.textContent=cache.total.toLocaleString()
+   if(Date.now()-cache.time<900000)return
+  }
+ }catch{}
+ try{
+  let total=0,files=0
+  for(let page=1;;page++){
+   const response=await fetch('https://api.github.com/repos/SnakeRVS/CobraVisual-Releases/releases?per_page=100&page='+page,{signal:AbortSignal.timeout(9000)})
+   if(!response.ok)return
+   const releases=await response.json()
+   for(const release of releases)for(const asset of release.assets){
+    if(/installer.*[.]exe$/i.test(asset.name)&&Number.isSafeInteger(asset.download_count)){
+     total+=asset.download_count
+     files++
+    }
+   }
+   if(releases.length<100)break
+  }
+  if(!files)return
+  display.textContent=total.toLocaleString()
+  localStorage.setItem(key,JSON.stringify({total,time:Date.now()}))
+ }catch{}
+}
+function trackDownload(){let u=JSON.parse(sessionStorage.getItem('cobraVisualUser'));if(u){u.downloaded=true;sessionStorage.setItem('cobraVisualUser',JSON.stringify(u));updateAllProfileData(u);}}
 
 function updateAllProfileData(u){window.dispatchEvent(new Event("cobra-profile-ready"));document.getElementById("profile").hidden=false;window.dispatchEvent(new Event("cobra-mute"));document.getElementById('siteLogout').hidden=false;sessionStorage.setItem(profileKey(u.nick),JSON.stringify(u));document.getElementById('headerNick').textContent=u.nick;document.getElementById('headerProfile').style.display='flex';document.getElementById('headerProfileGuest').style.display='none';document.getElementById('headerBalance').textContent=(u.balance||0)+' ₽';document.getElementById('profileNick').textContent=u.nick;document.getElementById('regDate').textContent=u.regDate||'-';const r=document.getElementById('userRole');r.dataset.role=u.role;if(u.role==='admin'){r.textContent='ADMIN';r.style.color='#ef4444';}else if(u.role==='media'){r.textContent='Media';r.style.setProperty('color','#ff922e','important')}else{r.textContent='Игрок';r.style.color='';}if(window.cvRoleCheck)window.cvRoleCheck(r,u.role)}
 
@@ -3228,6 +3286,24 @@ addEventListener('cv-profile-open',()=>{
  unlock.onclick=()=>sync('')
  new MutationObserver(()=>{if(!root.hidden)sync()}).observe(root,{attributes:true,attributeFilter:['hidden']})
  if(!root.hidden)sync()
+})()
+</script>
+<script>
+(()=>{
+ const header=document.querySelector('body>header')
+ if(!header)return
+ for(const el of header.querySelectorAll('nav a:not([href]),.notification-btn,.notif-clear')){
+  el.setAttribute('role','button')
+  el.tabIndex=0
+  el.addEventListener('keydown',e=>{
+   if(e.target===el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(!e.repeat)el.click()}
+  })
+ }
+ const home=header.querySelector('a[href="#home"]'),info=header.querySelector('a[href="#info"]')
+ if(home&&info)new IntersectionObserver(([entry])=>{
+  home.classList.toggle('active',!entry.isIntersecting)
+  info.classList.toggle('active',entry.isIntersecting)
+ },{threshold:.5}).observe(document.getElementById('info'))
 })()
 </script>
 </body>
