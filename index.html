@@ -515,12 +515,12 @@ header nav .nav-link{padding-inline:8px;white-space:nowrap}
 <div class="edition"><i></i>Minecraft Java Edition <b>1.21.11</b></div><div style="display:flex;align-items:center;gap:7px;color:#a6eace;font-size:14px;margin:10px 0"><span style="background:#76efbe;box-shadow:0 0 12px #76efbe;border-radius:50%;width:7px;height:7px"></span>Сейчас играют <strong id="cvPlaying">—</strong></div>
 <h1>Cobra<span>Visual</span></h1>
 <p>Настрой Minecraft под себя. Меняй интерфейс, выбирай косметику и добавляй эффекты для каждого боя.</p>
-<div class="hero-btns"><a class="btn-main" href="https://github.com/SnakeRVS/CobraVisual-Releases/releases/latest/download/CobraVisual-Installer.exe" data-action="trackDownload-35"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Скачать лаунчер</a><a href="http://127.0.0.1:18421/" class="btn-sub">Открыть лаунчер <span>↗</span></a><a href="#cv-demo" class="btn-sub">ClickGUI ↓</a></div>
+<div class="hero-btns"><a class="btn-main" href="https://github.com/SnakeRVS/CobraVisual-Releases/releases/latest/download/CobraVisual-Installer.exe" data-action="trackDownload-35"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Скачать лаунчер</a><a href="http://127.0.0.1:18421/" class="btn-sub">Открыть лаунчер <span>↗</span></a></div>
 <small>Windows 10 / 11 &nbsp; · &nbsp; 64 бит</small>
 </div>
 <div class="art" aria-hidden="true"><div class="orbit"></div><img src="portrait-green.png" alt="" fetchpriority="high"><i>✦</i><i>✧</i><i>✦</i></div>
 </main>
-<div style="width:min(90%,1110px);margin:56px auto 72px;display:grid;grid-template-columns:minmax(0,1fr)"><div id="cv-demo"></div></div><script src="click-demo.js?v=31c" defer></script>
+
 <style>
 #cvRecruit{width:min(90%,1110px);margin:28px auto 42px;display:flex;align-items:center;gap:22px;flex-wrap:wrap;border:1px solid #78edc52b;border-radius:22px;background:radial-gradient(ellipse at 10% 110%,#17655488,transparent 58%),linear-gradient(125deg,#101f20,#10191d);padding:26px 30px}
 #cvRecruit>svg{width:53px;height:53px;padding:13px;border-radius:17px;background:#7af1c415;color:#84efce}
@@ -563,7 +563,7 @@ header nav .nav-link{padding-inline:8px;white-space:nowrap}
 <dialog id="cvProfile" aria-labelledby="cvProfileTitle"><div class="cvProfileBar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/></svg><h2 id="cvProfileTitle">Мой профиль</h2><span id="cvProfileBalance"></span><button type="button" aria-label="Закрыть профиль" id="cvProfileClose" autofocus><svg viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></svg></button></div><section id="profile" class="profile-section"><div class="profile-card"><div class="cvIdentity"><button type="button" id="avatarEdit" aria-label="Сменить аватарку" title="Сменить аватарку · JPG, PNG или WebP до 10 МБ"><img src="avatar.png" alt="Аватар" id="profileAvatar"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16 16.5 3.5a2.83 2.83 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/></svg></span></button><h3 id="profileNick">Никнейм</h3><div><button hidden id="staffOpen">Админ-панель</button></div><div class="subscription-summary"><div class="stat-item"><span class="stat-label">Подписка</span><span class="stat-value muted" id="userStatus">—</span></div><strong id="subRemaining" hidden></strong><div id="subValue">—</div></div><div class="profile-stats"><div class="stat-item"><span class="stat-label">Дата регистрации:</span><span class="stat-value muted" id="regDate">-</span></div><div class="stat-item"><span class="stat-label">Роль:</span><span class="stat-value muted" id="userRole">Игрок</span></div></div></div><div class="ny-play-card" id="nyPlayCard"><div class="ny-play-title"><span>Игровая статистика</span><span class="ny-muted" id="nyStatsNick"></span><span class="ny-live-dot" id="nyLiveDot"></span></div><div class="ny-play-total"><span id="nyTotalTime">00:00:00</span><small>всего наиграно в CobraVisual</small></div><div class="ny-play-meta"><span>Сессия<b id="nySessionTime">00:00:00</b></span><span>Заходы<b id="nySessions">0</b></span></div>
 <div id="nyCurServer">Подключение…</div>
 <div class="ny-play-servers-title">Любимые серверы</div><div class="ny-play-servers" id="nyServersList"></div>
-<form class="ny-bind-row" data-action="saveMcNick-37"><label for="nyMcNick">Minecraft</label><input id="nyMcNick" placeholder="Ник Minecraft" maxlength="16"><button class="btn btn-small">Сохранить</button></form></div></div></section></dialog>
+</div></div></section></dialog>
 
 <section id="info" class="section info-section"><h2 class="section-title">Сообщество CobraVisual</h2><div class="download-counter" id="downloadCounterBox">Скачиваний: <span id="downloadCountDisplay">0</span></div><a href="https://discord.gg/rFe99v8Prx" target="_blank" rel="noopener noreferrer" class="discord-link">
 <svg aria-hidden="true" width="30" height="24" viewBox="0 0 32 25" fill="currentColor"><path fill-rule="evenodd" d="M6 3.6Q9 1.8 12.4 1.4l1 2a23 23 0 0 1 5.2 0l1-2Q23 1.8 26 3.6c3.1 4.7 4.7 10.1 4.4 15.7a25 25 0 0 1-8 4.1l-1.7-2.9q1.9-.6 3.4-1.8l-.9-.7a16 16 0 0 1-14.4 0l-.9.7q1.5 1.2 3.4 1.8l-1.7 2.9a25 25 0 0 1-8-4.1C1.3 13.7 2.9 8.3 6 3.6ZM13.9 13c0-4-5.2-4-5.2 0s5.2 4 5.2 0Zm9.4 0c0-4-5.2-4-5.2 0s5.2 4 5.2 0Z"/></svg>Вступить в Discord
@@ -819,7 +819,7 @@ async function launcherAccess(){
  const a=await apiCV('state')
  cvState=a
  syncStaffCV(a)
- applyStatsCV(a.nick,a)
+ if(a.nick&&!playStats[a.nick.toLowerCase()])applyStatsCV(a.nick,a)
  return {...a,consoleAccess:a.admin,created:Date.parse(a.created),role:a.admin?'admin':a.role==='media'?'media':'user'}
 }
 async function logoutSite(){
@@ -835,7 +835,7 @@ async function syncCV(){
   const data=await apiCV('feed')
   if(seq!==cvSeq)return
   hubConnected=true;setConnBadge('● в сети',true)
-  applyStatsCV(u.nick,data)
+  if(!playStats[u.nick.toLowerCase()])applyStatsCV(u.nick,data)
   const {stats,minecraft,now,...social}=data
   const fp=JSON.stringify(social)
   if(fp===cvOld)return
@@ -843,7 +843,8 @@ async function syncCV(){
   chatMessages=events.filter(e=>e.kind==='chat').map(e=>({nick:e.login,text:e.message,status:'Игрок'}))
   if(!chatMessages.length)chatMessages=[{isSystem:true,text:'Добро пожаловать в общий чат!'}]
   renderChatMessages()
-  const last=Number(sessionStorage.getItem('cvLastNotice'))||0
+  const readKey=cvReadKey(u),seen=Number(ticketStore.getItem(readKey))||0
+  const last=Math.max(seen,Number(sessionStorage.getItem('cvLastNotice'))||0)
   privateMessages=Object.create(null)
   for(const e of events){
    if(e.kind==='dm'){
@@ -854,7 +855,8 @@ async function syncCV(){
     CobraChat.notify(e.kind==='dm'?e.login:'CobraVisual',e.message,'info',e.stamp)
    }
   }
-  sessionStorage.setItem('cvLastNotice',String(events.at(-1)?.id||last))
+  sessionStorage.setItem('cvLastNotice',String(events.reduce((m,e)=>Math.max(m,Number(e.id)||0),last)))
+  if(document.getElementById('notifPanel').classList.contains('show'))cvMarkRead()
   applyFriendsSync({friends:contacts.filter(f=>f.accepted&&f.nick!==cvPendingDelete).map(f=>({...f,status:'Друг'})),requests:contacts.filter(f=>!f.accepted&&f.incoming).map(f=>({from:f.nick,to:u.nick}))})
   cvOld=fp
  }catch(e){hubConnected=false;setConnBadge('○ нет связи',false)}
@@ -874,36 +876,15 @@ function hubSend(o){
 }
 
 function applyStatsCV(owner,data){
- const id=owner.toLowerCase(),login=data.minecraft||owner
+ if(!owner)return;const id=owner.toLowerCase(),login=owner
  const raw=data.stats||{}
- const st=String(raw.login||owner).toLowerCase()===login.toLowerCase()?raw:{}
+ const st=raw
  const age=Math.max(0,Number(data.now)-Number(st.updated))
  const active=st.active===true&&age<30000
  const servers=Array.isArray(st.servers)?st.servers:[]
  playStats[id]={login,totalSeconds:Number(st.seconds)||0,sessions:Number(st.sessions)||0,
   serverTimes:Object.fromEntries(servers.filter(x=>typeof x?.name==='string').map(x=>[x.name,Number(x.seconds)||0])),
   active,server:st.server||'',sessionSeconds:Number(st.sessionSeconds)||0,tick:Date.now()-(active?age:0)}
- const field=document.getElementById('nyMcNick')
- if(field&&field.dataset.bound!==id+':'+login){
-  field.dataset.bound=id+':'+login
-  if(document.activeElement!==field)field.value=login
- }
-}
-async function saveMcNick(){
- const field=document.getElementById('nyMcNick'),nick=field.value.trim()
- if(!/^[A-Za-z0-9_]{3,16}$/.test(nick))return showToast('Ник Minecraft — от 3 до 16 латинских букв, цифр или знаков _',false)
- if(field.disabled)return
- field.disabled=true
- try{
-  const result=await apiCV('bind_mc',{nick})
-  if(!result.ok)throw Error('Не удалось сохранить ник')
-  cvSeq++
-  await launcherAccess()
-  field.value=nick
-  renderPlayStats()
-  showToast('Ник сохранён в профиле',true)
- }catch(e){showToast(e.message,false)}
- finally{field.disabled=false}
 }
 </script>
 <script>
@@ -1040,7 +1021,17 @@ function confirmCaptcha(){if(!captchaVerified){document.getElementById('captchaF
 let notifications=JSON.parse(sessionStorage.getItem('cobraVisualNotifications'))||[];
 let unreadNotifs=parseInt(sessionStorage.getItem('cobraVisualUnreadNotifs'))||0;
 function updateNotifBadge(){document.getElementById('notifDot').classList.toggle('show',unreadNotifs>0);}
-function toggleNotifications(e){syncNotifications();e.stopPropagation();const p=document.getElementById('notifPanel');p.classList.toggle('show');if(p.classList.contains('show')){unreadNotifs=0;sessionStorage.setItem('cobraVisualUnreadNotifs','0');updateNotifBadge();renderNotifications();}}
+function cvReadKey(u){return 'cv.read.v2:'+u.nick.toLowerCase()+':'+u.accountCreated}
+function cvMarkRead(){
+ const u=JSON.parse(sessionStorage.getItem('cobraVisualUser')||'null')
+ if(u){const key=cvReadKey(u);ticketStore.setItem(key,String(Math.max(Number(ticketStore.getItem(key))||0,Number(sessionStorage.getItem('cvLastNotice'))||0)))}
+ sessionStorage.setItem('cobraVisualUnreadNotifs','0');unreadNotifs=0;updateNotifBadge()
+}
+addEventListener('storage',e=>{
+ const u=JSON.parse(sessionStorage.getItem('cobraVisualUser')||'null')
+ if(u&&e.key===cvReadKey(u)&&Number(e.newValue)>=Number(sessionStorage.getItem('cvLastNotice')))cvMarkRead()
+})
+function toggleNotifications(e){syncNotifications();e.stopPropagation();const p=document.getElementById('notifPanel');p.classList.toggle('show');if(p.classList.contains('show')){cvMarkRead();renderNotifications();}}
 function renderNotifications(){const l=document.getElementById('notifList');l.innerHTML=notifications.length===0?'<div style="text-align:center;padding:20px;color:var(--muted);">Нет уведомлений</div>':'';notifications.forEach(n=>{l.innerHTML+=`<div class="notif-item"><div class="notif-icon ${escHtml(n.type)}">!</div><div class="notif-content"><div class="notif-title">${escHtml(n.title)}</div><div class="notif-desc">${escHtml(n.desc)}</div><div class="notif-date">${escHtml(CobraChat.notificationDate(n))}</div></div></div>`;});}
 const addNotification=CobraChat.notify;
 CobraChat.watch(()=>JSON.parse(sessionStorage.getItem('cobraVisualUser')||'null')?.nick,document.getElementById('chatInput'),document.querySelector('#chatInput + button'),document.getElementById('siteMute'));
@@ -1048,13 +1039,13 @@ function syncNotifications(){
  notifications=JSON.parse(sessionStorage.getItem('cobraVisualNotifications')||'[]');
  unreadNotifs=Number(sessionStorage.getItem('cobraVisualUnreadNotifs'))||0;
  updateNotifBadge();
- if(document.getElementById('notifPanel').classList.contains('show'))renderNotifications();
+ if(document.getElementById('notifPanel').classList.contains('show')){cvMarkRead();renderNotifications()}
 }
 window.addEventListener('cobra-notification',syncNotifications);
 window.addEventListener('focus',syncNotifications);
 window.addEventListener('cobra-mute',syncNotifications);
 window.addEventListener('storage',e=>{if(e.key==='cobraVisualNotifications'||e.key==='cobraVisualUnreadNotifs')syncNotifications()});
-function clearNotifications(){unreadNotifs=0;sessionStorage.setItem('cobraVisualUnreadNotifs','0');updateNotifBadge();notifications=[];sessionStorage.setItem('cobraVisualNotifications','[]');renderNotifications();}
+function clearNotifications(){cvMarkRead();unreadNotifs=0;sessionStorage.setItem('cobraVisualUnreadNotifs','0');updateNotifBadge();notifications=[];sessionStorage.setItem('cobraVisualNotifications','[]');renderNotifications();}
 document.addEventListener('click',function(e){const p=document.getElementById('notifPanel'),b=document.querySelector('.notification-btn');if(p.classList.contains('show')&&!p.contains(e.target)&&!b.contains(e.target))p.classList.remove('show');});
 
 let downloads=parseInt(sessionStorage.getItem('cobraVisualDownloads'))||0;
@@ -1196,23 +1187,31 @@ function applyFriendsSync(m){
 
 
 
-function bindingKey(){
-  const nick=JSON.parse(sessionStorage.getItem('cobraVisualUser')||'null')?.nick;
-  return nick?'cobraVisualMcNick:'+nick.toLowerCase():null;
+let clockBusy=false
+async function refreshPlayClock(){
+ const ticket=ticketStore.getItem(ticketKey),owner=JSON.parse(sessionStorage.getItem('cobraVisualUser')||'null')?.nick
+ if(!ticket||!owner||clockBusy||document.hidden)return
+ clockBusy=true
+ try{
+  const fresh=await callCV('cv_runtime',{ticket,info:{op:'read'}})
+  if(ticket===ticketStore.getItem(ticketKey)){applyStatsCV(owner,fresh);renderPlayStats()}
+ }catch{}finally{clockBusy=false}
 }
+addEventListener('cv-profile-open',refreshPlayClock)
+addEventListener('focus',refreshPlayClock)
+setInterval(()=>{if(document.getElementById('cvProfile').open)refreshPlayClock()},6000)
 function renderPlayStats(){
-  const el=id=>document.getElementById('ny'+id),input=el('McNick');
-  if(!input)return;
-  const key=bindingKey(),p=playStats[key?.split(':')[1]],nick=p?.login||key?.split(':')[1]||'';
+  const el=id=>document.getElementById('ny'+id)
+  const nick=JSON.parse(sessionStorage.getItem('cobraVisualUser')||'null')?.nick||'',p=playStats[nick.toLowerCase()]
   const age=p?Date.now()-p.tick:Infinity;
-  const live=!!(hubConnected&&p?.active&&age>=0&&age<=30000);
+  const live=!!(p?.active&&age>=0&&age<=30000);
   const delta=live?Math.floor(age/1000):0;
   el('StatsNick').textContent=p?.login||nick;
   el('LiveDot').classList.toggle('on',live);
   el('TotalTime').textContent=fmtDur((p?.totalSeconds||0)+delta);
   el('SessionTime').textContent=fmtDur(live?(p.sessionSeconds||0)+delta:0);
   el('Sessions').textContent=p?.sessions||0;
-  el('CurServer').textContent=!hubConnected?'Нет связи с клиентом':live?p.server||'В игре':'Не в игре';
+  el('CurServer').textContent=live?p.server||'В игре':'Не в игре';
   const times=new Map();
   function add(name,sec){
     const id=name?.trim().toLowerCase();
@@ -1223,7 +1222,7 @@ function renderPlayStats(){
   if(live)add(p.server,delta);
   const rows=[...times].sort((a,b)=>b[1]-a[1]);
   const html=rows.map(([name,sec],i)=>`<div class="ny-server-chip" style="--played:${100*sec/Math.max(1,rows[0][1])}%"><span class="ny-muted">#${i+1}</span><span class="ny-srv-name">${escHtml(name)}</span><span class="ny-srv-time">${fmtDur(sec)}</span></div>`).join('')||
-    '<span class="ny-muted">'+(p?'Пока нет игр на серверах':'Запусти игру или укажи свой ник Minecraft')+'</span>';
+    '<span class="ny-muted">'+(p?'Пока нет игр на серверах':'Запусти игру через CobraVisual')+'</span>';
   const list=el('ServersList');
   if(list.dataset.rows!==html){list.dataset.rows=html;list.innerHTML=html;}
 }
@@ -1703,7 +1702,7 @@ document.querySelector('[data-action="action33-33"]').addEventListener('click',f
 document.querySelector('[data-action="logoutSite-34"]').addEventListener('click',function(event){logoutSite()})
 document.querySelector('[data-action="trackDownload-35"]').addEventListener('click',function(event){trackDownload()})
 document.querySelector('[data-action="openChat-36"]').addEventListener('click',function(event){openChat()})
-document.querySelector('[data-action="saveMcNick-37"]').addEventListener('submit',function(event){event.preventDefault();saveMcNick()})
+
 </script>
 <style>
 #staffOpen,#staff button,#staff input,#staff select{font:inherit;border:1px solid #ffffff20;background:#18211e;color:white;border-radius:12px;padding:11px 15px}
@@ -2737,22 +2736,6 @@ setInterval(news,15000);addEventListener('focus',news);setTimeout(news,2200)
   const d=el(self?'cvProfile':'cvGuest'),live=node('span'),section=node('section')
   live.className='cvLive';section.className='cvWall';section.hidden=true
   d.querySelector(self?'#profileNick':'#cvGuest h3').after(live)
-  if(self){
-   const label=node('label'),ck=node('input'),note=node('span','Показывать адрес сервера в профиле')
-   label.style.cssText='display:flex;align-items:center;gap:9px;margin:12px 22px;color:#b8d5ca;font-size:13px;cursor:pointer'
-   ck.type='checkbox';ck.disabled=true;ck.style.cssText='width:16px;height:16px;accent-color:#76efbe'
-   label.append(ck,note);d.append(label)
-   const save=async op=>{
-    const id=token();if(!id)return
-    ck.disabled=true
-    try{const a=await liveAPI(op,{share:ck.checked});if(id!==token())return
-     ck.checked=a.share===true;note.textContent='Показывать адрес сервера в профиле';schedule()
-    }catch{if(op==='privacy')ck.checked=!ck.checked;note.textContent='Не удалось обновить показ адреса. Открой профиль снова.'}
-    finally{if(id===token())ck.disabled=false}
-   }
-   addEventListener('cv-profile-open',()=>{if(d.open&&!el('cvGuest').open)save('settings')})
-   ck.onchange=()=>save('privacy')
-  }
   d.append(section)
   section.innerHTML='<h3>Стена профиля</h3><form><textarea maxlength="500" required rows="2" placeholder="Написать публичный комментарий…" aria-label="Комментарий"></textarea><button>Отправить</button></form><small role="status"></small><div translate="no"></div>'
   const p={d,live,nick:'',seq:0,key:''};panes.push(p)
@@ -3179,6 +3162,45 @@ addEventListener('cv-profile-open',()=>{
   d.addEventListener('close',()=>{seq++;box.replaceChildren();mood.textContent='';if(self&&hub.open)hub.close()})
   if(d.open)refresh()
  }
+})()
+</script>
+<style>
+#cvUpdateRule{border:1px solid #97ffdf24;background:linear-gradient(130deg,#14353380,#111b24);padding:17px;border-radius:18px;margin:12px 0;color:#e3fcf4}
+#cvUpdateRule h3{margin:0 0 7px;font-size:17px}
+#cvUpdateRule p{font-size:13px;color:#acc6c7;margin:8px 0;line-height:1.55}
+#cvUpdateRule div{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#cvUpdateRule input,#cvUpdateRule button{font:600 13px inherit;color:#daf7ef;border:1px solid #91fcd939;background:#0d191e;border-radius:12px;padding:11px;width:auto;cursor:pointer}
+#cvUpdateRule input{width:102px;cursor:text}#cvUpdateRule button:first-of-type{background:#87f0cd;color:#09241e}
+#cvUpdateRule output{font-size:13px;display:block;margin-top:11px;color:#94e7cd}
+</style>
+<script>
+;(()=>{
+ const box=document.createElement('section')
+ box.id='cvUpdateRule'
+ box.innerHTML='<h3>◷ Версия лаунчера</h3><p>Укажи минимальную версию. На более старых сборках откроется экран обновления. Проверка поддерживается начиная с 2.5.27.</p><div><input aria-label="Минимальная версия" placeholder="2.5.27" maxlength="14"><button type="button">Ограничить запуск</button><button type="button">Снять ограничение</button></div><output aria-live="polite"></output>'
+ const root=document.getElementById('staffBody')
+ root.prepend(box)
+ const input=box.querySelector('input'),[lock,unlock]=box.querySelectorAll('button'),msg=box.querySelector('output')
+ let busy=false
+ async function sync(minimum){
+  if(busy)return
+  busy=true;lock.disabled=unlock.disabled=true
+  try{
+   const write=minimum!==undefined
+   const rule=await callCV('cv_runtime',{ticket:write?ticketStore.getItem(ticketKey):null,info:write?{op:'set',minimum}:{op:'policy'}})
+   input.value=rule.minimum
+   msg.textContent=rule.minimum?'Доступ с версии '+rule.minimum+' и выше':'Ограничение выключено'
+  }catch(e){msg.textContent=e.message}
+  finally{lock.disabled=unlock.disabled=busy=false}
+ }
+ lock.onclick=()=>{
+  const v=input.value.trim()
+  if(!/^[0-9]{1,4}[.][0-9]{1,4}[.][0-9]{1,4}$/.test(v)){msg.textContent='Укажи версию в формате 2.5.27';return}
+  if(confirm('Ограничить запуск для версий ниже '+v+'? Убедись, что новый установщик уже опубликован.'))sync(v)
+ }
+ unlock.onclick=()=>sync('')
+ new MutationObserver(()=>{if(!root.hidden)sync()}).observe(root,{attributes:true,attributeFilter:['hidden']})
+ if(!root.hidden)sync()
 })()
 </script>
 </body>
