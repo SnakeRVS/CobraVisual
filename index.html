@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CobraVisual - Играй красиво</title>
+<title>CobraVisual — Кобра Визуал | Визуалы для Minecraft 1.21.11</title>
+<meta name="description" content="Скачай CobraVisual (Cobra Visual) для Minecraft 1.21.11. Настрой HUD, примерь плащи и ауры, выбери анимации и эффекты боя. Лаунчер обновляет клиент автоматически.">
 <link rel="icon" href="logo.png">
 
 <style>
@@ -1662,12 +1663,20 @@ addEventListener('hashchange',highlightSection);highlightSection();
    for(const child of node.childNodes)localize(child)
   }
  }
+ const seoMeta=document.querySelector('meta[name="description"]')
+ const seoTitles=[document.title,'CobraVisual — Visuals for Minecraft 1.21.11','CobraVisual — Візуальні ефекти для Minecraft 1.21.11','CobraVisual — Візуальныя эфекты для Minecraft 1.21.11','CobraVisual — Minecraft 1.21.11 үшін көрнекі әсерлер']
+ const seoDescriptions=[seoMeta.content,
+  'Download CobraVisual for Minecraft 1.21.11. Customize your HUD, try on capes and auras, and choose animations and combat effects. The launcher updates automatically.',
+  'Завантаж CobraVisual для Minecraft 1.21.11. Налаштуй HUD, приміряй плащі й аури, обери анімації та бойові ефекти. Лаунчер автоматично оновлює клієнт.',
+  'Спампуй CobraVisual для Minecraft 1.21.11. Наладзь HUD, прымер плашчы і аўры, выберы анімацыі і баявыя эфекты. Лаўнчар аўтаматычна абнаўляе кліент.',
+  'Minecraft 1.21.11 үшін CobraVisual жүктеп ал. HUD интерфейсін баптап, плащтар мен аураларды киіп көр, анимациялар мен шайқас әсерлерін таңда. Лаунчер клиентті автоматты түрде жаңартады.']
  function apply(lang){
   index=Math.max(0,languages.indexOf(lang))
   picker.value=document.documentElement.lang=languages[index]
   picker.setAttribute('aria-label',tr('Язык'))
   picker.title=tr('Язык');document.getElementById('langShort').textContent=picker.value.toUpperCase()
-  document.title='CobraVisual · '+tr('Играй красиво')
+  document.title=seoTitles[index]
+  seoMeta.content=seoDescriptions[index]
   localize(document.body);window.dispatchEvent(new Event("cv-lang"))
  }
  picker.onchange=()=>{sessionStorage.setItem('cobraSiteLanguage',picker.value);apply(picker.value)}
