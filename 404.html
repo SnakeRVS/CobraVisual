@@ -1,0 +1,6 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CobraVisual · Профиль</title>
+<style>body{background:#0b1417;color:#dcfff5;font:16px system-ui;display:grid;place-items:center;height:90vh}a{color:#8ce5c0}</style>
+<a href="/">CobraVisual · На главную</a><script>
+const match=location.pathname.match(/^\/@([A-Za-z0-9_]{3,16})\/?$/)
+if(match){const params=new URLSearchParams(location.search),id=params.get('id');location.replace('/?cvUser='+match[1]+(/^\d+$/.test(id||'')?'&id='+id:''))}
+</script></html>

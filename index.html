@@ -521,6 +521,37 @@ header nav .nav-link{padding-inline:8px;white-space:nowrap}
 <div class="art" aria-hidden="true"><div class="orbit"></div><img src="portrait-green.png" alt="" fetchpriority="high"><i>✦</i><i>✧</i><i>✦</i></div>
 </main>
 <div style="width:min(90%,1110px);margin:56px auto 72px;display:grid;grid-template-columns:minmax(0,1fr)"><div id="cv-demo"></div></div><script src="click-demo.js?v=31c" defer></script>
+<style>
+#cvRecruit{width:min(90%,1110px);margin:28px auto 42px;display:flex;align-items:center;gap:22px;flex-wrap:wrap;border:1px solid #78edc52b;border-radius:22px;background:radial-gradient(ellipse at 10% 110%,#17655488,transparent 58%),linear-gradient(125deg,#101f20,#10191d);padding:26px 30px}
+#cvRecruit>svg{width:53px;height:53px;padding:13px;border-radius:17px;background:#7af1c415;color:#84efce}
+#cvRecruit div{flex:1;min-width:195px}
+#cvRecruit h2,#cvApply h2{color:#f4fffc;font-size:25px;letter-spacing:-.8px}
+#cvRecruit p,#cvApply p{margin:6px 0;color:#a6c1bd;font-size:14px;line-height:1.55}
+#cvRecruit button,#cvApply button,#mediaQueue button{border:0;cursor:pointer;background:#82f0c9;color:#09221b;border-radius:13px;padding:13px 18px;font-weight:700;transition:filter .2s,transform .2s}
+#cvRecruit button:hover,#cvApply button:hover{filter:brightness(1.09);transform:translateY(-2px)}
+#cvApply{width:min(460px,94vw);margin:auto;padding:26px;background:#101b1e;color:#eefafa;border:1px solid #b1ffe123;border-radius:23px;max-height:90dvh;overflow:auto;text-align:left}
+#cvApply::backdrop{background:#02090bcc;backdrop-filter:blur(9px)}
+#cvApply label{display:block;color:#c2d7d4;font-size:13px;margin:17px 0}
+#cvApply :is(input,textarea){display:block;color:#f6fffa;background:#091215;border:1px solid #ffffff18;padding:13px;width:100%;margin-top:7px;border-radius:12px;resize:vertical;font:inherit}
+#cvApply :is(input,textarea):focus{outline:1px solid #82f0c9}
+#cvApply #applyExit{float:right;padding:7px 12px;color:#dcf6ef;background:#ffffff0b}
+#cvApply form button{width:100%;margin:12px 0 0}
+#cvApply [role=status]{color:#8bf5d1}
+#mediaQueue article{padding:14px;background:#ffffff09;margin:10px 0;border-radius:14px;overflow-wrap:anywhere;white-space:pre-wrap}
+#mediaQueue p{margin:8px 0}
+#mediaQueue article button:last-child{background:#49282b;color:#ffb6bc;margin-left:6px}
+#cvApply [hidden]{display:none!important}
+.cvCopyProfile{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:31px;min-width:31px;color:#8ce5c0;background:#85ecca12;border-radius:10px;font-size:12px}
+.cvCopyProfile:hover{background:#85ecca23}
+</style>
+<div id="cvRecruit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="2" y="5" width="14" height="14" rx="4"/><path d="m16 10 6-4v12l-6-4z"/></svg><div><h2>Ищем Media</h2><p>Снимаешь ролики или стримишь Minecraft? Расскажи о своём канале команде CobraVisual.</p></div><button id="openApply">Подать заявку ↗</button></div>
+<dialog id="cvApply"><button id="applyExit" aria-label="Закрыть">✕</button><h2>Заявка на Media</h2><p id="applyMessage" role="status"></p>
+<form id="applyForm" hidden>
+<label>Ссылка на канал<input name="channel" type="url" required maxlength="240" pattern="https://.+" placeholder="https://youtube.com/@yourchannel"></label>
+<label>Discord или Telegram<input name="contact" required minlength="3" maxlength="90" placeholder="Telegram @ник или Discord"></label>
+<label>О канале<textarea name="about" required rows="5" minlength="20" maxlength="800" placeholder="Что снимаешь, как часто выходят ролики и кто их смотрит? От 20 символов."></textarea></label>
+<p>Заявку увидят только администраторы. После решения текст и контакты удаляются.</p><button>Отправить заявку</button></form></dialog>
+
 <section class="showcase" aria-label="Возможности CobraVisual">
 <div class="battle"><img src="chamber.png" alt="Игрок с булавой атакует в медном подземелье"><div><small>01 &nbsp; / &nbsp; В БОЮ</small><h2>Боевые эффекты</h2><p>Следи за комбо и выбирай анимацию победы.</p></div></div>
 <div class="quick"><a href="#profile"><svg viewBox="0 0 24 24"><path d="M4 20v-6m7 6V5m7 15V9"/></svg><div><h3>Моя статистика</h3><p>Время в игре и любимые серверы</p></div><b>↗</b></a>
@@ -712,6 +743,19 @@ function showCobraIdCV(dialog,id){
  const label=document.createElement('span')
  chip.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></svg>'
  chip.prepend(label)
+ const share=document.createElement('span')
+ share.className='cvCopyProfile';share.tabIndex=0;share.setAttribute('role','button')
+ share.title='Скопировать ссылку на профиль';share.setAttribute('aria-label',share.title)
+ share.innerHTML='<svg viewBox="0 0 24 24"><path d="M10 14l4-4M7 12l-2 2a4 4 0 0 0 6 6l3-3M17 12l2-2a4 4 0 0 0-6-6l-3 3"/></svg>'
+ share.onclick=async e=>{
+  e.stopPropagation()
+  const nick=dialog.querySelector(guest?'h3':'#profileNick').textContent.trim()
+  const url=location.origin+'/@'+encodeURIComponent(nick)+'?id='+id
+  try{await navigator.clipboard.writeText(url);label.textContent='Ссылка скопирована';setTimeout(()=>label.textContent=title,1600)}
+  catch{prompt('Ссылка на профиль',url)}
+ }
+ share.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();e.stopPropagation();share.click()}}
+ chip.append(share)
  const title='CobraID #'+id
  label.textContent=title
  dialog.querySelector('.cvProfileBar button').before(chip)
@@ -1703,7 +1747,7 @@ document.querySelector('[data-action="saveMcNick-37"]').addEventListener('submit
 <button>Открыть консоль</button>
 </form>
 <p role="status" id="staffFeedback"></p>
-<div id="staffBody" hidden><section><button id="soReports">Жалобы на товары</button><div id="soFlags"></div></section>
+<div id="staffBody" hidden><section id="mediaQueue"><button type="button">Заявки Media</button><div id="mediaRows"></div></section><section><button id="soReports">Жалобы на товары</button><div id="soFlags"></div></section>
 <input id="staffSearch" placeholder="Начни вводить ник игрока" autocomplete="off" maxlength="16" aria-label="Поиск по нику">
 <select size="4" id="staffUsers" aria-label="Подсказки игроков"></select>
 <input id="staffReason" maxlength="120" placeholder="Причина для журнала" aria-label="Причина">
@@ -2048,6 +2092,7 @@ img[data-owner]:is(:hover,:focus-visible){box-shadow:0 0 0 2px #81e9bc;transform
    d.querySelector('h3').textContent=p.nick
    el('cvGuestId')?.remove()
    showCobraIdCV(d,p.cobraId)
+   if(location.pathname.startsWith('/@')&&p.cobraId)history.replaceState(null,'','/@'+p.nick+'?id='+p.cobraId)
    el('cvBadge').dataset.role=p.badge
    el('cvBadge').textContent=({admin:'ADMIN',media:'Media'})[p.badge]||'Игрок'
    el('cvRelation').textContent=cvState?.nick===p.nick?'Это вы':getFriends().some(f=>f.nick.toLowerCase()===p.nick.toLowerCase())?'У вас в друзьях':''
@@ -2871,5 +2916,63 @@ if(sessionStorage.getItem('cvChanged')){sessionStorage.removeItem('cvChanged');c
 })()
 </script>
 
+<script>
+;(()=>{
+ const el=id=>document.getElementById(id),d=el('cvApply'),f=el('applyForm'),msg=el('applyMessage')
+ const api=(op,data={})=>callCV('cv_media',{ticket:ticketStore.getItem(ticketKey),info:{op,...data}})
+ el('applyExit').onclick=()=>d.close()
+ d.onclose=()=>f.reset()
+ el('openApply').onclick=async()=>{
+  f.hidden=true;msg.textContent='Проверяем статус…';d.showModal()
+  if(!ticketStore.getItem(ticketKey)){msg.textContent='Войди на сайт и снова открой форму.';return}
+  try{
+   const {status}=await api('mine')
+   msg.textContent=({pending:'Заявка на рассмотрении.',accept:'Заявка одобрена! Тебе выдана роль Media.',reject:'Заявка отклонена. Подать новую можно через сутки после решения.'})[status]||''
+   f.hidden=status==='pending'||status==='accept'
+  }catch(e){msg.textContent=e.message}
+ }
+ f.onsubmit=async e=>{
+  e.preventDefault();const b=f.querySelector('button');b.disabled=true
+  try{await api('send',Object.fromEntries(new FormData(f)));f.hidden=true;f.reset();msg.textContent='Заявка отправлена! Здесь появится решение команды.'}
+  catch(err){msg.textContent=err.message}finally{b.disabled=false}
+ }
+ const box=el('mediaQueue'),list=el('mediaRows')
+ const add=(parent,tag,text)=>{const a=document.createElement(tag);a.textContent=text;parent.append(a);return a}
+ let seq=0
+ const clear=()=>{seq++;list.replaceChildren()}
+ el('staff').addEventListener('close',clear)
+ new MutationObserver(()=>{if(el('staffBody').hidden)clear()}).observe(el('staffBody'),{attributes:true,attributeFilter:['hidden']})
+ async function refresh(){
+  clear();const n=seq;list.textContent='Загрузка…'
+  try{
+   const {rows}=await api('list')
+   if(n!==seq||!el('staff').open||el('staffBody').hidden)return
+   list.textContent=rows.length?'':'Новых заявок нет'
+   for(const r of rows){
+    const a=add(list,'article','')
+    add(a,'strong',r.nick+' · '+new Date(r.created).toLocaleDateString('ru'))
+    add(a,'p',r.channel);add(a,'p',r.contact);add(a,'p',r.about)
+    for(const [op,title] of [['accept','Выдать Media'],['reject','Отклонить']]){
+     const b=add(a,'button',title)
+     b.onclick=async()=>{
+      if(!confirm(title+' · '+r.nick+'?'))return
+      b.disabled=true
+      try{await api(op,{id:r.id});await refresh()}catch(e){add(a,'p',e.message);b.disabled=false}
+     }
+    }
+   }
+  }catch(e){if(n===seq)list.textContent=e.message}
+ }
+ box.querySelector('button').onclick=refresh
+ window.addEventListener('load',()=>{
+  const params=new URLSearchParams(location.search),nick=params.get('cvUser')
+  if(!/^[A-Za-z0-9_]{3,16}$/.test(nick||''))return
+  const id=params.get('id')
+  history.replaceState(null,'','/@'+nick+(/^\d+$/.test(id||'')?'?id='+id:''))
+  window.cvShowPlayer(nick)
+  el('cvGuest').addEventListener('close',()=>history.replaceState(null,'','/'),{once:true})
+ })
+})()
+</script>
 </body>
 </html>
