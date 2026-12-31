@@ -1747,7 +1747,7 @@ document.querySelector('[data-action="saveMcNick-37"]').addEventListener('submit
 <button>Открыть консоль</button>
 </form>
 <p role="status" id="staffFeedback"></p>
-<div id="staffBody" hidden><section id="mediaQueue"><button type="button">Заявки Media</button><div id="mediaRows"></div></section><section><button id="soReports">Жалобы на товары</button><div id="soFlags"></div></section>
+<div id="staffBody" hidden><section id="cvPublisher"><h3>Новости лаунчера</h3><input maxlength="90" placeholder="Заголовок" aria-label="Заголовок новости"><textarea maxlength="1200" rows="5" placeholder="Текст для всех пользователей" aria-label="Текст новости" style="display:block;width:100%;margin:12px 0;background:#091517;color:white;border:1px solid #37534b;border-radius:12px;padding:12px;font:inherit"></textarea><button type="button">Опубликовать новость</button><p role="status"></p></section><section id="mediaQueue"><button type="button">Заявки Media</button><div id="mediaRows"></div></section><section><button id="soReports">Жалобы на товары</button><div id="soFlags"></div></section>
 <input id="staffSearch" placeholder="Начни вводить ник игрока" autocomplete="off" maxlength="16" aria-label="Поиск по нику">
 <select size="4" id="staffUsers" aria-label="Подсказки игроков"></select>
 <input id="staffReason" maxlength="120" placeholder="Причина для журнала" aria-label="Причина">
@@ -2972,6 +2972,23 @@ if(sessionStorage.getItem('cvChanged')){sessionStorage.removeItem('cvChanged');c
   window.cvShowPlayer(nick)
   el('cvGuest').addEventListener('close',()=>history.replaceState(null,'','/'),{once:true})
  })
+})()
+</script>
+<script>
+;(()=>{
+ const box=document.getElementById('cvPublisher'),btn=box.querySelector('button'),msg=box.querySelector('p'),heading=box.querySelector('input'),body=box.querySelector('textarea')
+ btn.onclick=async()=>{
+  const info={op:'publish',title:heading.value.trim(),body:body.value.trim()}
+  if(!info.title||!info.body){msg.textContent='Заполни заголовок и текст';return}
+  if(!confirm('Показать всем при входе в лаунчер?\n\n'+info.title+'\n'+info.body))return
+  btn.disabled=true
+  try{
+   const result=await callCV('cv_bulletin',{ticket:ticketStore.getItem(ticketKey),info})
+   if(!result.news?.id)throw Error('Публикация не подтверждена')
+   msg.textContent='Опубликовано. Пользователи увидят новость при следующем входе.'
+   heading.value=body.value=''
+  }catch(e){msg.textContent=e.message}finally{btn.disabled=false}
+ }
 })()
 </script>
 </body>
