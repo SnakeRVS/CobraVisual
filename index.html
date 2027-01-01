@@ -587,6 +587,77 @@ html .hero-btns .btn-main{background:linear-gradient(115deg,var(--primary),color
 </style>
 </head>
 <body>
+<style>
+#cvIntro{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;border:0;background:transparent;color:#effff9;--mint:var(--primary,#56efad);--halo:color-mix(in srgb,var(--mint) 20%,transparent)}
+#cvIntro::backdrop{background:transparent}
+html:has(#cvIntro[open]){overflow:hidden;scrollbar-gutter:stable}
+#cvIntro[open]{display:grid;place-items:center;animation:cvExit 10s both}
+#cvIntro .night{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,var(--halo),transparent 52%),#030909}
+#cvIntro .dust{position:absolute;inset:0;overflow:hidden;mask-image:radial-gradient(ellipse,black,transparent 85%)}
+#cvIntro .dust i{position:absolute;width:3px;height:3px;background:var(--mint);border-radius:100%;box-shadow:0 0 8px var(--mint);animation:cvDust 6s ease-in-out infinite}
+#cvIntro .stage{position:relative;width:min(78vw,54vh,430px);aspect-ratio:1;transform:translateY(-7%);perspective:900px}
+#cvIntro .stage svg,#cvIntro .mark,#cvIntro .flash{position:absolute;inset:0;width:100%;height:100%}
+#cvIntro .stage svg{overflow:visible;fill:none;stroke:var(--mint);stroke-width:.7;animation:cvTurn 10s ease-in-out both}
+#cvIntro .trail{stroke-dasharray:0 100;animation:cvSweep 10s both;filter:drop-shadow(0 0 4px var(--mint))}
+#cvIntro .mark{display:grid;place-items:center;animation:cvMark 10s cubic-bezier(.45,0,.2,1) both}
+#cvIntro .mark img{width:60%;height:60%;object-fit:contain;filter:drop-shadow(0 0 25px var(--halo))}
+#cvIntro .flash{background:radial-gradient(ellipse,white 0%,var(--mint) 7%,transparent 62%);animation:cvFlare 10s both}
+#cvIntro .word{position:absolute;top:97%;width:100%;text-align:center;font-size:clamp(28px,min(9vw,6vh),51px);font-weight:900;letter-spacing:-.06em;animation:cvWord 10s both}
+#cvIntro .word span{color:var(--mint)}
+#cvIntro .meter{position:absolute;top:122%;height:2px;left:25%;width:50%;border-radius:2px;background:#ffffff18;overflow:hidden;animation:cvWord 10s both}
+#cvIntro .meter:after{content:'';display:block;height:100%;background:var(--mint);transform-origin:left;animation:cvLine 9s linear both}
+#cvIntro button{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));right:clamp(16px,4vw,48px);background:#ffffff08;border:1px solid #ffffff24;color:#e3f6f0;border-radius:22px;padding:12px 19px;font-size:14px;cursor:pointer}
+#cvIntro button:hover,#cvIntro button:focus-visible{border-color:var(--mint);color:var(--mint);outline:none}
+@keyframes cvDust{0%,100%{opacity:0;transform:translateY(60px) scale(.3)}50%{opacity:.7;transform:translateY(0)}99%{opacity:0;transform:translateY(-60px) scale(.4)}}
+@keyframes cvTurn{0%{opacity:0;transform:scale(.3) rotate(-150deg)}15%{opacity:1}55%{transform:rotate(160deg)}83%{opacity:1;transform:rotate(250deg)}100%{opacity:0;transform:scale(2) rotate(350deg)}}
+@keyframes cvSweep{0%,90%,100%{stroke-dasharray:0 100}18%{stroke-dasharray:68 32}50%{stroke-dasharray:20 80}78%{stroke-dasharray:100 0}}
+@keyframes cvMark{0%,6%{opacity:0;transform:scale(.1) rotate(-135deg)}24%{opacity:1;transform:scale(1.08) rotate(5deg)}36%{transform:scale(.96)}60%{transform:rotateY(360deg) scale(1.05)}76%{transform:rotateY(360deg) scale(1)}88%{opacity:1;transform:rotateY(360deg) scale(.94)}100%{opacity:0;transform:rotateY(360deg) scale(2.2)}}
+@keyframes cvFlare{0%,13%,27%,57%,69%,100%{opacity:0;transform:scale(0,.01)}18%,61%{opacity:.85;transform:scale(1.8,.019)}}
+@keyframes cvWord{0%,28%{opacity:0;transform:translateY(15px);filter:blur(8px)}42%,86%{opacity:1;transform:none;filter:none}96%,100%{opacity:0;transform:translateY(12px)}}
+@keyframes cvLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes cvExit{0%,90%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#cvIntro[open]{display:none}}
+</style>
+<script>
+(()=>{
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ if(reduced.matches||!window.HTMLDialogElement||!['/','/index.html','/CobraVisual/'].includes(location.pathname)||location.hash||location.search)return
+ const intro=document.createElement('dialog')
+ intro.id='cvIntro';intro.setAttribute('aria-label','CobraVisual')
+ intro.innerHTML=`<div class="night"></div><div class="dust" aria-hidden="true"></div>
+ <div class="stage" aria-hidden="true">
+ <svg viewBox="0 0 400 400"><circle cx="200" cy="200" r="189" stroke-dasharray="1 6" opacity=".55"/>
+ <circle cx="200" cy="200" r="160" opacity=".17"/>
+ <circle class="trail" cx="200" cy="200" r="174" pathLength="100"/>
+ <g transform="rotate(165 200 200)"><circle class="trail" cx="200" cy="200" r="146" pathLength="100" opacity=".65"/></g>
+ <path fill="currentColor" stroke="none" d="M374 186 Q375 199 387 200 Q375 201 374 214 Q373 201 361 200 Q373 199 374 186Z"/></svg>
+ <div class="mark"><img src="logo.png" alt="" fetchpriority="high"></div><div class="flash"></div>
+ <div class="word">Cobra<span>Visual</span></div><div class="meter"></div></div>
+ <button type="button" autofocus>Пропустить ↗</button>`
+ const dust=intro.querySelector('.dust')
+ for(let i=0;i<48;i++){
+  const p=document.createElement('i')
+  p.style.cssText='left:'+Math.random()*100+'%;top:'+Math.random()*100+'%;animation-delay:-'+Math.random()*6+'s'
+  dust.append(p)
+ }
+ document.body.append(intro)
+ const finish=()=>{
+  clearTimeout(timer)
+  reduced.removeEventListener('change',finish)
+  window.removeEventListener('pagehide',finish)
+  if(intro.open)intro.close()
+  intro.remove()
+ }
+ const timer=setTimeout(finish,10000)
+ intro.querySelector('button').onclick=finish
+ intro.oncancel=finish
+ intro.querySelector('img').onerror=finish
+ reduced.addEventListener('change',finish)
+ window.addEventListener('pagehide',finish)
+ intro.showModal()
+})()
+</script>
+
 <canvas id="cvTide" aria-hidden="true"></canvas>
 <script>
 (()=>{
@@ -1801,6 +1872,7 @@ addEventListener('hashchange',highlightSection);highlightSection();
 "Девушка":["Girl","Дівчина","Дзяўчына","Қыз"],
 "Логотип":["Logo","Логотип","Лагатып","Логотип"],
 "Цвет сайта":["Site color","Колір сайту","Колер сайта","Сайт түсі"],
+"Пропустить ↗":["Skip ↗","Пропустити ↗","Прапусціць ↗","Өткізу ↗"],
 "Играй красиво":["Play in style","Грай красиво","Гуляй прыгожа","Әдемі ойна"],
 "Пользователи":["Users","Користувачі","Карыстальнікі","Пайдаланушылар"]}
  const originals=new WeakMap()
