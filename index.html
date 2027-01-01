@@ -511,6 +511,39 @@ body .hero{padding-top:158px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}.hero *,body>header *,#info *{animation:none!important;transition:none!important}}
 </style>
+<script>
+try{document.documentElement.dataset.look=['ocean','ink','classic'][JSON.parse(localStorage.getItem('cv.prefs.v1'))?.look]||'ocean'}catch{document.documentElement.dataset.look='ocean'}
+</script>
+<style>
+html:is([data-look=ocean],[data-look=ink]){--base:#050a14;--glow:#3176ff;--surface:#0c1625;--edge:#98cfff22}
+html[data-look=ink]{--base:#08090d;--glow:#9086ff;--surface:#14151e;--edge:#ffffff18}
+html:not([data-look=classic]) body{background:radial-gradient(ellipse 42% 510px at 75% 290px,color-mix(in srgb,var(--glow) 15%,transparent),transparent),var(--base);--card:var(--surface);--border:var(--edge)}
+html:not([data-look=classic]) body>header{background:color-mix(in srgb,var(--surface) 78%,transparent);border-color:var(--edge);box-shadow:none;border-radius:17px}
+html:not([data-look=classic]) .hero h1{font-weight:900;letter-spacing:-.06em;line-height:1.12}
+html:not([data-look=classic]) .hero h1 span{background:linear-gradient(112deg,var(--primary),var(--glow));background-clip:text}
+html:not([data-look=classic]) .hero p{color:#bac9de}
+html:not([data-look=classic]) .edition{background:var(--primary-bg);border-color:var(--primary-bg);color:var(--primary);letter-spacing:.08em;text-transform:uppercase;font-size:11px}
+html:not([data-look=classic]) .cvNow{color:#b4c6de}
+html:not([data-look=classic]) .cvNow span{background:var(--primary)!important;box-shadow:0 0 10px var(--primary)!important}
+html:not([data-look=classic]) .hero-btns .btn-main{background:linear-gradient(110deg,var(--primary),color-mix(in srgb,var(--primary),var(--glow) 32%));box-shadow:0 8px 32px var(--primary-bg);color:#071325}
+html:not([data-look=classic]) :is(#cvRecruit,#info,.quick>a){background:linear-gradient(112deg,var(--surface),color-mix(in srgb,var(--surface),var(--glow) 6%));border-color:var(--edge);border-radius:18px}
+html:not([data-look=classic]) #cvRecruit>svg{color:var(--primary);background:var(--primary-bg)}
+html:not([data-look=classic]) .art{background:radial-gradient(circle,var(--primary-bg),transparent 66%);align-self:center}
+html:not([data-look=classic]) .art:before{background:radial-gradient(var(--primary) .7px,transparent 1px) 0 0/13px 13px;opacity:.24;inset:0;mask-image:radial-gradient(circle,transparent 36%,black 54%,transparent 73%)}
+html:not([data-look=classic]) .orbit{inset:10%;border-color:var(--edge)}
+html:not([data-look=classic]) .orbit:before{inset:8%;border-color:var(--primary);opacity:.28}
+html:not([data-look=classic]) .orbit:after{inset:31% -9%;border-color:var(--primary);opacity:.25}
+html:not([data-look=classic]) .art i{color:var(--primary);text-shadow:0 0 16px var(--primary)}
+html:not([data-look=classic]) .art img{content:url(logo.png);height:52%;width:52%;object-fit:contain;inset:24%;mask-image:none;filter:drop-shadow(0 10px 24px var(--primary-bg))}
+html[data-look=ink] .art :is(i,.orbit),html[data-look=ink] .art:before{display:none}
+#cvLooks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 20px}
+#cvLooks button{background:#ffffff06;color:#dae4ee;border:1px solid #ffffff19;padding:6px 6px 9px;border-radius:13px;font-size:12px}
+#cvLooks button[aria-pressed=true]{border-color:var(--primary);color:var(--primary)}
+#cvLooks button:before{display:block;content:'';height:50px;border-radius:8px;margin-bottom:8px;background:url(logo.png) center/34px no-repeat,radial-gradient(circle,#154278,#060c18)}
+#cvLooks button:nth-child(2):before{background:url(logo.png) center/28px no-repeat,#090910}
+#cvLooks button:last-child:before{background:url(portrait-green.png) center 22%/64px auto no-repeat,#0c2523}
+@media(max-width:800px){html:not([data-look=classic]) .art{width:min(68vw,300px);margin:auto}}
+</style>
 </head>
 <body>
 <div class="flash-effect" id="flashEffect"></div>
@@ -1680,6 +1713,10 @@ addEventListener('hashchange',highlightSection);highlightSection();
 "Возможности CobraVisual":["CobraVisual features","Можливості CobraVisual","Магчымасці CobraVisual","CobraVisual мүмкіндіктері"],
 "Ник...":["Nickname…","Нік…","Нік…","Лақап ат…"],
 "Язык":["Language","Мова","Мова","Тіл"],
+"Дизайн сайта":["Site theme","Дизайн сайту","Дызайн сайта","Сайт дизайны"],
+"Океан":["Ocean","Океан","Акіян","Мұхит"],
+"Графит":["Graphite","Графіт","Графіт","Графит"],
+"Классика":["Classic","Класика","Класіка","Классика"],
 "Играй красиво":["Play in style","Грай красиво","Гуляй прыгожа","Әдемі ойна"],
 "Пользователи":["Users","Користувачі","Карыстальнікі","Пайдаланушылар"]}
  const originals=new WeakMap()
@@ -2932,7 +2969,7 @@ html.cvStill *,html.cvStill *::before,html.cvStill *::after,html.cvStill dialog:
 <label>Отправка по Enter<input type="checkbox" checked data-pref="enter"></label>
 </section>
 <section hidden>
-<div class="cvRow">Акцент сайта</div><div class="cvRow" id="cvPalette" style="margin-top:14px"></div>
+<div class="cvRow">Дизайн сайта</div><div id="cvLooks"><button type="button">Океан</button><button type="button">Графит</button><button type="button">Классика</button></div><div class="cvRow">Акцент сайта</div><div class="cvRow" id="cvPalette" style="margin-top:14px"></div>
 <label>Размытие <output></output><input type="range" min="0" max="36" value="14" data-pref="blur"></label>
 <label>Анимации<input type="checkbox" checked data-pref="motion"></label>
 <label>Длительность переходов <output></output><input type="range" min="80" max="600" step="20" value="220" data-pref="time"></label>
@@ -2944,7 +2981,7 @@ html.cvStill *,html.cvStill *::before,html.cvStill *::after,html.cvStill dialog:
 const d=document.querySelector('#cvPrefs'),q=s=>d.querySelector(s),f=q('form'),root=document.documentElement
 const panels=[f,...d.querySelectorAll('section')],tabs=[...d.querySelectorAll('.cvNav button')],controls=[...d.querySelectorAll('[data-pref]')]
 const palette=['#61ebaf','#65ccff','#a89aff','#ff93c4','#ffae69','#ffe079','#d6e5ed']
-const key='cv.prefs.v1',defaults={color:0},user=()=>JSON.parse(sessionStorage.getItem('cobraVisualUser')||'{}')?.nick||''
+const key='cv.prefs.v1',defaults={color:-1,look:0},user=()=>JSON.parse(sessionStorage.getItem('cobraVisualUser')||'{}')?.nick||''
 for(const el of controls)defaults[el.dataset.pref]=el.type==='checkbox'?el.defaultChecked:+el.defaultValue
 defaults.motion=!matchMedia('(prefers-reduced-motion: reduce)').matches
 let prefs={...defaults},page=0,original=''
@@ -2955,16 +2992,21 @@ function apply(save=true){
   if(el.type==='checkbox')el.checked=prefs[k]
   else{el.value=prefs[k];prefs[k]=+el.value;el.previousElementSibling.textContent=el.value+(k==='time'?' мс':' px')}
  })
- const c=palette[prefs.color]||palette[0]
+ const looks=['ocean','ink','classic']
+ if(!looks[prefs.look])prefs.look=0
+ root.dataset.look=looks[prefs.look]
+ ;[...q('#cvLooks').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===prefs.look)))
+ const c=palette[prefs.color]||['#39e6ed','#c0b9ff','#61ebaf'][prefs.look]
  for(const [k,v] of Object.entries({'primary':c,'primary-hover':'color-mix(in srgb,'+c+',white 24%)','primary-bg':c+'20',cvTime:prefs.time+'ms',cvSize:prefs.size+'px',cvBlur:prefs.blur+'px'}))root.style.setProperty('--'+k,v)
  for(const [k,v] of Object.entries({cvNoFaces:!prefs.faces,cvNoInfo:!prefs.info,cvDense:prefs.dense,cvStill:!prefs.motion}))root.classList.toggle(k,v)
  q('[data-pref=time]').disabled=!prefs.motion
  ;[...q('#cvPalette').children].forEach((el,i)=>{el.textContent=c===palette[i]?'✓':'';el.setAttribute('aria-pressed',String(c===palette[i]))})
  if(save)try{localStorage.setItem(key,JSON.stringify(prefs))}catch{q('#cvDefaults small').textContent='Настройки действуют до перезагрузки.'}
 }
+;[...q('#cvLooks').children].forEach((b,i)=>b.onclick=()=>{prefs.look=i;prefs.color=-1;apply()})
 palette.forEach((c,i)=>{const b=document.createElement('button');b.style.background=c;b.setAttribute('aria-label',['Мята','Небо','Лаванда','Сакура','Персик','Лимон','Серебро'][i]);b.onclick=()=>{prefs.color=i;apply()};q('#cvPalette').append(b)})
 controls.forEach(e=>e.oninput=()=>{prefs[e.dataset.pref]=e.type==='checkbox'?e.checked:+e.value;apply()})
-q('#cvDefaults button').onclick=()=>{for(const e of panels[page].querySelectorAll('[data-pref]'))prefs[e.dataset.pref]=defaults[e.dataset.pref];if(page===2)prefs.color=0;apply()}
+q('#cvDefaults button').onclick=()=>{for(const e of panels[page].querySelectorAll('[data-pref]'))prefs[e.dataset.pref]=defaults[e.dataset.pref];if(page===2){prefs.color=-1;prefs.look=0}apply()}
 document.querySelector('#chatInput').addEventListener('keypress',e=>{if(e.key==='Enter'&&!prefs.enter)e.stopImmediatePropagation()},true)
 function show(i){page=i;panels.forEach((el,j)=>{el.hidden=i!==j;tabs[j].setAttribute('aria-pressed',String(i===j))});q('#cvDefaults').hidden=!i}
 tabs.forEach((b,i)=>b.onclick=()=>show(i))
