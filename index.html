@@ -530,12 +530,12 @@ html .hero-btns .btn-main{background:linear-gradient(110deg,var(--primary),color
 html :is(#cvRecruit,#info,.quick>a){background:linear-gradient(112deg,var(--surface),color-mix(in srgb,var(--surface),var(--glow) 6%));border-color:var(--edge);border-radius:18px}
 html #cvRecruit>svg{color:var(--primary);background:var(--primary-bg)}
 html .art{background:radial-gradient(circle,var(--primary-bg),transparent 66%);align-self:center}
-html .art:before{background:radial-gradient(var(--primary) .7px,transparent 1px) 0 0/13px 13px;opacity:.24;inset:0;mask-image:radial-gradient(circle,transparent 36%,black 54%,transparent 73%)}
-html .orbit{inset:10%;border-color:var(--edge)}
-html .orbit:before{inset:8%;border-color:var(--primary);opacity:.28}
-html .orbit:after{inset:31% -9%;border-color:var(--primary);opacity:.25}
+
+
+
+
 html .art i{color:var(--primary);text-shadow:0 0 16px var(--primary)}
-html .art img{content:url(logo.png);height:52%;width:52%;object-fit:contain;inset:24%;mask-image:none;filter:drop-shadow(0 10px 24px var(--primary-bg))}
+
 
 
 
@@ -555,13 +555,53 @@ html .hero h1 span{background:linear-gradient(112deg,#57ffd1,#28e896 55%,#0abb77
 html .hero p{color:#c6d9d2}
 html .hero-btns .btn-main{background:linear-gradient(115deg,#55ffd2,#36e28b)}
 html .hero-btns a{border-radius:12px}
-html .orbit{inset:4%;border:1px dashed #6affc329}
-html .orbit:before{border-style:solid;inset:10%;opacity:.25}
-html .orbit:after{inset:20%;transform:none;border-color:#72ffc144}
-html .art img{filter:grayscale(1) sepia(.7) hue-rotate(95deg) saturate(1.9) drop-shadow(0 0 23px #39efaa32)}
-html .art:before{background:linear-gradient(145deg,#67ffd3,#00ae74);width:13px;height:13px;inset:26% auto auto 83%;transform:rotate(15deg);mask-image:none;opacity:.85}
+
+
+
+
+
 html #cvPrefs .cvNav{grid-template-columns:1fr 1fr}
 @media(max-width:800px){html .hero h1{transform-origin:center;transform:scaleX(1.04)}}
+</style>
+<style>
+html .art{background:radial-gradient(ellipse,#19c88745,transparent 70%);align-self:end}
+html .art:before{inset:-4% -3%;background-image:linear-gradient(#83ffcf29 1px,transparent 1px),linear-gradient(90deg,#83ffcf29 1px,transparent 1px);background-size:clamp(30px,3.3vw,46px) clamp(30px,3.3vw,46px)}
+html .art img{max-width:100%;object-fit:contain;object-position:bottom right}
+html body>header{
+ background:linear-gradient(115deg,#203b354d,#07161170),#06110e88;
+ border:1px solid #d5fff024;border-radius:20px;
+ box-shadow:inset 0 1px #ffffff12,0 12px 40px #0004;
+ -webkit-backdrop-filter:blur(27px) saturate(165%)!important;
+ backdrop-filter:blur(27px) saturate(165%)!important
+}
+:where(button,[role=button],.btn-main,.btn-sub,.discord-link,.quick>a,.lang-box,.nav-link,#headerProfileGuest,#headerProfile){
+ -webkit-backdrop-filter:blur(16px) saturate(145%);
+ backdrop-filter:blur(16px) saturate(145%);
+ box-shadow:inset 0 1px #fff2,inset 0 -1px #ffffff09
+}
+html body>header :is(.nav-link,.cvTune,.lang-box,.notification-btn,#headerProfileGuest,#headerProfile),
+html .hero-btns a.btn-sub,html #cvPrefs .cvNav button:not([aria-pressed=true]){
+ background:linear-gradient(145deg,#e1fff614,#b4ffed05),#11272047;
+ border:1px solid #d5fff015;box-shadow:inset 0 1px #ffffff0d;
+ border-radius:11px;color:#dfede9
+}
+html body>header .notification-btn{display:grid;place-items:center;width:36px;height:36px}
+html body>header :is(.nav-link.active,.nav-link:hover,#shopOpen,.cvTune:hover,.lang-box:hover,.notification-btn:hover,#headerProfileGuest:hover),
+html .hero-btns a.btn-sub:hover,html #cvPrefs .cvNav button[aria-pressed=true]{
+ background:linear-gradient(135deg,#82ffd232,#1fd99114);
+ border-color:#81ffce45;color:#83ffd0;box-shadow:inset 0 1px #ffffff17;border-radius:11px
+}
+html .hero-btns a.btn-main,html #cvRecruit button,html #cvApply button[type=submit]{
+ color:#edfff8;background:linear-gradient(120deg,#66ffd141,#17dd8e26),#083f32a6;
+ border:1px solid #84ffce70;box-shadow:inset 0 1px #ecfff84d,0 6px 24px #10ef9821;
+ text-shadow:0 1px 5px #002016
+}
+html .hero-btns a.btn-main:hover,html #cvRecruit button:hover{background-color:#14694fbd}
+html #info a.discord-link{background:linear-gradient(120deg,#9598ff6b,#545cde63);border:1px solid #b1b8ff65;box-shadow:inset 0 1px #ffffff2b}
+html .quick>a{background:linear-gradient(120deg,#233d3580,#10251fc4);box-shadow:inset 0 1px #fff1}
+@media(min-width:1251px){body>header nav{gap:4px}body>header nav .nav-link{padding-inline:7px}}
+@media(max-width:620px){html body>header .notification-btn{width:31px;height:31px}html body>header nav .nav-link{padding-inline:0}html .art{align-self:center}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){html body>header{background:#091812f5}}
 </style>
 </head>
 <body>
