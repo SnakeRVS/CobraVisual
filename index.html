@@ -567,41 +567,23 @@ html #cvPrefs .cvNav{grid-template-columns:1fr 1fr}
 html .art{background:radial-gradient(ellipse,#19c88745,transparent 70%);align-self:end}
 html .art:before{inset:-4% -3%;background-image:linear-gradient(#83ffcf29 1px,transparent 1px),linear-gradient(90deg,#83ffcf29 1px,transparent 1px);background-size:clamp(30px,3.3vw,46px) clamp(30px,3.3vw,46px)}
 html .art img{max-width:100%;object-fit:contain;object-position:bottom right}
-html body>header{
- background:linear-gradient(115deg,#203b354d,#07161170),#06110e88;
- border:1px solid #d5fff024;border-radius:20px;
- box-shadow:inset 0 1px #ffffff12,0 12px 40px #0004;
- -webkit-backdrop-filter:blur(27px) saturate(165%)!important;
- backdrop-filter:blur(27px) saturate(165%)!important
-}
-:where(button,[role=button],.btn-main,.btn-sub,.discord-link,.quick>a,.lang-box,.nav-link,#headerProfileGuest,#headerProfile){
- -webkit-backdrop-filter:blur(16px) saturate(145%);
- backdrop-filter:blur(16px) saturate(145%);
- box-shadow:inset 0 1px #fff2,inset 0 -1px #ffffff09
-}
-html body>header :is(.nav-link,.cvTune,.lang-box,.notification-btn,#headerProfileGuest,#headerProfile),
-html .hero-btns a.btn-sub,html #cvPrefs .cvNav button:not([aria-pressed=true]){
- background:linear-gradient(145deg,#e1fff614,#b4ffed05),#11272047;
- border:1px solid #d5fff015;box-shadow:inset 0 1px #ffffff0d;
- border-radius:11px;color:#dfede9
-}
-html body>header .notification-btn{display:grid;place-items:center;width:36px;height:36px}
-html body>header :is(.nav-link.active,.nav-link:hover,#shopOpen,.cvTune:hover,.lang-box:hover,.notification-btn:hover,#headerProfileGuest:hover),
-html .hero-btns a.btn-sub:hover,html #cvPrefs .cvNav button[aria-pressed=true]{
- background:linear-gradient(135deg,#82ffd232,#1fd99114);
- border-color:#81ffce45;color:#83ffd0;box-shadow:inset 0 1px #ffffff17;border-radius:11px
-}
-html .hero-btns a.btn-main,html #cvRecruit button,html #cvApply button[type=submit]{
- color:#edfff8;background:linear-gradient(120deg,#66ffd141,#17dd8e26),#083f32a6;
- border:1px solid #84ffce70;box-shadow:inset 0 1px #ecfff84d,0 6px 24px #10ef9821;
- text-shadow:0 1px 5px #002016
-}
-html .hero-btns a.btn-main:hover,html #cvRecruit button:hover{background-color:#14694fbd}
-html #info a.discord-link{background:linear-gradient(120deg,#9598ff6b,#545cde63);border:1px solid #b1b8ff65;box-shadow:inset 0 1px #ffffff2b}
-html .quick>a{background:linear-gradient(120deg,#233d3580,#10251fc4);box-shadow:inset 0 1px #fff1}
-@media(min-width:1251px){body>header nav{gap:4px}body>header nav .nav-link{padding-inline:7px}}
-@media(max-width:620px){html body>header .notification-btn{width:31px;height:31px}html body>header nav .nav-link{padding-inline:0}html .art{align-self:center}}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){html body>header{background:#091812f5}}
+
+html.cvLogo .art img{width:52%;height:52%;inset:24%;object-position:center;mask-image:none;filter:drop-shadow(0 10px 24px var(--primary-bg))}
+html .art{background:radial-gradient(ellipse,var(--primary-bg),transparent 70%)}
+html .art:before{background-image:linear-gradient(var(--primary-bg) 1px,transparent 1px),linear-gradient(90deg,var(--primary-bg) 1px,transparent 1px)}
+html .art i,html #cvPrefs .cvNav button[aria-pressed=true],html header .cvTune{color:var(--primary)}
+html .orbit,html .orbit:before,html .orbit:after{border-color:color-mix(in srgb,var(--primary) 27%,transparent)}
+html body>header{background:color-mix(in srgb,var(--surface) 88%,transparent)}
+html #cvRecruit button,html #cvApply button[type=submit]{background:var(--primary)}
+html .hero h1 span{background:linear-gradient(112deg,var(--primary),var(--glow));background-clip:text}
+html .hero-btns .btn-main{background:linear-gradient(115deg,var(--primary),color-mix(in srgb,var(--primary),var(--glow) 45%))}
+#cvImages,#cvColors{display:flex;gap:8px;margin:12px 0 20px}
+#cvPrefs #cvImages button{flex:1;padding:8px;font-size:13px}
+#cvImages img{display:block;width:100%;height:80px;object-fit:contain;margin-bottom:6px}
+#cvPrefs #cvImages button[aria-pressed=true]{border-color:var(--primary)}
+#cvColors{flex-wrap:wrap}
+#cvPrefs #cvColors button{width:30px;height:30px;border-radius:50%;padding:0;color:#061413;font-weight:bold}
+#cvColors button[aria-pressed=true]{outline:1px solid white;outline-offset:3px}
 </style>
 </head>
 <body>
@@ -611,7 +593,11 @@ html .quick>a{background:linear-gradient(120deg,#233d3580,#10251fc4);box-shadow:
  const canvas=document.getElementById('cvTide'),ctx=canvas.getContext('2d')
  if(!ctx)return
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
- let timer,frame=0,pixels
+ let timer,frame=0,pixels,rgb=[25,240,144]
+ addEventListener('cv-tide-color',e=>{
+  if(!/^#[a-f0-9]{6}$/i.test(e.detail))return
+  rgb=e.detail.slice(1).match(/../g).map(v=>parseInt(v,16));draw()
+ })
  function size(){
   canvas.width=Math.ceil(innerWidth/10);canvas.height=Math.ceil(innerHeight/10)
   pixels=ctx.createImageData(canvas.width,canvas.height)
@@ -627,7 +613,7 @@ html .quick>a{background:linear-gradient(120deg,#233d3580,#10251fc4);box-shadow:
    let f=0
    for(const p of drops)f+=p[2]/(2+(x-p[0])**2+(y-p[1])**2)
    const edge=Math.exp(-((f-1.08)**2)*13)
-   pixels.data[k++]=25;pixels.data[k++]=240;pixels.data[k++]=144
+   pixels.data[k++]=rgb[0];pixels.data[k++]=rgb[1];pixels.data[k++]=rgb[2]
    pixels.data[k++]=edge*102+Math.min(1,f*f)*27
   }
   ctx.putImageData(pixels,0,0)
@@ -1811,6 +1797,10 @@ addEventListener('hashchange',highlightSection);highlightSection();
 "Океан":["Ocean","Океан","Акіян","Мұхит"],
 "Графит":["Graphite","Графіт","Графіт","Графит"],
 "Классика":["Classic","Класика","Класіка","Классика"],
+"На главной":["Homepage","На головній","На галоўнай","Басты бетте"],
+"Девушка":["Girl","Дівчина","Дзяўчына","Қыз"],
+"Логотип":["Logo","Логотип","Лагатып","Логотип"],
+"Цвет сайта":["Site color","Колір сайту","Колер сайта","Сайт түсі"],
 "Играй красиво":["Play in style","Грай красиво","Гуляй прыгожа","Әдемі ойна"],
 "Пользователи":["Users","Користувачі","Карыстальнікі","Пайдаланушылар"]}
  const originals=new WeakMap()
@@ -3045,7 +3035,7 @@ html.cvStill *,html.cvStill *::before,html.cvStill *::after,html.cvStill dialog:
 @media(max-width:500px){#cvProfile .cvProfileBar{gap:6px;padding:12px}#cvProfile .cvProfileBar>svg{display:none}#cvPrefs{padding:14px}#chatModal .window-header{flex-wrap:wrap;gap:6px}} @media(max-width:620px){header .header-right{flex-wrap:wrap;justify-content:center;gap:5px}} </style>
 <dialog id="cvPrefs" aria-labelledby="cvPrefsTitle">
 <div class="cvRow"><strong id="cvPrefsTitle">Настройки</strong><button type="button" aria-label="Закрыть настройки">✕</button></div>
-<div class="cvNav"><button>Личные данные</button><button>Чат</button></div>
+<div class="cvNav"><button>Личные данные</button><button>Чат</button><button>Оформление</button></div>
 <form autocomplete="off">
 <label>Ник на сайте<input name="nickname" autocomplete="username" required pattern="[a-zA-Z0-9_]{3,16}" maxlength="16" title="3–16 символов, латиница, цифры и _"></label>
 <label>Текущий пароль<input name="current" type="password" required autocomplete="current-password" maxlength="72"></label>
@@ -3068,6 +3058,11 @@ html.cvStill *,html.cvStill *::before,html.cvStill *::after,html.cvStill dialog:
 
 
 
+<section hidden>
+<div>На главной</div>
+<div id="cvImages"><button type="button"><img src="portrait-green.png" alt="">Девушка</button><button type="button"><img src="logo.png" alt="">Логотип</button></div>
+<div>Цвет сайта</div><div id="cvColors"></div>
+</section>
 <div id="cvDefaults" hidden><small>Изменения сохраняются в этом браузере.</small><button>Сбросить раздел</button></div>
 </dialog>
 <script>
@@ -3075,11 +3070,23 @@ html.cvStill *,html.cvStill *::before,html.cvStill *::after,html.cvStill dialog:
 const d=document.querySelector('#cvPrefs'),q=s=>d.querySelector(s),f=q('form'),root=document.documentElement
 const panels=[f,...d.querySelectorAll('section')],tabs=[...d.querySelectorAll('.cvNav button')],controls=[...d.querySelectorAll('[data-pref]')]
 
-const key='cv.prefs.v1',defaults={time:220,blur:14},user=()=>JSON.parse(sessionStorage.getItem('cobraVisualUser')||'{}')?.nick||''
+const key='cv.prefs.v1',defaults={time:220,blur:14,brandLogo:false,accent:0},user=()=>JSON.parse(sessionStorage.getItem('cobraVisualUser')||'{}')?.nick||''
 for(const el of controls)defaults[el.dataset.pref]=el.type==='checkbox'?el.defaultChecked:+el.defaultValue
 defaults.motion=!matchMedia('(prefers-reduced-motion: reduce)').matches
 let prefs={...defaults},page=0,original=''
 try{const saved=JSON.parse(localStorage.getItem(key)||'{}');for(const k in defaults)if(typeof saved[k]===typeof defaults[k])prefs[k]=saved[k]}catch{}
+const colors=['#56efad','#5edfff','#ac98ff','#ff91c4','#ffae69','#ffe079','#d6e5ed']
+const glow=['#08b878','#2182fa','#7757ec','#e24491','#ef6738','#efa12d','#92a2bd']
+const images=[...q('#cvImages').children]
+images.forEach((b,i)=>b.onclick=()=>{prefs.brandLogo=!!i;apply()})
+const swatches=colors.map((c,i)=>{
+ const b=document.createElement('button')
+ b.type='button';b.style.background=c
+ b.title=['Мята','Небо','Лаванда','Сакура','Персик','Лимон','Серебро'][i]
+ b.setAttribute('aria-label',b.title)
+ b.onclick=()=>{prefs.accent=i;apply()}
+ q('#cvColors').append(b);return b
+})
 function apply(save=true){
  controls.forEach(el=>{
   const k=el.dataset.pref
@@ -3090,7 +3097,19 @@ function apply(save=true){
 
 
 
- const c='#56efad'
+ if(!colors[prefs.accent])prefs.accent=0
+ const c=colors[prefs.accent]
+ root.classList.toggle('cvLogo',prefs.brandLogo)
+ const heroImage=document.querySelector('#home .art img')
+ const source=prefs.brandLogo?'logo.png':'portrait-green.png'
+ if(heroImage.getAttribute('src')!==source)heroImage.src=source
+ images.forEach((b,i)=>b.setAttribute('aria-pressed',String(!!i===prefs.brandLogo)))
+ swatches.forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===prefs.accent));b.textContent=i===prefs.accent?'✓':''})
+ root.style.setProperty('--glow',glow[prefs.accent])
+ root.style.setProperty('--surface','color-mix(in srgb,'+c+' 6%,#050909)')
+ root.style.setProperty('--edge',c+'24')
+ root.style.setProperty('--base','color-mix(in srgb,'+c+' 2%,#020505)')
+ window.dispatchEvent(new CustomEvent('cv-tide-color',{detail:c}))
  for(const [k,v] of Object.entries({'primary':c,'primary-hover':'color-mix(in srgb,'+c+',white 24%)','primary-bg':c+'20',cvTime:prefs.time+'ms',cvSize:prefs.size+'px',cvBlur:prefs.blur+'px'}))root.style.setProperty('--'+k,v)
  for(const [k,v] of Object.entries({cvNoFaces:!prefs.faces,cvNoInfo:!prefs.info,cvDense:prefs.dense,cvStill:!prefs.motion}))root.classList.toggle(k,v)
 
@@ -3100,7 +3119,7 @@ function apply(save=true){
 
 
 controls.forEach(e=>e.oninput=()=>{prefs[e.dataset.pref]=e.type==='checkbox'?e.checked:+e.value;apply()})
-q('#cvDefaults button').onclick=()=>{for(const e of panels[page].querySelectorAll('[data-pref]'))prefs[e.dataset.pref]=defaults[e.dataset.pref];apply()}
+q('#cvDefaults button').onclick=()=>{for(const e of panels[page].querySelectorAll('[data-pref]'))prefs[e.dataset.pref]=defaults[e.dataset.pref];if(page===2){prefs.brandLogo=false;prefs.accent=0}apply()}
 document.querySelector('#chatInput').addEventListener('keypress',e=>{if(e.key==='Enter'&&!prefs.enter)e.stopImmediatePropagation()},true)
 function show(i){page=i;panels.forEach((el,j)=>{el.hidden=i!==j;tabs[j].setAttribute('aria-pressed',String(i===j))});q('#cvDefaults').hidden=!i}
 tabs.forEach((b,i)=>b.onclick=()=>show(i))
@@ -3109,7 +3128,7 @@ d.onclose=()=>{f.reset();q('#cvNotice').textContent=''}
 {
  const b=document.createElement('button');b.type='button';b.className='cvTune';b.title='Настройки';b.setAttribute('aria-label','Настройки')
  b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-controls','cvPrefs');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>'
- b.onclick=()=>{original=user();f.elements.nickname.value=original;tabs[0].disabled=!original;tabs[0].title=original?'':'Войдите для изменения данных';show(original?0:1);d.showModal()}
+ b.onclick=()=>{original=user();f.elements.nickname.value=original;tabs[0].disabled=!original;tabs[0].title=original?'':'Войдите для изменения данных';show(original?0:2);d.showModal()}
  document.querySelector('header .lang-box').after(b)
 }
 f.onsubmit=async e=>{
