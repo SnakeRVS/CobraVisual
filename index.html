@@ -616,12 +616,24 @@ html:has(#cvIntro[open]){overflow:hidden;scrollbar-gutter:stable}
 @keyframes cvWord{0%,28%{opacity:0;transform:translateY(15px);filter:blur(8px)}42%,86%{opacity:1;transform:none;filter:none}96%,100%{opacity:0;transform:translateY(12px)}}
 @keyframes cvLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes cvExit{0%,90%{opacity:1}100%{opacity:0}}
-@media(prefers-reduced-motion:reduce){#cvIntro[open]{display:none}}
+@keyframes cvSoftIntro{0%{opacity:0}10%,90%{opacity:1}100%{opacity:0}}
+html.cvStill #cvIntro[open]{animation:cvSoftIntro 10s ease both!important}
+html.cvStill #cvIntro *{animation:none!important}
+html.cvStill #cvIntro :is(.flash,.dust){display:none}
+html.cvStill #cvIntro .trail{stroke-dasharray:67 33}
+html.cvStill #cvIntro .meter:after{animation:cvLine 10s linear both!important}
+@media(prefers-reduced-motion:reduce){
+ #cvIntro[open]{animation:cvSoftIntro 10s ease both!important}
+ #cvIntro *{animation:none!important}
+ #cvIntro :is(.flash,.dust){display:none}
+ #cvIntro .trail{stroke-dasharray:67 33}
+ #cvIntro .meter:after{animation:cvLine 10s linear both!important}
+}
 </style>
 <script>
 (()=>{
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
- if(reduced.matches||!window.HTMLDialogElement||!['/','/index.html','/CobraVisual/'].includes(location.pathname)||location.hash||location.search)return
+ if(!window.HTMLDialogElement||!['/','/index.html','/CobraVisual/'].includes(location.pathname)||!['','#home'].includes(location.hash)||new URLSearchParams(location.search).has('cvUser'))return
  const intro=document.createElement('dialog')
  intro.id='cvIntro';intro.setAttribute('aria-label','CobraVisual')
  intro.innerHTML=`<div class="night"></div><div class="dust" aria-hidden="true"></div>
